@@ -8,6 +8,8 @@ endpoints. Built as a CRA bundle into this module's own `src/main/resources/publ
 this module's jar under `public/` (not into `react4j-core`'s jar); it reaches consumers transitively
 through `react4j-core`, which depends on this module.
 
+**That `src/main/resources/public/` tree is a build output and is NOT tracked by git** (kanban 4ac58fe4, plan-320 S22; root `.gitignore`). `mvn clean` deletes it (`maven-clean-plugin` fileset) and every build regenerates all of it: `npm run build` writes `src/main/react/build`, which `maven-resources-plugin` `copy-resources` copies into `src/main/resources/public` and `target/classes/public`. Its sources are `src/main/react/src` and the tracked CRA `src/main/react/public` (`index.html`, `custom.css`, Font Awesome, icons, web fonts); the content-hashed `static/**` names are emitted by the build. A fresh clone therefore has no such directory until `mvn package`/`install` runs, and a changed `package.json` needs only a rebuild, no regenerated bundle to commit. Do not edit files under it.
+
 ## Build / test
 
 From `src/main/react`:
