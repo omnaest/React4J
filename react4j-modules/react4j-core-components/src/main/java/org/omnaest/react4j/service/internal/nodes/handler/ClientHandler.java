@@ -15,6 +15,8 @@
  ******************************************************************************/
 package org.omnaest.react4j.service.internal.nodes.handler;
 
+import org.omnaest.react4j.domain.raw.Handler;
+
 public class ClientHandler implements Handler
 {
     private String type = "CLIENT";

@@ -13,32 +13,30 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  ******************************************************************************/
-package org.omnaest.react4j.service.internal.handler.domain;
+package org.omnaest.react4j.domain;
 
-import java.util.Map;
+import org.omnaest.react4j.domain.context.data.Data;
 
-import org.omnaest.utils.json.AbstractJSONSerializable;
+import lombok.Builder;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
-
-@Getter
-@ToString
-@AllArgsConstructor
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class DataWithContext extends AbstractJSONSerializable
+@FunctionalInterface
+public interface DataEventHandler
 {
-    @JsonProperty
-    private String              contextId;
+    public MappedData invoke(Data data, Data internalData);
 
-    @JsonProperty
-    private Map<String, Object> data;
+    @lombok.Data
+    @Builder
+    public static class MappedData
+    {
+        private final Data data;
+        private final Data internalData;
 
-    @JsonProperty
-    private Map<String, Object> internalData;
+        public MappedData mergeWith(MappedData mappedData)
+        {
+            return MappedData.builder()
+                             .data(this.data.mergeWith(mappedData.getData()))
+                             .internalData(this.internalData.mergeWith(mappedData.getInternalData()))
+                             .build();
+        }
+    }
 }

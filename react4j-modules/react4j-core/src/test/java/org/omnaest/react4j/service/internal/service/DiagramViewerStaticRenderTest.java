@@ -25,10 +25,10 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.omnaest.react4j.domain.DiagramViewer;
+import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderType;
 import org.omnaest.react4j.service.internal.ReactUIServiceImpl;
 import org.omnaest.react4j.service.internal.handler.EventHandlerRegistry;
-import org.omnaest.react4j.service.internal.nodes.i18n.I18nTextValue;
 import org.omnaest.react4j.service.internal.service.internal.UIComponentFactoryServiceImpl;
 import org.omnaest.utils.MapUtils;
 

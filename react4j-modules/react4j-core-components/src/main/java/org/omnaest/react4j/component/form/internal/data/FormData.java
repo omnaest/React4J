@@ -2,9 +2,9 @@ package org.omnaest.react4j.component.form.internal.data;
 
 import java.util.List;
 
-import org.omnaest.react4j.component.form.Form.FormElement;
+import org.omnaest.react4j.component.form.internal.element.RenderableFormElement;
+import org.omnaest.react4j.domain.DataEventHandler;
 import org.omnaest.react4j.domain.context.document.Document;
-import org.omnaest.react4j.service.internal.handler.domain.DataEventHandler;
 
 import lombok.Builder;
 import lombok.Builder.Default;
@@ -16,14 +16,14 @@ import lombok.Singular;
 public class FormData
 {
     @Singular("addElement")
-    private List<FormElement<?>> elements;
+    private List<RenderableFormElement> elements;
 
     @Default
-    private boolean              responsive = true;
+    private boolean                     responsive = true;
 
-    private boolean              inlineControls;
+    private boolean                     inlineControls;
 
-    private Document             document;
+    private Document                    document;
 
-    private DataEventHandler     eventHandler;
+    private DataEventHandler            eventHandler;
 }

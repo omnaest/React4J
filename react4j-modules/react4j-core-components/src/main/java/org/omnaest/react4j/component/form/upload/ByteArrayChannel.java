@@ -7,8 +7,6 @@ import java.nio.charset.Charset;
 import java.util.Optional;
 import java.util.Set;
 
-import org.omnaest.react4j.component.form.upload.internal.AbstractUploadChannel;
-
 /**
  * {@link UploadChannel} that captures an upload into memory. The hosting application reads the result back via {@link #getContent()}.
  * <p>

@@ -17,10 +17,10 @@ package org.omnaest.react4j.service.internal.handler;
 
 import java.util.Optional;
 
+import org.omnaest.react4j.domain.DataEventHandler;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.context.data.Data;
-import org.omnaest.react4j.service.internal.handler.domain.DataEventHandler;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
+import org.omnaest.react4j.domain.raw.Target;
 
 /**
  * plan-78 Slice 1: resolves the {@link DataEventHandler} for a {@link Target} by descending the (cached)

@@ -2,7 +2,7 @@ package org.omnaest.react4j.component.form.internal.renderer.node.element;
 
 import java.util.List;
 
-import org.omnaest.react4j.service.internal.nodes.i18n.I18nTextValue;
+import org.omnaest.react4j.domain.i18n.I18nTextValue;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

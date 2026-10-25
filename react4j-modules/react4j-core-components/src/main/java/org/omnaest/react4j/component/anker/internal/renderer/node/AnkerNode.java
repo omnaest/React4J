@@ -17,9 +17,9 @@ package org.omnaest.react4j.component.anker.internal.renderer.node;
 
 import java.util.List;
 
+import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Node;
 import org.omnaest.react4j.service.internal.nodes.AbstractNode;
-import org.omnaest.react4j.service.internal.nodes.i18n.I18nTextValue;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

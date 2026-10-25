@@ -17,10 +17,10 @@ package org.omnaest.react4j.service.internal.controller;
 
 import java.util.Optional;
 
+import org.omnaest.react4j.domain.raw.EventBody;
+import org.omnaest.react4j.domain.raw.Target;
 import org.omnaest.react4j.service.internal.handler.EventHandlerService;
-import org.omnaest.react4j.service.internal.handler.domain.EventBody;
 import org.omnaest.react4j.service.internal.handler.domain.ResponseBody;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
 import org.omnaest.react4j.service.internal.handler.domain.TargetNode;
 import org.omnaest.react4j.service.internal.nodes.NodeHierarchy;
 import org.omnaest.react4j.service.internal.nodes.service.RootNodeResolverService;

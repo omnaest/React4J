@@ -16,7 +16,7 @@ import org.omnaest.react4j.domain.rendering.components.RenderingProcessor;
 import org.omnaest.react4j.service.internal.handler.EventHandlerRegistry;
 import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService;
 
-public abstract class AbstractFormElementImpl<FE extends FormElement<?>> implements FormElement<FE>
+public abstract class AbstractFormElementImpl<FE extends FormElement<?>> implements FormElement<FE>, RenderableFormElement
 {
     protected final LocalizedTextResolverService textResolver;
     protected final Function<String, I18nText>   i18nTextMapper;

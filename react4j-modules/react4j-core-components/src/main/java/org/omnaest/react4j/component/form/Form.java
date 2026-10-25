@@ -20,16 +20,13 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import org.omnaest.react4j.component.form.internal.renderer.node.element.FormElementNode;
 import org.omnaest.react4j.component.form.upload.UploadChannel;
-import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.context.Context;
 import org.omnaest.react4j.domain.context.data.Data;
 import org.omnaest.react4j.domain.context.data.Value;
 import org.omnaest.react4j.domain.context.document.Document;
 import org.omnaest.react4j.domain.context.document.Document.Field;
-import org.omnaest.react4j.domain.rendering.components.RenderingProcessor;
 import org.omnaest.utils.functional.TriFunction;
 
 import lombok.AccessLevel;
@@ -61,6 +58,14 @@ public interface Form extends UIComponent<Form>
 
     public Form add(Function<FormElementFactory, FormElement<?>> formElementFactoryConsumer);
 
+    /**
+     * Adds an element obtained from this form's {@link FormElementFactory} (or created by one of the {@code addXxx} methods).
+     *
+     * @param formElement
+     * @return this
+     * @throws IllegalArgumentException
+     *             if the element was not created by the framework, since only those can be rendered
+     */
     public Form add(FormElement<?> formElement);
 
     public Form addInputField(Consumer<InputFormElement> inputField);
@@ -89,33 +94,6 @@ public interface Form extends UIComponent<Form>
 
         public FE withColumnSpan(int columnSpan);
 
-        /**
-         * plan-78 Cliff C1-A: the {@link RenderingProcessor}-aware render entry point, threaded down from
-         * {@code FormRendererImpl.render(...)} (which already receives it) so a {@link FormElement} can reach
-         * the {@link org.omnaest.react4j.domain.rendering.components.HandlerEmitter} instead of registering
-         * against an {@code EventHandlerRegistry} field baked in at construction time.
-         *
-         * @param renderingProcessor
-         * @param parentLocation
-         * @return
-         */
-        public FormElementNode render(RenderingProcessor renderingProcessor, Location parentLocation);
-
-        /**
-         * Compatibility overload predating plan-78 Cliff C1-A - renders with no {@link RenderingProcessor}
-         * (mirrors {@link RenderingProcessor}'s own no-{@code Optional<Data>} overload). Every
-         * {@link FormElement} implementation must treat a {@code null} processor the same as a
-         * {@link RenderingProcessor} whose {@code handlers()} returns no real
-         * {@link org.omnaest.react4j.domain.rendering.components.HandlerEmitter}.
-         *
-         * @param parentLocation
-         * @return
-         */
-        public default FormElementNode render(Location parentLocation)
-        {
-            return this.render(null, parentLocation);
-        }
-
         public static enum ColumnSpan
         {
             ONE_COLUMN, TWO_COLUMNS, THREE_COLUMNS, FOUR_COLUMNS, FIVE_COLUMNS, SIX_COLUMNS, SEVEN_COLUMNS, EIGHT_COLUMNS, NINE_COLUMNS, TEN_COLUMNS, ELEVEN_COLUMNS, TWELVE_COLUMNS
@@ -135,7 +113,7 @@ public interface Form extends UIComponent<Form>
 
         /**
          * Optional handler invoked (via the normal {@code /ui/event} round-trip) when the user presses Enter while focused on this input. Registered
-         * under this input's OWN {@link org.omnaest.react4j.service.internal.handler.domain.Target}, distinct from any sibling button's target, so it
+         * under this input's OWN {@link org.omnaest.react4j.domain.raw.Target}, distinct from any sibling button's target, so it
          * cannot double-fire alongside a button click.
          *
          * @param eventHandler

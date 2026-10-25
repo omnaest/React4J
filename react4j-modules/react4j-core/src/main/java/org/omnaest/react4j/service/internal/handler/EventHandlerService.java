@@ -18,7 +18,7 @@ package org.omnaest.react4j.service.internal.handler;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 
-import org.omnaest.react4j.service.internal.handler.domain.EventBody;
+import org.omnaest.react4j.domain.raw.EventBody;
 import org.omnaest.react4j.service.internal.handler.domain.ResponseBody;
 
 public interface EventHandlerService

@@ -1,15 +1,12 @@
-package org.omnaest.react4j.component.form.upload.internal;
+package org.omnaest.react4j.component.form.upload;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
 import java.util.Set;
 
-import org.omnaest.react4j.component.form.upload.UploadChannel;
-import org.omnaest.react4j.component.form.upload.UploadContent;
-import org.omnaest.react4j.component.form.upload.UploadException;
 import org.omnaest.react4j.component.form.upload.UploadException.Reason;
-import org.omnaest.react4j.component.form.upload.UploadReceipt;
+import org.omnaest.react4j.component.form.upload.internal.BoundedInputStream;
 
 /**
  * Shared {@link UploadChannel#consume(UploadContent)} skeleton: an optional content-type pre-check, followed by a size-bounded read delegated to

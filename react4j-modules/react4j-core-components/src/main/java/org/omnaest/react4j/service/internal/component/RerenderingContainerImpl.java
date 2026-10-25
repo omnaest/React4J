@@ -24,6 +24,8 @@ import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.context.data.Data;
 import org.omnaest.react4j.domain.context.ui.UIContext;
 import org.omnaest.react4j.domain.raw.Node;
+import org.omnaest.react4j.domain.raw.Target;
+import org.omnaest.react4j.domain.raw.UIContextDataNode;
 import org.omnaest.react4j.domain.rendering.UIComponentRenderer;
 import org.omnaest.react4j.domain.rendering.components.LocationSupport;
 import org.omnaest.react4j.domain.rendering.components.RenderingProcessor;
@@ -31,9 +33,7 @@ import org.omnaest.react4j.domain.rendering.node.NodeRendererRegistry;
 import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 import org.omnaest.react4j.domain.support.UIComponentProvider;
 import org.omnaest.react4j.domain.support.UIComponentProviderWithData;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
 import org.omnaest.react4j.service.internal.nodes.RerenderingContainerNode;
-import org.omnaest.react4j.service.internal.nodes.context.UIContextDataNode;
 
 public class RerenderingContainerImpl extends AbstractUIComponentAndContentHolder<RerenderingContainer> implements RerenderingContainer
 {

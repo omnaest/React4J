@@ -1,7 +1,7 @@
 package org.omnaest.react4j.component.value.i18n.internal.node;
 
 import org.omnaest.react4j.component.value.node.ValueNode;
-import org.omnaest.react4j.service.internal.nodes.i18n.I18nTextValue;
+import org.omnaest.react4j.domain.i18n.I18nTextValue;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

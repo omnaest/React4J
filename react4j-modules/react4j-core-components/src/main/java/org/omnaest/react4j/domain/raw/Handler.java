@@ -13,30 +13,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  ******************************************************************************/
-package org.omnaest.react4j.service.internal.handler.domain;
+package org.omnaest.react4j.domain.raw;
 
-import org.omnaest.react4j.domain.context.data.Data;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
-import lombok.Builder;
-
-@FunctionalInterface
-public interface DataEventHandler
+public interface Handler
 {
-    public MappedData invoke(Data data, Data internalData);
-
-    @lombok.Data
-    @Builder
-    public static class MappedData
-    {
-        private final Data data;
-        private final Data internalData;
-
-        public MappedData mergeWith(MappedData mappedData)
-        {
-            return MappedData.builder()
-                             .data(this.data.mergeWith(mappedData.getData()))
-                             .internalData(this.internalData.mergeWith(mappedData.getInternalData()))
-                             .build();
-        }
-    }
+    @JsonProperty
+    public String getType();
 }

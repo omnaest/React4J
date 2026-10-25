@@ -19,9 +19,9 @@ import static org.junit.Assert.assertNotNull;
 
 import org.junit.Test;
 import org.mockito.Mockito;
+import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.service.internal.handler.EventHandlerRegistry;
 import org.omnaest.react4j.service.internal.nodes.NodeHierarchy;
-import org.omnaest.react4j.service.internal.nodes.i18n.I18nTextValue;
 import org.omnaest.react4j.service.internal.service.internal.UIComponentFactoryServiceImpl;
 import org.omnaest.utils.MapUtils;
 

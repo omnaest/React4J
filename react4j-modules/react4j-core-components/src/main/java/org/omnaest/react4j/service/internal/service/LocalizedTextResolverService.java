@@ -17,12 +17,12 @@ package org.omnaest.react4j.service.internal.service;
 
 import java.util.List;
 import java.util.function.BiFunction;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.i18n.I18nText;
-import org.omnaest.react4j.service.internal.nodes.i18n.I18nTextValue;
+import org.omnaest.react4j.domain.i18n.I18nTextValue;
+import org.omnaest.react4j.domain.i18n.LocationAwareTextResolver;
 
 public interface LocalizedTextResolverService extends BiFunction<I18nText, Location, I18nTextValue>
 {
@@ -38,10 +38,5 @@ public interface LocalizedTextResolverService extends BiFunction<I18nText, Locat
     public default LocationAwareTextResolver apply(Location location)
     {
         return i18nText -> this.apply(i18nText, location);
-    }
-
-    public static interface LocationAwareTextResolver extends Function<I18nText, I18nTextValue>
-    {
-
     }
 }

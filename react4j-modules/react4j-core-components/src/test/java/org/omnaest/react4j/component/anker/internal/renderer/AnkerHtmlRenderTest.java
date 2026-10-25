@@ -8,13 +8,13 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.component.anker.internal.renderer.node.AnkerNode;
 import org.omnaest.react4j.component.anker.internal.renderer.node.AnkerNode.Page;
+import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Node;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderType;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderer;
 import org.omnaest.react4j.domain.rendering.node.NodeRendererRegistry;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderingProcessor;
 import org.omnaest.react4j.service.internal.nodes.AbstractNode;
-import org.omnaest.react4j.service.internal.nodes.i18n.I18nTextValue;
 
 /**
  * The html rendering of an anker (plan-286 S1): the label is the text followed by the rendered children without any added whitespace, and an anker without

@@ -13,15 +13,15 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.component.form.internal.renderer.node.element.FormElementNode;
 import org.omnaest.react4j.component.form.internal.renderer.node.element.FormElementNode.FormInputNode;
+import org.omnaest.react4j.domain.DataEventHandler;
 import org.omnaest.react4j.domain.EventHandler;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.context.data.Data;
 import org.omnaest.react4j.domain.context.data.DataContext;
 import org.omnaest.react4j.domain.context.data.DataContext.PersistResult;
 import org.omnaest.react4j.domain.context.data.TypedDataContext;
+import org.omnaest.react4j.domain.raw.Target;
 import org.omnaest.react4j.service.internal.handler.EventHandlerRegistry;
-import org.omnaest.react4j.service.internal.handler.domain.DataEventHandler;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
 import org.omnaest.react4j.service.internal.nodes.handler.ServerHandler;
 
 public class InputFormElementImplTest

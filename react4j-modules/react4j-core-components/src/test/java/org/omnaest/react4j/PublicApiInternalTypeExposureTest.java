@@ -46,10 +46,15 @@ import org.omnaest.react4j.exposureprobe.internal.HiddenProbeType;
  * allowlist below. The guideline gives an {@code internal} type no compatibility claim, so every such mention is a
  * published-API breach waiting to break a consumer on the next move of that type.
  * <p>
- * The allowlist is today's known exposures, keyed on the exposed internal type and each carrying a reason that names
- * the tracking card. It may only shrink: a new exposure fails naming the exposing member and the type, and an entry
- * that no longer matches any exposure fails as stale. {@code EventHandler} was the first entry removed, by moving it to
- * {@code org.omnaest.react4j.domain}.
+ * The allowlist is keyed on the exposed internal type and each entry carries a reason that names the tracking card. It may
+ * only shrink: a new exposure fails naming the exposing member and the type, and an entry that no longer matches any
+ * exposure fails as stale. {@code EventHandler} was the first entry removed (plan-320 S8, moved to
+ * {@code org.omnaest.react4j.domain}); plan-320 S26 removed the last nine, so the allowlist is EMPTY and every exposure is now
+ * a failure.
+ * <p>
+ * With an empty allowlist the stale-entry and the reason checks have no entry to examine, so on the real allowlist they pass
+ * vacuously. They are kept, and each is shown able to fail by a control test that feeds the same check a synthetic allowlist
+ * (see {@code theStaleEntryCheckFlagsAnEntryThatMatchesNoExposure} and the two tests after it).
  * <p>
  * Test-only infrastructure with no main-source counterpart, so it sits at the base package like
  * {@code GenericCapabilityVocabularyTest}.
@@ -67,11 +72,7 @@ class PublicApiInternalTypeExposureTest
         List<Class<?>> types = discoverTypes();
         assertFalse(types.isEmpty(), "sanity check: the discovery walk must find at least one type, or this test would vacuously pass");
 
-        List<Exposure> exposures = findExposures(types);
-        List<Exposure> unallowed = exposures.stream()
-                                            .filter(exposure -> !ALLOWED_EXPOSURES.containsKey(exposure.exposedType()
-                                                                                                       .getName()))
-                                            .collect(Collectors.toList());
+        List<Exposure> unallowed = unallowedExposures(findExposures(types), ALLOWED_EXPOSURES);
 
         assertTrue(unallowed.isEmpty(),
                    "Public API mentions internal types that are not on the allowlist (move the type out of 'internal', or if it truly must stay, add it to ALLOWED_EXPOSURES with a reason naming a tracking card):\n"
@@ -81,16 +82,7 @@ class PublicApiInternalTypeExposureTest
     @Test
     void everyAllowlistEntryStillMatchesAnExposure() throws IOException, ClassNotFoundException
     {
-        Set<String> exposedTypeNames = findExposures(discoverTypes()).stream()
-                                                                     .map(exposure -> exposure.exposedType()
-                                                                                              .getName())
-                                                                     .collect(Collectors.toCollection(TreeSet::new));
-
-        List<String> stale = ALLOWED_EXPOSURES.keySet()
-                                              .stream()
-                                              .filter(allowedType -> !exposedTypeNames.contains(allowedType))
-                                              .sorted()
-                                              .collect(Collectors.toList());
+        List<String> stale = staleEntries(ALLOWED_EXPOSURES, findExposures(discoverTypes()));
 
         assertTrue(stale.isEmpty(), "Stale allowlist entries (no public member exposes them any more - delete them): " + stale);
     }
@@ -98,15 +90,7 @@ class PublicApiInternalTypeExposureTest
     @Test
     void everyAllowlistEntryCarriesAReasonNamingTheTrackingCard()
     {
-        List<String> unjustified = ALLOWED_EXPOSURES.entrySet()
-                                                    .stream()
-                                                    .filter(entry -> entry.getValue()
-                                                                          .isBlank()
-                                                                     || !entry.getValue()
-                                                                              .contains(TRACKING_CARD))
-                                                    .map(Map.Entry::getKey)
-                                                    .sorted()
-                                                    .collect(Collectors.toList());
+        List<String> unjustified = unjustifiedEntries(ALLOWED_EXPOSURES);
 
         assertTrue(unjustified.isEmpty(), "Allowlist entries without a non-blank reason naming card " + TRACKING_CARD + ": " + unjustified);
     }
@@ -140,21 +124,78 @@ class PublicApiInternalTypeExposureTest
                      "every position must be reported, and nothing else (private members, package-private members and non-public types are not published surface)");
     }
 
+    /** Control for the first check: with the allowlist empty, the probe's exposure is reported; listing its type silences exactly that. */
+    @Test
+    void theUnallowedCheckReportsAnExposureAndAnAllowlistEntryForItsTypeSilencesIt()
+    {
+        List<Exposure> probeExposures = findExposures(List.of(ProbeExposing.class, ProbeBase.class, ProbeNotExposing.class));
+        assertFalse(probeExposures.isEmpty(), "fixture sanity: the probe must expose something");
+
+        assertEquals(probeExposures, unallowedExposures(probeExposures, Map.of()), "an empty allowlist must report every exposure");
+        assertTrue(unallowedExposures(probeExposures, Map.of(HiddenProbeType.class.getName(), reason("probe"))).isEmpty(), "an entry for the exposed type must silence it");
+        assertEquals(probeExposures, unallowedExposures(probeExposures, Map.of("org.example.SomeOtherType", reason("probe"))), "an entry for another type must not");
+    }
+
+    /** Control for the stale-entry check, which has no entry to examine on the real (empty) allowlist. */
+    @Test
+    void theStaleEntryCheckFlagsAnEntryThatMatchesNoExposure()
+    {
+        List<Exposure> probeExposures = findExposures(List.of(ProbeExposing.class, ProbeBase.class, ProbeNotExposing.class));
+
+        assertEquals(List.of(), staleEntries(Map.of(HiddenProbeType.class.getName(), reason("probe")), probeExposures), "an entry that matches an exposure is not stale");
+        assertEquals(List.of("org.example.GoneType"), staleEntries(Map.of("org.example.GoneType", reason("probe"), HiddenProbeType.class.getName(), reason("probe")), probeExposures),
+                     "an entry that matches no exposure must be reported");
+    }
+
+    /** Control for the reason check, which has no entry to examine on the real (empty) allowlist. */
+    @Test
+    void theReasonCheckFlagsABlankReasonAndAReasonThatNamesNoTrackingCard()
+    {
+        Map<String, String> allowlist = new LinkedHashMap<>();
+        allowlist.put("a.Blank", "  ");
+        allowlist.put("a.NoCard", "tolerated for now");
+        allowlist.put("a.Fine", reason("tolerated"));
+
+        assertEquals(List.of("a.Blank", "a.NoCard"), unjustifiedEntries(allowlist));
+    }
     private static Map<String, String> allowedExposures()
     {
-        Map<String, String> allowed = new LinkedHashMap<>();
-        allowed.put("org.omnaest.react4j.service.internal.handler.domain.Target", reason("Target addresses the component a client event is for; on HandlerEmitter's emit methods"));
-        allowed.put("org.omnaest.react4j.service.internal.handler.domain.DataEventHandler",
-                    reason("DataEventHandler is the data-carrying twin of EventHandler; on EventHandlerRegistrationSupport and HandlerEmitter"));
-        allowed.put("org.omnaest.react4j.service.internal.nodes.handler.Handler", reason("Handler is what HandlerEmitter's emit methods return"));
-        allowed.put("org.omnaest.react4j.component.form.internal.renderer.node.element.FormElementNode", reason("FormElementNode is what FormElement#render returns"));
-        allowed.put("org.omnaest.react4j.service.internal.nodes.context.UIContextDataNode", reason("UIContextDataNode is the parameter of the raw Node#setUiContextData"));
-        allowed.put("org.omnaest.react4j.service.internal.component.ComponentContext", reason("ComponentContext is the parameter of CustomUIComponentFactory#newInstance"));
-        allowed.put("org.omnaest.react4j.service.internal.service.LocalizedTextResolverService$LocationAwareTextResolver",
-                    reason("LocationAwareTextResolver is the parameter of ValueSource#asNode"));
-        allowed.put("org.omnaest.react4j.service.internal.nodes.i18n.I18nTextValue", reason("I18nTextValue is the parameter of NodeRenderingProcessor#render"));
-        allowed.put("org.omnaest.react4j.component.form.upload.internal.AbstractUploadChannel", reason("AbstractUploadChannel is the superclass of ByteArrayChannel and FileChannel"));
-        return allowed;
+        // empty on purpose: plan-320 S26 (card cdeb180d) removed the last nine entries. Add one only with a reason naming a tracking card.
+        return new LinkedHashMap<>();
+    }
+
+    private static List<Exposure> unallowedExposures(List<Exposure> exposures, Map<String, String> allowlist)
+    {
+        return exposures.stream()
+                        .filter(exposure -> !allowlist.containsKey(exposure.exposedType()
+                                                                           .getName()))
+                        .collect(Collectors.toList());
+    }
+
+    private static List<String> staleEntries(Map<String, String> allowlist, List<Exposure> exposures)
+    {
+        Set<String> exposedTypeNames = exposures.stream()
+                                                .map(exposure -> exposure.exposedType()
+                                                                         .getName())
+                                                .collect(Collectors.toCollection(TreeSet::new));
+        return allowlist.keySet()
+                        .stream()
+                        .filter(allowedType -> !exposedTypeNames.contains(allowedType))
+                        .sorted()
+                        .collect(Collectors.toList());
+    }
+
+    private static List<String> unjustifiedEntries(Map<String, String> allowlist)
+    {
+        return allowlist.entrySet()
+                        .stream()
+                        .filter(entry -> entry.getValue()
+                                              .isBlank()
+                                         || !entry.getValue()
+                                                  .contains(TRACKING_CARD))
+                        .map(Map.Entry::getKey)
+                        .sorted()
+                        .collect(Collectors.toList());
     }
 
     private static String reason(String text)

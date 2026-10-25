@@ -16,12 +16,12 @@ import org.omnaest.react4j.domain.Image;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.UIComponentFactory;
+import org.omnaest.react4j.domain.i18n.LocationAwareTextResolver;
 import org.omnaest.react4j.domain.raw.Node;
 import org.omnaest.react4j.domain.rendering.components.RenderingProcessor;
 import org.omnaest.react4j.service.internal.nodes.CardNode;
 import org.omnaest.react4j.service.internal.nodes.ImageNode;
 import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService;
-import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService.LocationAwareTextResolver;
 
 /**
  * Goal-1 contract-fidelity test: asserts the {@link CardImpl} builder API ({@code withTitle}/{@code withSubTitle}/

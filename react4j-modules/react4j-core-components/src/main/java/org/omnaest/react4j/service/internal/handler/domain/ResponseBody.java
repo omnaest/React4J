@@ -17,6 +17,10 @@ package org.omnaest.react4j.service.internal.handler.domain;
 
 import java.util.List;
 
+import org.omnaest.react4j.domain.raw.DataWithContext;
+import org.omnaest.react4j.domain.raw.EventBody;
+import org.omnaest.react4j.domain.raw.Target;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class ResponseBody extends EventBody

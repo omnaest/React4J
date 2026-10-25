@@ -7,11 +7,11 @@ import java.util.Collections;
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.component.ankerbutton.internal.renderer.node.AnkerButtonNode;
 import org.omnaest.react4j.component.ankerbutton.internal.renderer.node.AnkerButtonNode.Page;
+import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderType;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderer;
 import org.omnaest.react4j.domain.rendering.node.NodeRendererRegistry;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderingProcessor;
-import org.omnaest.react4j.service.internal.nodes.i18n.I18nTextValue;
 
 /**
  * The html rendering of a link button has to match what the react frontend renders: the button style must not get lost and an anchor opening another page needs

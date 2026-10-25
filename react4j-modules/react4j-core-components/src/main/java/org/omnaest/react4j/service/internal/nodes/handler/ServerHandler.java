@@ -15,7 +15,8 @@
  ******************************************************************************/
 package org.omnaest.react4j.service.internal.nodes.handler;
 
-import org.omnaest.react4j.service.internal.handler.domain.Target;
+import org.omnaest.react4j.domain.raw.Handler;
+import org.omnaest.react4j.domain.raw.Target;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;

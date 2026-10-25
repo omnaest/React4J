@@ -19,6 +19,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+import org.omnaest.react4j.domain.DataEventHandler;
 import org.omnaest.react4j.domain.DropTarget;
 import org.omnaest.react4j.domain.DropTarget.DropEvent;
 import org.omnaest.react4j.domain.DropTarget.DropRelation;
@@ -27,14 +28,13 @@ import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.context.data.Data;
 import org.omnaest.react4j.domain.context.data.Value;
 import org.omnaest.react4j.domain.raw.Node;
+import org.omnaest.react4j.domain.raw.Target;
 import org.omnaest.react4j.domain.rendering.UIComponentRenderer;
 import org.omnaest.react4j.domain.rendering.components.LocationSupport;
 import org.omnaest.react4j.domain.rendering.components.RenderingProcessor;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderType;
 import org.omnaest.react4j.domain.rendering.node.NodeRendererRegistry;
 import org.omnaest.react4j.domain.support.UIComponentProvider;
-import org.omnaest.react4j.service.internal.handler.domain.DataEventHandler;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
 import org.omnaest.react4j.service.internal.nodes.DropTargetNode;
 
 /**

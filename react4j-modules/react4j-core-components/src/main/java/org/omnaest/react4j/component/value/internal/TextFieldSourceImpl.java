@@ -5,7 +5,7 @@ import org.omnaest.react4j.component.value.internal.node.TextFieldNode;
 import org.omnaest.react4j.component.value.node.ValueNode;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.context.document.Document.Field;
-import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService.LocationAwareTextResolver;
+import org.omnaest.react4j.domain.i18n.LocationAwareTextResolver;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

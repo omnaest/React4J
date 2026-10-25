@@ -28,7 +28,9 @@ import org.omnaest.react4j.component.form.internal.element.DropdownFormElementIm
 import org.omnaest.react4j.component.form.internal.element.FileUploadFormElementImpl;
 import org.omnaest.react4j.component.form.internal.element.InputFormElementImpl;
 import org.omnaest.react4j.component.form.internal.element.RangeFormElementImpl;
+import org.omnaest.react4j.component.form.internal.element.RenderableFormElement;
 import org.omnaest.react4j.component.form.internal.renderer.FormRendererImpl;
+import org.omnaest.react4j.domain.DataEventHandler.MappedData;
 import org.omnaest.react4j.domain.context.Context;
 import org.omnaest.react4j.domain.context.data.Data;
 import org.omnaest.react4j.domain.context.data.DataContext;
@@ -40,7 +42,6 @@ import org.omnaest.react4j.service.internal.component.AbstractUIComponent;
 import org.omnaest.react4j.service.internal.component.ComponentContext;
 import org.omnaest.react4j.service.internal.component.uicontext.UIContextManager;
 import org.omnaest.react4j.service.internal.handler.EventHandlerRegistry;
-import org.omnaest.react4j.service.internal.handler.domain.DataEventHandler.MappedData;
 import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService;
 import org.omnaest.react4j.service.internal.upload.UploadChannelRegistry;
 import org.omnaest.utils.element.cached.CachedElement;
@@ -128,7 +129,14 @@ public class FormImpl extends AbstractUIComponent<Form> implements Form
     @Override
     public Form add(FormElement<?> formElement)
     {
-        this.data.addElement(formElement);
+        if (!(formElement instanceof RenderableFormElement))
+        {
+            throw new IllegalArgumentException("A form can only render form elements created by the framework (through its FormElementFactory or the Form.addXxx methods), but got: "
+                                               + (formElement != null ? formElement.getClass()
+                                                                                   .getName()
+                                                       : "null"));
+        }
+        this.data.addElement((RenderableFormElement) formElement);
         return this;
     }
 

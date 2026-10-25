@@ -9,7 +9,6 @@ import java.nio.file.StandardOpenOption;
 import java.util.Objects;
 import java.util.Set;
 
-import org.omnaest.react4j.component.form.upload.internal.AbstractUploadChannel;
 import org.omnaest.react4j.component.form.upload.internal.SafeFilename;
 
 /**

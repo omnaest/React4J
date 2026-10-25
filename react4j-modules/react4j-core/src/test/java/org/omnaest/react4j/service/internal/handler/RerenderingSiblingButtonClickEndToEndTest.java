@@ -16,10 +16,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.EnableReactUI;
+import org.omnaest.react4j.domain.raw.DataWithContext;
+import org.omnaest.react4j.domain.raw.EventBody;
+import org.omnaest.react4j.domain.raw.Target;
 import org.omnaest.react4j.service.ReactUIService;
-import org.omnaest.react4j.service.internal.handler.domain.DataWithContext;
-import org.omnaest.react4j.service.internal.handler.domain.EventBody;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

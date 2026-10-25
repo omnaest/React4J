@@ -2,8 +2,8 @@ package org.omnaest.react4j.component.treetable.internal.factory;
 
 import org.omnaest.react4j.component.treetable.TreeTable;
 import org.omnaest.react4j.component.treetable.internal.TreeTableImpl;
-import org.omnaest.react4j.domain.support.CustomUIComponentFactory;
 import org.omnaest.react4j.service.internal.component.ComponentContext;
+import org.omnaest.react4j.service.internal.component.CustomUIComponentFactory;
 import org.springframework.stereotype.Component;
 
 @Component

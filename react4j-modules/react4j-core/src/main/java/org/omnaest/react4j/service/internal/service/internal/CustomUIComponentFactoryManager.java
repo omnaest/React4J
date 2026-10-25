@@ -9,8 +9,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.omnaest.react4j.domain.UIComponent;
-import org.omnaest.react4j.domain.support.CustomUIComponentFactory;
 import org.omnaest.react4j.service.internal.component.ComponentContext;
+import org.omnaest.react4j.service.internal.component.CustomUIComponentFactory;
 import org.omnaest.utils.element.cached.CachedElement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

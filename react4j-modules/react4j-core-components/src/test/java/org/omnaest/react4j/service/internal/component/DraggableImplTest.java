@@ -109,7 +109,7 @@ public class DraggableImplTest
             }
 
             @Override
-            public UIComponentRenderer.EventHandlerRegistrationSupport register(org.omnaest.react4j.service.internal.handler.domain.DataEventHandler eventHandler)
+            public UIComponentRenderer.EventHandlerRegistrationSupport register(org.omnaest.react4j.domain.DataEventHandler eventHandler)
             {
                 registered.set(true);
                 return this;

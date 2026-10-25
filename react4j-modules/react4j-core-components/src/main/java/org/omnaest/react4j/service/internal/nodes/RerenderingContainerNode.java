@@ -16,8 +16,8 @@
 package org.omnaest.react4j.service.internal.nodes;
 
 import org.omnaest.react4j.domain.raw.Node;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
-import org.omnaest.react4j.service.internal.nodes.context.UIContextDataNode;
+import org.omnaest.react4j.domain.raw.Target;
+import org.omnaest.react4j.domain.raw.UIContextDataNode;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

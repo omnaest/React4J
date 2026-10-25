@@ -13,41 +13,32 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  ******************************************************************************/
-package org.omnaest.react4j.service.internal.nodes.i18n;
+package org.omnaest.react4j.domain.raw;
 
-import java.util.HashMap;
 import java.util.Map;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonValue;
+import org.omnaest.utils.json.AbstractJSONSerializable;
 
-public class I18nTextValue
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+
+@Getter
+@ToString
+@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class DataWithContext extends AbstractJSONSerializable
 {
-    private Map<String, String> localeToText;
+    @JsonProperty
+    private String              contextId;
 
-    public I18nTextValue()
-    {
-        super();
-        this.localeToText = new HashMap<>();
-    }
+    @JsonProperty
+    private Map<String, Object> data;
 
-    @JsonCreator
-    public I18nTextValue(Map<String, String> localeToText)
-    {
-        super();
-        this.localeToText = localeToText;
-    }
-
-    @JsonValue
-    public Map<String, String> getLocaleToText()
-    {
-        return this.localeToText;
-    }
-
-    @Override
-    public String toString()
-    {
-        return "I18nTextValue [localeToText=" + this.localeToText + "]";
-    }
-
+    @JsonProperty
+    private Map<String, Object> internalData;
 }

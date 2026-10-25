@@ -194,15 +194,38 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   exactly the escape hatch this module's design has consistently avoided (see the typed-CSS-value reasoning
   on `DiagramViewer`'s own sizing methods).
 
-## Published API and `internal` types (plan-320 S8, kanban fd9f338f)
+## Published API and `internal` types (plan-320 S8 and S26, kanban fd9f338f and cdeb180d)
 
-`EventHandler` moved from `org.omnaest.react4j.service.internal.handler.domain` to `org.omnaest.react4j.domain`, beside the
-components that speak it (`Button`, `Modal`, `DropTarget.DropEvent`, ...). A package move of a type is breaking for an explicit
-importer or implementor; it was accepted at 1.0.0-SNAPSHOT because the guideline gives `internal` importers no compatibility claim.
-Lambda callers (every known consumer) are source-compatible. `PublicApiInternalTypeExposureTest` ratchets the rest: a public type
-outside `internal` that mentions an `internal` type on a public or protected member fails the build unless that type is on the test's
-allowlist, and a stale allowlist entry fails too. The remaining entries are tracked on kanban card `cdeb180d`.
+No public type outside an `internal` package names an `internal` type on a public or protected member. `PublicApiInternalTypeExposureTest`
+ratchets it: any such mention fails the build unless the mentioned type is on the test's `ALLOWED_EXPOSURES` map (exposed type to a reason
+naming the tracking card), and a stale entry fails too. **The allowlist is empty** (plan-320 S26 removed the last nine entries): add an
+entry only with a reason that names a tracking card, never to get a build green. With the map empty the stale-entry and reason checks have
+nothing to examine on the real data, so three control tests feed the same check functions a synthetic allowlist and show each able to fail.
 
+Moves done by plan-320 (a package move is breaking for an explicit importer or implementor; accepted at 1.0.0-SNAPSHOT because the
+guideline gives `internal` importers no compatibility claim; lambda callers are source-compatible):
+
+| Type | From | To |
+|---|---|---|
+| `EventHandler` (S8) | `service.internal.handler.domain` | `domain` |
+| `DataEventHandler` | `service.internal.handler.domain` | `domain` (beside `EventHandler`) |
+| `Target`, `EventBody`, `DataWithContext` (the client-event wire model of `POST /ui/event`) | `service.internal.handler.domain` | `domain.raw` (beside `Node`) |
+| `Handler`, `UIContextDataNode` | `service.internal.nodes.handler`, `service.internal.nodes.context` | `domain.raw` |
+| `I18nTextValue` | `service.internal.nodes.i18n` | `domain.i18n` |
+| `LocationAwareTextResolver` (was nested in `LocalizedTextResolverService`) | `service.internal.service` | `domain.i18n`, now a top-level interface |
+| `AbstractUploadChannel` | `component.form.upload.internal` | `component.form.upload` (it is the superclass of the public `FileChannel` and `ByteArrayChannel`) |
+| `CustomUIComponentFactory` | `domain.support` | `service.internal.component` (beside `ComponentContext`; only `internal` code implements or calls it) |
+
+`ResponseBody` and `TargetNode` stay in `service.internal.handler.domain`. The `@Import` targets of `EnableReactUI`,
+`EnableReactUIContentProvider`, `EnableReactUIRepository` and `EnableReactUIDataGridRepository` stay in `internal` on purpose: an annotation
+attribute is not a signature a caller names (consumers write `@EnableReactUI`, never the configuration class).
+
+**`Form.FormElement` declares no `render`.** The rendering contract (`render(RenderingProcessor, Location)` returning the internal
+`FormElementNode`) lives on `component.form.internal.element.RenderableFormElement`, implemented by `AbstractFormElementImpl`, so every element
+the framework creates satisfies it. `FormImpl#add(FormElement)` refuses, at once and with an `IllegalArgumentException`, an element that does
+not implement it, and `FormData` stores `RenderableFormElement`, so the form renderer has no cast that could fail. Breaking only for a
+hypothetical foreign `FormElement` implementer (none exists in the workspace). Pinned by `FormImplTest` and
+`FormRendererImplTest#testRenderRendersEveryStoredElementThroughTheRenderableContractInOrder`.
 ## NavigationBar dropdowns (plan-277 section 8, kanban bcfd7e44)
 
 `NavigationBar#addDropdown(Consumer<NavigationBarDropdown>)` adds a toggle with a menu of `NavigationBarEntry` items beside the plain

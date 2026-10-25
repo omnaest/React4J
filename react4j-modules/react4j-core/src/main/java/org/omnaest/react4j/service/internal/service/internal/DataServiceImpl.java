@@ -12,7 +12,7 @@ import org.omnaest.react4j.domain.context.data.source.DataSource;
 import org.omnaest.react4j.domain.context.data.source.DataSource.PageContent;
 import org.omnaest.react4j.domain.context.data.source.DataSource.PageElementBuilder;
 import org.omnaest.react4j.domain.context.document.Document.Field;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
+import org.omnaest.react4j.domain.raw.Target;
 import org.omnaest.react4j.service.internal.service.DataService;
 import org.springframework.stereotype.Service;
 

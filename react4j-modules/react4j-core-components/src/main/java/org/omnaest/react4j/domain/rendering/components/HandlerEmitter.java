@@ -15,10 +15,10 @@
  ******************************************************************************/
 package org.omnaest.react4j.domain.rendering.components;
 
+import org.omnaest.react4j.domain.DataEventHandler;
 import org.omnaest.react4j.domain.EventHandler;
-import org.omnaest.react4j.service.internal.handler.domain.DataEventHandler;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
-import org.omnaest.react4j.service.internal.nodes.handler.Handler;
+import org.omnaest.react4j.domain.raw.Handler;
+import org.omnaest.react4j.domain.raw.Target;
 
 /**
  * plan-78 Cliff C1-A: the handler-emission channel exposed by {@link RenderingProcessor#handlers()} so a

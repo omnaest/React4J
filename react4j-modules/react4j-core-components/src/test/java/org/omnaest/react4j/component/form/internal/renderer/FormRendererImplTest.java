@@ -6,12 +6,17 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.component.form.internal.data.FormData;
+import org.omnaest.react4j.component.form.internal.element.RenderableFormElement;
 import org.omnaest.react4j.component.form.internal.renderer.node.FormNode;
+import org.omnaest.react4j.component.form.internal.renderer.node.element.FormElementNode;
+import org.omnaest.react4j.domain.DataEventHandler;
 import org.omnaest.react4j.domain.EventHandler;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.UIComponent;
@@ -20,10 +25,9 @@ import org.omnaest.react4j.domain.context.data.Data;
 import org.omnaest.react4j.domain.context.data.DataContext;
 import org.omnaest.react4j.domain.context.document.Document;
 import org.omnaest.react4j.domain.raw.Node;
+import org.omnaest.react4j.domain.raw.Target;
 import org.omnaest.react4j.domain.rendering.components.RenderingProcessor;
 import org.omnaest.react4j.service.internal.handler.EventHandlerRegistry;
-import org.omnaest.react4j.service.internal.handler.domain.DataEventHandler;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
 import org.omnaest.react4j.service.internal.nodes.handler.ServerHandler;
 
 /**
@@ -144,6 +148,35 @@ public class FormRendererImplTest
         assertTrue(this.eventHandlerRegistry.handlers.containsKey(onChange.getTarget()), "and must register the handler so the target routes");
     }
 
+    /**
+     * The renderer reaches every stored element only through {@link RenderableFormElement}, handing it the processor and the form's location, and keeps
+     * their order.
+     */
+    @Test
+    public void testRenderRendersEveryStoredElementThroughTheRenderableContractInOrder()
+    {
+        RenderingProcessor renderingProcessor = null;
+        Location location = Location.of("form");
+        RenderableFormElement first = (processor, parentLocation) -> FormElementNode.builder()
+                                                                                    .field("b-first@" + parentLocation.get())
+                                                                                    .build();
+        RenderableFormElement second = (processor, parentLocation) -> FormElementNode.builder()
+                                                                                     .field("a-second")
+                                                                                     .build();
+        FormData formData = FormData.builder()
+                                    .document(new FakeDocument())
+                                    .addElement(first)
+                                    .addElement(second)
+                                    .build();
+
+        FormNode formNode = (FormNode) this.newRenderer(formData)
+                                           .render(renderingProcessor, location, Optional.empty());
+
+        assertEquals(List.of("b-first@" + location.get(), "a-second"), formNode.getElements()
+                                                                               .stream()
+                                                                               .map(FormElementNode::getField)
+                                                                               .collect(Collectors.toList()));
+    }
     private static class FakeEventHandlerRegistry implements EventHandlerRegistry
     {
         private final Map<Target, DataEventHandler> handlers = new HashMap<>();

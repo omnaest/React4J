@@ -28,6 +28,7 @@ import org.omnaest.react4j.component.treetable.provider.TreeTableDataProvider;
 import org.omnaest.react4j.component.treetable.provider.TreeTablePage;
 import org.omnaest.react4j.component.treetable.provider.TreeTableQuery;
 import org.omnaest.react4j.component.treetable.provider.TreeTableRow;
+import org.omnaest.react4j.domain.DataEventHandler;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.RerenderingContainer;
 import org.omnaest.react4j.domain.UIComponent;
@@ -35,6 +36,7 @@ import org.omnaest.react4j.domain.UIComponentFactory;
 import org.omnaest.react4j.domain.context.data.Data;
 import org.omnaest.react4j.domain.context.data.Value;
 import org.omnaest.react4j.domain.raw.Node;
+import org.omnaest.react4j.domain.raw.Target;
 import org.omnaest.react4j.domain.rendering.RenderableUIComponent;
 import org.omnaest.react4j.domain.rendering.UIComponentRenderer;
 import org.omnaest.react4j.domain.rendering.components.LocationSupport;
@@ -44,8 +46,6 @@ import org.omnaest.react4j.domain.support.UIComponentProvider;
 import org.omnaest.react4j.service.internal.component.AbstractUIComponent;
 import org.omnaest.react4j.service.internal.component.ComponentContext;
 import org.omnaest.react4j.service.internal.component.NamedComponentRegistry;
-import org.omnaest.react4j.service.internal.handler.domain.DataEventHandler;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
 
 import lombok.RequiredArgsConstructor;
 

@@ -24,7 +24,7 @@ import org.omnaest.react4j.domain.Location;
  * arbitrary {@link org.omnaest.react4j.domain.UIComponent} children.
  * <p>
  * A component's {@link Location} must be BOTH stable across re-instantiation of the same structural position (so that a re-created component reproduces
- * the same {@link org.omnaest.react4j.service.internal.handler.domain.Target} the client already holds) AND unique across same-type siblings (so a
+ * the same {@link org.omnaest.react4j.domain.raw.Target} the client already holds) AND unique across same-type siblings (so a
  * container holding multiple children of the same type does not have them collide onto the same {@link Location}). The container's own child index
  * satisfies both: it is a pure function of list position (deterministic + stable) and it differs for every sibling.
  * <p>

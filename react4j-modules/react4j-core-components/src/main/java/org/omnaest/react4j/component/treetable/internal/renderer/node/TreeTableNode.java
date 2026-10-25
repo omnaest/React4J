@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.omnaest.react4j.component.treetable.provider.SortColumn;
-import org.omnaest.react4j.service.internal.handler.domain.Target;
+import org.omnaest.react4j.domain.raw.Target;
 import org.omnaest.react4j.service.internal.nodes.AbstractNode;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -288,7 +288,7 @@ public class TreeTableNode extends AbstractNode
 
         /**
          * Deterministic positional {@link Target} for this row (Cliff C3) — since Slice 5, this is ALSO the caret's
-         * click target: an expandable row's own gated expand/collapse {@link org.omnaest.react4j.service.internal.handler.domain.DataEventHandler}
+         * click target: an expandable row's own gated expand/collapse {@link org.omnaest.react4j.domain.DataEventHandler}
          * is registered at exactly this {@link Target} (no separate {@code expandTarget} field was introduced — the
          * frozen {@code target} field already carried the row's positional identity and is reused for this purpose,
          * per the Slice 2 javadoc that anticipated it).

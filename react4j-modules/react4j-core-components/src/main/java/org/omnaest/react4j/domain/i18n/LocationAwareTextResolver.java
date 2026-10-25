@@ -13,12 +13,15 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  ******************************************************************************/
-package org.omnaest.react4j.service.internal.nodes.handler;
+package org.omnaest.react4j.domain.i18n;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.function.Function;
 
-public interface Handler
+/**
+ * Resolves an {@link I18nText} to its {@link I18nTextValue} for one fixed {@code Location}. Handed to a
+ * {@code ValueSource} when it renders itself to a node.
+ */
+public interface LocationAwareTextResolver extends Function<I18nText, I18nTextValue>
 {
-    @JsonProperty
-    public String getType();
+
 }
