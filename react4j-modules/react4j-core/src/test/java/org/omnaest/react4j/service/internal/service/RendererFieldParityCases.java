@@ -1,0 +1,340 @@
+package org.omnaest.react4j.service.internal.service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+
+import org.omnaest.react4j.component.table.Table.TableSize;
+import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
+
+/**
+ * The BOTH cases of {@link RendererFieldParityGuardTest}: for one inventory key, a component built through the real builder API WITH the field and the same
+ * component WITHOUT it, and what must be visible in the rendered output of the one and not of the other.
+ * <p>
+ * What must be visible is either a CSS selector or a text literal, exactly one of them:
+ * <ul>
+ * <li>a <b>selector</b> must match the output of the variant with the field and must NOT match the output of the variant without it. The grammar is
+ * deliberately small (tag, class, id, attribute presence or equality, {@code :not(.class)}, descendant and child combinators), see
+ * {@link #SELECTOR_GRAMMAR}, so that jsoup on the Java side and {@code querySelector} in the browser agree on the answer;</li>
+ * <li>a <b>text</b> literal must occur in the text content of the output with the field and not without it. It exists for the properties whose rendering is
+ * element content, which no tag, class or attribute selector can address (the text of an entry).</li>
+ * </ul>
+ * All sentinel values are alphanumeric, because the static output is HTML escaped and a sentinel with a special character would then be matched against
+ * something else than it was built from.
+ *
+ * @see RendererFieldParityGuardTest
+ */
+final class RendererFieldParityCases
+{
+    /**
+     * The only selectors a case may use: compounds of a tag name or {@code *}, classes, an id, attribute presence {@code [name]} or equality
+     * {@code [name="value"]} and {@code :not(.class)}, joined by a blank (descendant) or {@code >} (child).
+     */
+    static final Pattern SELECTOR_GRAMMAR = Pattern.compile("(?:" + compound() + ")(?:(?:\\s*>\\s*|\\s+)(?:" + compound() + "))*");
+
+    private static String compound()
+    {
+        String part = "(?:\\.[A-Za-z0-9_-]+|#[A-Za-z0-9_-]+|\\[[A-Za-z-]+(?:=\"[A-Za-z0-9_#-]*\")?\\]|:not\\(\\.[A-Za-z0-9_-]+\\))";
+        return "(?:(?:[A-Za-z][A-Za-z0-9]*|\\*)" + part + "*|" + part + "+)";
+    }
+
+    private RendererFieldParityCases()
+    {
+    }
+
+    /**
+     * One case.
+     */
+    static final class ParityCase
+    {
+        private final String                     key;
+        private final String                     selector;
+        private final String                     text;
+        private final UIComponentFactoryFunction with;
+        private final UIComponentFactoryFunction without;
+
+        ParityCase(String key, String selector, String text, UIComponentFactoryFunction with, UIComponentFactoryFunction without)
+        {
+            this.key = key;
+            this.selector = selector;
+            this.text = text;
+            this.with = with;
+            this.without = without;
+        }
+
+        String key()
+        {
+            return this.key;
+        }
+
+        /**
+         * @return the selector, or {@code null} for a case that checks a text literal
+         */
+        String selector()
+        {
+            return this.selector;
+        }
+
+        /**
+         * @return the text literal, or {@code null} for a case that checks a selector
+         */
+        String text()
+        {
+            return this.text;
+        }
+
+        UIComponentFactoryFunction with()
+        {
+            return this.with;
+        }
+
+        UIComponentFactoryFunction without()
+        {
+            return this.without;
+        }
+    }
+
+    static List<ParityCase> all()
+    {
+        List<ParityCase> cases = new ArrayList<>();
+
+        // --- Breadcrumb: the container and the entry
+        cases.add(selector("BreadcrumbNode#locator", "nav[id=\"zqcrumbloc\"]", //
+                           factory -> factory.newBreadcrumb()
+                                             .withLinkLocator("zqcrumbloc")
+                                             .addEntry(entry -> entry.withText("zqentry")),
+                           factory -> factory.newBreadcrumb()
+                                             .addEntry(entry -> entry.withText("zqentry"))));
+        cases.add(text("BreadcrumbEntryNode#text", "zqcrumbtext", //
+                       factory -> factory.newBreadcrumb()
+                                         .addEntry(entry -> entry.withText("zqcrumbtext")
+                                                                 .withLink("zqcrumblink")),
+                       factory -> factory.newBreadcrumb()
+                                         .addEntry(entry -> entry.withLink("zqcrumblink"))));
+        cases.add(selector("BreadcrumbEntryNode#link", "a[href=\"zqcrumblink\"]", //
+                           factory -> factory.newBreadcrumb()
+                                             .addEntry(entry -> entry.withText("zqentry")
+                                                                     .withLink("zqcrumblink")),
+                           factory -> factory.newBreadcrumb()
+                                             .addEntry(entry -> entry.withText("zqentry"))));
+        cases.add(selector("BreadcrumbEntryNode#linkedId", "a[href=\"#zqcrumbanchor\"]", //
+                           factory -> factory.newBreadcrumb()
+                                             .addEntry(entry -> entry.withText("zqentry")
+                                                                     .withLinkedLocator("zqcrumbanchor")),
+                           factory -> factory.newBreadcrumb()
+                                             .addEntry(entry -> entry.withText("zqentry"))));
+        cases.add(selector("BreadcrumbEntryNode#active", "li.active", //
+                           factory -> factory.newBreadcrumb()
+                                             .addEntry(entry -> entry.withText("zqentry")
+                                                                     .withActiveState(true)),
+                           factory -> factory.newBreadcrumb()
+                                             .addEntry(entry -> entry.withText("zqentry"))));
+
+        // --- NavigationBar: the entry
+        cases.add(text("NavigationBarNode.Entry#text", "zqnavtext", //
+                       factory -> factory.newNavigationBar()
+                                         .addEntry(entry -> entry.withText("zqnavtext")
+                                                                 .withLink("zqnavlink")),
+                       factory -> factory.newNavigationBar()
+                                         .addEntry(entry -> entry.withLink("zqnavlink"))));
+        cases.add(selector("NavigationBarNode.Entry#link", "a[href=\"zqnavlink\"]", //
+                           factory -> factory.newNavigationBar()
+                                             .addEntry(entry -> entry.withText("zqentry")
+                                                                     .withLink("zqnavlink")),
+                           factory -> factory.newNavigationBar()
+                                             .addEntry(entry -> entry.withText("zqentry"))));
+        cases.add(selector("NavigationBarNode.Entry#linkedId", "a[href=\"#zqnavanchor\"]", //
+                           factory -> factory.newNavigationBar()
+                                             .addEntry(entry -> entry.withText("zqentry")
+                                                                     .withLinkedLocator("zqnavanchor")),
+                           factory -> factory.newNavigationBar()
+                                             .addEntry(entry -> entry.withText("zqentry"))));
+        cases.add(selector("NavigationBarNode.Entry#active", "a.nav-link.active", //
+                           factory -> factory.newNavigationBar()
+                                             .addEntry(entry -> entry.withText("zqentry")
+                                                                     .withActiveState(true)),
+                           factory -> factory.newNavigationBar()
+                                             .addEntry(entry -> entry.withText("zqentry"))));
+        cases.add(selector("NavigationBarNode.Entry#disabled", "a.nav-link.disabled", //
+                           factory -> factory.newNavigationBar()
+                                             .addEntry(entry -> entry.withText("zqentry")
+                                                                     .withDisabledState(true)),
+                           factory -> factory.newNavigationBar()
+                                             .addEntry(entry -> entry.withText("zqentry"))));
+        cases.add(selector("NavigationBarNode.Entry#dropdownEntries", "li.dropdown", //
+                           factory -> factory.newNavigationBar()
+                                             .addDropdown(dropdown -> dropdown.withText("zqdropdown")
+                                                                              .addEntry(entry -> entry.withText("zqitem")
+                                                                                                      .withLink("zqitemlink"))),
+                           factory -> factory.newNavigationBar()
+                                             .addEntry(entry -> entry.withText("zqdropdown")
+                                                                     .withLink("zqitemlink"))));
+
+        // --- Card: every property
+        cases.add(selector("CardNode#featuredTitle", "div.card-title.h5", //
+                           factory -> factory.newCard()
+                                             .withTitle("zqfeatured")
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+        cases.add(selector("CardNode#title", "h4.card-title", //
+                           factory -> factory.newCard()
+                                             .withImage(image -> image.withName("zqalt")
+                                                                      .withImage("zqpic.png"))
+                                             .withTitle("zqtitle")
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withImage(image -> image.withName("zqalt")
+                                                                      .withImage("zqpic.png"))
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+        cases.add(selector("CardNode#subTitle", "h6.card-subtitle", //
+                           factory -> factory.newCard()
+                                             .withSubTitle("zqsub")
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+        cases.add(selector("CardNode#locator", "div.card[id=\"zqcardloc\"]", //
+                           factory -> factory.newCard()
+                                             .withLinkLocator("zqcardloc")
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+        cases.add(selector("CardNode#header", "div.card-header a[href=\"zqcardheader\"]", //
+                           factory -> factory.newCard()
+                                             .withHeader(factory.newAnker()
+                                                                .withLink("zqcardheader")
+                                                                .withText("zqhead"))
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+        cases.add(selector("CardNode#content", "div.card-inner-body a[href=\"zqcardcontent\"]", //
+                           factory -> factory.newCard()
+                                             .withContent(factory.newAnker()
+                                                                 .withLink("zqcardcontent")
+                                                                 .withText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+        cases.add(selector("CardNode#footer", "div.card-footer a[href=\"zqcardfooter\"]", //
+                           factory -> factory.newCard()
+                                             .withFooter(factory.newAnker()
+                                                                .withLink("zqcardfooter")
+                                                                .withText("zqfoot"))
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+        cases.add(selector("CardNode#image", "img.card-img-top", //
+                           factory -> factory.newCard()
+                                             .withImage(image -> image.withName("zqalt")
+                                                                      .withImage("zqpic.png"))
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+        cases.add(selector("CardNode#adjust", "div.card-inner-body.width-max-content", //
+                           factory -> factory.newCard()
+                                             .withAdjustment(true)
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+        cases.add(selector("CardNode#fullHeight", "div.card.h-100", //
+                           factory -> factory.newCard()
+                                             .withFullHeight(true)
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+        cases.add(selector("CardNode#ariaLabel", "div.card[aria-label=\"zqcardlabel\"]", //
+                           factory -> factory.newCard()
+                                             .withAriaLabel("zqcardlabel")
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+
+        // --- the plan-320 S13 fields outside those three components
+        cases.add(selector("JumbotronNode#fullWidth", "div.jumbotron-fluid", //
+                           factory -> factory.newJumboTron()
+                                             .withTitle("zqtitle")
+                                             .withFullWidth(true),
+                           factory -> factory.newJumboTron()
+                                             .withTitle("zqtitle")));
+        cases.add(selector("UnsortedListNode#enableBulletPoints", "ul:not(.list-unstyled)", //
+                           factory -> factory.newUnsortedList()
+                                             .addText("zqone")
+                                             .enableBulletPoints(true),
+                           factory -> factory.newUnsortedList()
+                                             .addText("zqone")));
+        cases.add(selector("GridContainerNode#unlimitedColumns", "div.unlimited-columns", //
+                           factory -> factory.newGridContainer()
+                                             .withUnlimitedColumns()
+                                             .addRowContent(factory.newText()
+                                                                   .addText("zqcell")),
+                           factory -> factory.newGridContainer()
+                                             .addRowContent(factory.newText()
+                                                                   .addText("zqcell"))));
+        cases.add(selector("ScrollbarContainerNode#announcedUpdates", "div[role=\"log\"]", //
+                           factory -> factory.newScrollbarContainer()
+                                             .withAnnouncedUpdates(true)
+                                             .withContent(factory.newText()
+                                                                 .addText("zqscroll")),
+                           factory -> factory.newScrollbarContainer()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqscroll"))));
+        cases.add(selector("TableNode.OptionsNode#size", "div.table-responsive-sm", //
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))
+                                             .withSize(TableSize.SMALL),
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))));
+        cases.add(selector("TableNode.OptionsNode#responsive", "div.table-responsive-sm", //
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))
+                                             .withSize(TableSize.SMALL)
+                                             .withResponsiveness(true),
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))
+                                             .withSize(TableSize.SMALL)
+                                             .withDisabledResponsiveness()));
+        cases.add(selector("AnkerNode#title", "a[title=\"zqankertitle\"]", //
+                           factory -> factory.newAnker()
+                                             .withLink("zqanker")
+                                             .withText("zqlabel")
+                                             .withTitle("zqankertitle"),
+                           factory -> factory.newAnker()
+                                             .withLink("zqanker")
+                                             .withText("zqlabel")));
+        return cases;
+    }
+
+    private static ParityCase selector(String key, String selector, UIComponentFactoryFunction with, UIComponentFactoryFunction without)
+    {
+        return new ParityCase(key, selector, null, with, without);
+    }
+
+    private static ParityCase text(String key, String text, UIComponentFactoryFunction with, UIComponentFactoryFunction without)
+    {
+        return new ParityCase(key, null, text, with, without);
+    }
+}

@@ -1,0 +1,2796 @@
+{
+  "about" : "Written by react4j-core RendererFieldParityGuardTest, read by the jest test in this directory. For every case: the node JSON that GET /ui answers for the component built with the field and without it, and what must be visible in the rendered output. Never edit by hand; regenerate with the capture command.",
+  "captureCommand" : "mvn -o -f C:\\W\\workspace\\React4J\\react4j-modules\\react4j-core\\pom.xml test -Dtest=RendererFieldParityGuardTest -Dreact4j.parity.capture=true",
+  "cases" : [
+    {
+      "key" : "AnkerNode#title",
+      "classification" : "BOTH",
+      "selector" : "a[title=\"zqankertitle\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "ANKER",
+                "text" : {
+                  "DEFAULT" : "zqlabel",
+                  "en-US" : "zqlabel"
+                },
+                "title" : {
+                  "DEFAULT" : "zqankertitle",
+                  "en-US" : "zqankertitle"
+                },
+                "link" : "zqanker",
+                "page" : "BLANK",
+                "elements" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "ANKER",
+                "text" : {
+                  "DEFAULT" : "zqlabel",
+                  "en-US" : "zqlabel"
+                },
+                "title" : {
+                  "DEFAULT" : ""
+                },
+                "link" : "zqanker",
+                "page" : "BLANK",
+                "elements" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "BreadcrumbEntryNode#active",
+      "classification" : "BOTH",
+      "selector" : "li.active",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
+                    },
+                    "link" : null,
+                    "linkedId" : null,
+                    "active" : true,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
+                    },
+                    "link" : null,
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "BreadcrumbEntryNode#link",
+      "classification" : "BOTH",
+      "selector" : "a[href=\"zqcrumblink\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
+                    },
+                    "link" : "zqcrumblink",
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
+                    },
+                    "link" : null,
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "BreadcrumbEntryNode#linkedId",
+      "classification" : "BOTH",
+      "selector" : "a[href=\"#zqcrumbanchor\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
+                    },
+                    "link" : null,
+                    "linkedId" : "zqcrumbanchor",
+                    "active" : false,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
+                    },
+                    "link" : null,
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "BreadcrumbEntryNode#text",
+      "classification" : "BOTH",
+      "selector" : null,
+      "text" : "zqcrumbtext",
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqcrumbtext",
+                      "en-US" : "zqcrumbtext"
+                    },
+                    "link" : "zqcrumblink",
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : ""
+                    },
+                    "link" : "zqcrumblink",
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "BreadcrumbNode#locator",
+      "classification" : "BOTH",
+      "selector" : "nav[id=\"zqcrumbloc\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
+                    },
+                    "link" : null,
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : "zqcrumbloc"
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
+                    },
+                    "link" : null,
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "CardNode#adjust",
+      "classification" : "BOTH",
+      "selector" : "div.card-inner-body.width-max-content",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : true,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "CardNode#ariaLabel",
+      "classification" : "BOTH",
+      "selector" : "div.card[aria-label=\"zqcardlabel\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : "zqcardlabel"
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "CardNode#content",
+      "classification" : "BOTH",
+      "selector" : "div.card-inner-body a[href=\"zqcardcontent\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "ANKER",
+                  "text" : {
+                    "DEFAULT" : "zqbody",
+                    "en-US" : "zqbody"
+                  },
+                  "title" : {
+                    "DEFAULT" : ""
+                  },
+                  "link" : "zqcardcontent",
+                  "page" : "BLANK",
+                  "elements" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "CardNode#featuredTitle",
+      "classification" : "BOTH",
+      "selector" : "div.card-title.h5",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : {
+                  "type" : "I18NTEXT",
+                  "value" : {
+                    "DEFAULT" : "zqfeatured",
+                    "en-US" : "zqfeatured"
+                  }
+                },
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "CardNode#footer",
+      "classification" : "BOTH",
+      "selector" : "div.card-footer a[href=\"zqcardfooter\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "ANKER",
+                  "text" : {
+                    "DEFAULT" : "zqfoot",
+                    "en-US" : "zqfoot"
+                  },
+                  "title" : {
+                    "DEFAULT" : ""
+                  },
+                  "link" : "zqcardfooter",
+                  "page" : "BLANK",
+                  "elements" : null
+                },
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "CardNode#fullHeight",
+      "classification" : "BOTH",
+      "selector" : "div.card.h-100",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : true,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "CardNode#header",
+      "classification" : "BOTH",
+      "selector" : "div.card-header a[href=\"zqcardheader\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "ANKER",
+                  "text" : {
+                    "DEFAULT" : "zqhead",
+                    "en-US" : "zqhead"
+                  },
+                  "title" : {
+                    "DEFAULT" : ""
+                  },
+                  "link" : "zqcardheader",
+                  "page" : "BLANK",
+                  "elements" : null
+                },
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "CardNode#image",
+      "classification" : "BOTH",
+      "selector" : "img.card-img-top",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "IMAGE",
+                  "name" : {
+                    "DEFAULT" : "zqalt",
+                    "en-US" : "zqalt"
+                  },
+                  "image" : "zqpic.png"
+                },
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "CardNode#locator",
+      "classification" : "BOTH",
+      "selector" : "div.card[id=\"zqcardloc\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : "zqcardloc",
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "CardNode#subTitle",
+      "classification" : "BOTH",
+      "selector" : "h6.card-subtitle",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : {
+                  "DEFAULT" : "zqsub",
+                  "en-US" : "zqsub"
+                },
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : null,
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "CardNode#title",
+      "classification" : "BOTH",
+      "selector" : "h4.card-title",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : {
+                  "type" : "I18NTEXT",
+                  "value" : {
+                    "DEFAULT" : "zqtitle",
+                    "en-US" : "zqtitle"
+                  }
+                },
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "IMAGE",
+                  "name" : {
+                    "DEFAULT" : "zqalt",
+                    "en-US" : "zqalt"
+                  },
+                  "image" : "zqpic.png"
+                },
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CARD",
+                "featuredTitle" : null,
+                "title" : null,
+                "subTitle" : null,
+                "locator" : null,
+                "header" : null,
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqbody",
+                      "en-US" : "zqbody"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "footer" : null,
+                "image" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "IMAGE",
+                  "name" : {
+                    "DEFAULT" : "zqalt",
+                    "en-US" : "zqalt"
+                  },
+                  "image" : "zqpic.png"
+                },
+                "adjust" : false,
+                "fullHeight" : false,
+                "ariaLabel" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "GridContainerNode#unlimitedColumns",
+      "classification" : "BOTH",
+      "selector" : "div.unlimited-columns",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CONTAINER",
+                "locator" : null,
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "colspan" : 12,
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "unlimitedColumns" : true
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "CONTAINER",
+                "locator" : null,
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "colspan" : 12,
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "unlimitedColumns" : false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "JumbotronNode#fullWidth",
+      "classification" : "BOTH",
+      "selector" : "div.jumbotron-fluid",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "JUMBOTRON",
+                "title" : {
+                  "DEFAULT" : "zqtitle",
+                  "en-US" : "zqtitle"
+                },
+                "subTitle" : {
+                  "DEFAULT" : ""
+                },
+                "content" : null,
+                "fullWidth" : true
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "JUMBOTRON",
+                "title" : {
+                  "DEFAULT" : "zqtitle",
+                  "en-US" : "zqtitle"
+                },
+                "subTitle" : {
+                  "DEFAULT" : ""
+                },
+                "content" : null,
+                "fullWidth" : false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "NavigationBarNode.Entry#active",
+      "classification" : "BOTH",
+      "selector" : "a.nav-link.active",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : "zqentry",
+                  "en-US" : "zqentry"
+                },
+                "link" : null,
+                "linkedId" : null,
+                "active" : true,
+                "disabled" : false,
+                "dropdownEntries" : null
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : "zqentry",
+                  "en-US" : "zqentry"
+                },
+                "link" : null,
+                "linkedId" : null,
+                "active" : false,
+                "disabled" : false,
+                "dropdownEntries" : null
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "NavigationBarNode.Entry#disabled",
+      "classification" : "BOTH",
+      "selector" : "a.nav-link.disabled",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : "zqentry",
+                  "en-US" : "zqentry"
+                },
+                "link" : null,
+                "linkedId" : null,
+                "active" : false,
+                "disabled" : true,
+                "dropdownEntries" : null
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : "zqentry",
+                  "en-US" : "zqentry"
+                },
+                "link" : null,
+                "linkedId" : null,
+                "active" : false,
+                "disabled" : false,
+                "dropdownEntries" : null
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "NavigationBarNode.Entry#dropdownEntries",
+      "classification" : "BOTH",
+      "selector" : "li.dropdown",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : "zqdropdown",
+                  "en-US" : "zqdropdown"
+                },
+                "link" : null,
+                "linkedId" : null,
+                "active" : false,
+                "disabled" : false,
+                "dropdownEntries" : [
+                  {
+                    "text" : {
+                      "DEFAULT" : "zqitem",
+                      "en-US" : "zqitem"
+                    },
+                    "link" : "zqitemlink",
+                    "linkedId" : null,
+                    "active" : false,
+                    "disabled" : false,
+                    "dropdownEntries" : null
+                  }
+                ]
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : "zqdropdown",
+                  "en-US" : "zqdropdown"
+                },
+                "link" : "zqitemlink",
+                "linkedId" : null,
+                "active" : false,
+                "disabled" : false,
+                "dropdownEntries" : null
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "NavigationBarNode.Entry#link",
+      "classification" : "BOTH",
+      "selector" : "a[href=\"zqnavlink\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : "zqentry",
+                  "en-US" : "zqentry"
+                },
+                "link" : "zqnavlink",
+                "linkedId" : null,
+                "active" : false,
+                "disabled" : false,
+                "dropdownEntries" : null
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : "zqentry",
+                  "en-US" : "zqentry"
+                },
+                "link" : null,
+                "linkedId" : null,
+                "active" : false,
+                "disabled" : false,
+                "dropdownEntries" : null
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "NavigationBarNode.Entry#linkedId",
+      "classification" : "BOTH",
+      "selector" : "a[href=\"#zqnavanchor\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : "zqentry",
+                  "en-US" : "zqentry"
+                },
+                "link" : null,
+                "linkedId" : "zqnavanchor",
+                "active" : false,
+                "disabled" : false,
+                "dropdownEntries" : null
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : "zqentry",
+                  "en-US" : "zqentry"
+                },
+                "link" : null,
+                "linkedId" : null,
+                "active" : false,
+                "disabled" : false,
+                "dropdownEntries" : null
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "NavigationBarNode.Entry#text",
+      "classification" : "BOTH",
+      "selector" : null,
+      "text" : "zqnavtext",
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : "zqnavtext",
+                  "en-US" : "zqnavtext"
+                },
+                "link" : "zqnavlink",
+                "linkedId" : null,
+                "active" : false,
+                "disabled" : false,
+                "dropdownEntries" : null
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "NAVIGATIONBAR",
+            "entries" : [
+              {
+                "text" : {
+                  "DEFAULT" : ""
+                },
+                "link" : "zqnavlink",
+                "linkedId" : null,
+                "active" : false,
+                "disabled" : false,
+                "dropdownEntries" : null
+              }
+            ]
+          },
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [ ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "ScrollbarContainerNode#announcedUpdates",
+      "classification" : "BOTH",
+      "selector" : "div[role=\"log\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "SCROLLBARCONTAINER",
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqscroll",
+                      "en-US" : "zqscroll"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "verticalBoxMode" : "default-height",
+                "horizontalBoxMode" : "default-width",
+                "scrollToBottomOnUpdate" : false,
+                "announcedUpdates" : true
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "SCROLLBARCONTAINER",
+                "content" : {
+                  "target" : null,
+                  "uiContextIds" : [ ],
+                  "uiContextData" : null,
+                  "type" : "TEXT",
+                  "texts" : [
+                    {
+                      "DEFAULT" : "zqscroll",
+                      "en-US" : "zqscroll"
+                    }
+                  ],
+                  "style" : null,
+                  "emphasis" : null
+                },
+                "verticalBoxMode" : "default-height",
+                "horizontalBoxMode" : "default-width",
+                "scrollToBottomOnUpdate" : false,
+                "announcedUpdates" : false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "TableNode.OptionsNode#responsive",
+      "classification" : "BOTH",
+      "selector" : "div.table-responsive-sm",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "sm",
+                  "responsive" : true
+                }
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "sm",
+                  "responsive" : false
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "TableNode.OptionsNode#size",
+      "classification" : "BOTH",
+      "selector" : "div.table-responsive-sm",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "sm",
+                  "responsive" : true
+                }
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "UnsortedListNode#enableBulletPoints",
+      "classification" : "BOTH",
+      "selector" : "ul:not(.list-unstyled)",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "UNORDEREDLIST",
+                "elements" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "COMPOSITE",
+                    "elements" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "ICON",
+                        "icon" : null
+                      },
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "TEXT",
+                        "texts" : [
+                          {
+                            "DEFAULT" : "zqone",
+                            "en-US" : "zqone"
+                          }
+                        ],
+                        "style" : null,
+                        "emphasis" : null
+                      }
+                    ]
+                  }
+                ],
+                "enableBulletPoints" : true
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "UNORDEREDLIST",
+                "elements" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "COMPOSITE",
+                    "elements" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "ICON",
+                        "icon" : null
+                      },
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "TEXT",
+                        "texts" : [
+                          {
+                            "DEFAULT" : "zqone",
+                            "en-US" : "zqone"
+                          }
+                        ],
+                        "style" : null,
+                        "emphasis" : null
+                      }
+                    ]
+                  }
+                ],
+                "enableBulletPoints" : false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

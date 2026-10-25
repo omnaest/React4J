@@ -306,6 +306,54 @@ live (the completeness guard parses with it too): `enableWrapIntoParagraphs()`, 
   escaped, and `Html` / `HtmlBlock` are never rendered (allowlisted in the guard with that reason).
 - The leading `|` convention (no bullets, pipe stripped) applies to the direct paragraphs of an unordered list's items only.
 
+## Renderer field parity guard (plan-320 S28, kanban fb604efe)
+
+The static HTML renderer (`react4j-core-components` templates and `NodeRenderer`s) and the React renderer (`react4j-core-ui`
+`renderer/components/*.tsx`) are two independent hand-written implementations of one node contract. `RendererFieldParityGuardTest`
+(`service.internal.service`, with `RendererFieldParityInventory`, `RendererFieldParityClassification`, `RendererFieldParityCases`) compares
+them field by field, so that a node field honoured by one and ignored by the other no longer passes every test. It is the guard of the first row
+of "Known defect classes" in `react4j-core-components/CLAUDE.md`.
+
+- **Inventory.** The node classes with a registered static HTML renderer (every argument-free `new*` of the real `UIComponentFactory`, plus the
+  sub-component walk for a configured `ListView`), and every node class reachable from their serialised properties (a concrete `Node`, or a member
+  class of an inventoried class: `NavigationBarNode.Entry`, `TableNode.OptionsNode`, `GridContainerNode.CellNode`). For each class the property set
+  is read from the Jackson `BeanSerializer` of the mapper that writes the real `/ui` response (the converter of `RequestMappingHandlerAdapter`), so a
+  public getter without `@JsonProperty`, a rename and an `@JsonIgnore` count as they do on the wire. Keyed `OwnerClass#property` with the nested
+  class name (`TableNode.CellNode#content`), never by the node `type` string (Grid and Table both name sub-nodes `ROW`/`CELL`). At the change:
+  40 registered classes, 47 inventoried classes, 306 properties. The survey counted 41: the 41st is `RangeNode`, whose `RangeImpl` has no factory
+  method (only tests construct it), so its renderer registration is unreachable and not inventoried; a factory method for it would add its keys and
+  fail the guard by name.
+- **Classification** (`RendererFieldParityClassification#declared`, one entry per key; the universal properties `type` and what `AbstractNode`
+  declares are classified once, by rule). Exactly one of `BOTH` (has a case), `STRUCTURAL` (reason), `BASELINE` (not compared yet) or
+  `KNOWN_STATIC_DIVERGENT` (reason and tracking card id; its case must show the field in NEITHER static variant and turns stale when the static
+  renderer starts honouring it). Fails by name on an unclassified key, a stale key, a blank reason, a missing card, a `BOTH` without a case, a
+  case without a `BOTH`/`KNOWN_STATIC_DIVERGENT` entry, and a BASELINE count different from the committed `BASELINE_COUNT` (exact equality, both
+  directions: the ratchet only moves down, by converting entries, and a new field parked as BASELINE raises it visibly).
+- **How to classify a new field.** The guard fails naming `OwnerClass#property`. Decide: (1) the property only holds child nodes: `STRUCTURAL`
+  with the child-composition reason; (2) the static render documents it as not applicable (javadoc "structural difference of the static render"):
+  `STRUCTURAL`, citing the javadoc; (3) otherwise write a case in `RendererFieldParityCases` (the component built through the builder API WITH
+  the field and WITHOUT it, plus ONE selector, or a text literal for element content, that shows in the output of the first and not the second),
+  list the key under `both(...)` and run the guard. If the case fails on the static side it is a real static divergence: classify
+  `KNOWN_STATIC_DIVERGENT` with a card, do not fix the renderer inside the guard; (4) if you cannot write the case now, `BASELINE` and raise
+  `BASELINE_COUNT` by one, in the diff. Selectors are limited to tag, class, id, attribute presence/equality, `:not(.class)` and the descendant and
+  child combinators (`RendererFieldParityCases.SELECTOR_GRAMMAR`) so that jsoup here and `querySelector` in the browser agree; sentinel values are
+  alphanumeric because the static output is HTML escaped. Then regenerate the golden (below).
+- **Golden for the React side.** `react4j-core-ui/src/main/react/src/parity/renderer-field-parity-cases.json` holds, for every case, the node JSON
+  exactly as `GET /ui` answers it (the cases are rendered through the real `MockMvc` `/ui` and the static HTML of the same root, so the two
+  renderers see one page), with and without the field, the selector or text, the key and the classification. It is written ONLY when the system
+  property `react4j.parity.capture=true` is set; every ordinary run compares the parsed trees and fails, naming the differing cases and this command,
+  when it is stale or unreadable: `mvn -o -f C:\W\workspace\React4J\react4j-modules\react4j-core\pom.xml test -Dtest=RendererFieldParityGuardTest
+  -Dreact4j.parity.capture=true`. Commit the result. The path is resolved from the module directory (`basedir`) and the guard asserts that the file
+  and the frontend project exist (a guard must not pass against a path that is not there). The jest half that renders each case's JSON with the real
+  `Renderer` and checks the same selector both ways lives next to the golden in `react4j-core-ui`.
+- **Can it fail** (three separate controls): the predicate (`testThePredicatesFlagTheirViolations`, synthetic input for every check), the denominator
+  (`testEveryPropertyOfEveryRegisteredNodeClassIsClassified` asserts and prints the number of classes and keys) and the real population (a property
+  added to a real node class goes red by name, shown by shadowing `CardNode` with a copy carrying one extra `@JsonProperty` field in this module's
+  test sources, then deleting the copy).
+- **Known blind spots, by design of the first slice**: the 27 child-composition properties are STRUCTURAL, so a renderer dropping a whole child list
+  or `content` is not seen (convert one to `BOTH` with a case that nests a recognisable child); `BASELINE` fields are not compared at all; a value-level
+  difference (a wrong class, the wrong text) is seen only where the case's selector or text names it. `jsoup` (`test` scope) is the selector engine.
+
 ## Known defect classes
 
 Recorded by the orchestrator, keyed by the property that was violated, not the symptom. Look up a new defect here by its property before diagnosing it.

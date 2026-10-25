@@ -122,6 +122,15 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <!-- test-only: the HTML parser and CSS selector engine of RendererFieldParityGuardTest (plan-320 S28, kanban fb604efe), which checks
+                 that a selector shows in the static output with a node field and not without it. Not hand-rolled: the browser's querySelector is
+                 the other half of the comparison and the selector grammar of the cases is chosen so that both agree. -->
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.22.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <!-- test-only: this module deliberately depends on spring-web/spring-webmvc rather than the full
                  spring-boot-starter-web, so it never pulls jackson-datatype-jdk8 (normally supplied transitively by
                  spring-boot-starter-json in a real consuming app). FileUploadEndToEndTest's minimal @SpringBootApplication
