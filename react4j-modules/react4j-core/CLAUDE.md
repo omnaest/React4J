@@ -344,8 +344,10 @@ of "Known defect classes" in `react4j-core-components/CLAUDE.md`.
   property `react4j.parity.capture=true` is set; every ordinary run compares the parsed trees and fails, naming the differing cases and this command,
   when it is stale or unreadable: `mvn -o -f C:\W\workspace\React4J\react4j-modules\react4j-core\pom.xml test -Dtest=RendererFieldParityGuardTest
   -Dreact4j.parity.capture=true`. Commit the result. The path is resolved from the module directory (`basedir`) and the guard asserts that the file
-  and the frontend project exist (a guard must not pass against a path that is not there). The jest half that renders each case's JSON with the real
-  `Renderer` and checks the same selector both ways lives next to the golden in `react4j-core-ui`.
+  and the frontend project exist (a guard must not pass against a path that is not there). The jest half exists (S28b): `RendererFieldParity.test.tsx`
+  next to the golden in `react4j-core-ui` renders each case's JSON with the real `Renderer` and checks the same selector or text both ways; a case the
+  React side fails is either fixed in the component or added, with a reason naming a card, to `KNOWN_DIVERGENCES` in that test (see `react4j-core-ui/CLAUDE.md`).
+  After regenerating the golden, run `npm test` in `react4j-core-ui/src/main/react`: new or changed cases are judged there.
 - **Can it fail** (three separate controls): the predicate (`testThePredicatesFlagTheirViolations`, synthetic input for every check), the denominator
   (`testEveryPropertyOfEveryRegisteredNodeClassIsClassified` asserts and prints the number of classes and keys) and the real population (a property
   added to a real node class goes red by name, shown by shadowing `CardNode` with a copy carrying one extra `@JsonProperty` field in this module's

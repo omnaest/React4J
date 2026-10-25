@@ -107,6 +107,17 @@ per case, the node JSON `GET /ui` answers with and without one node field, and t
 Never edit it by hand; regenerate with the capture command in "Renderer field parity guard" in `react4j-core/CLAUDE.md`. A change to a node class or to a
 case makes `react4j-core`'s build fail until it is regenerated and committed.
 
+**The jest half is `parity/RendererFieldParity.test.tsx`** (checks and reconciliation in `rendererFieldParityChecks.ts`, whose own synthetic tests are
+`rendererFieldParityChecks.test.ts`): for every case it renders `.root.navigation` and `.root.body` of both variants through the real `Renderer` and requires the
+case's selector (or text) to be visible with the field and not without; a render that reaches Renderer's "Invalid node" branch fails the case. It also asserts the
+number of evaluated cases equals the golden's (and is non-zero). The golden is imported by test code only, so the production bundle does not change.
+
+- **When a case goes red** (`each golden case ... > <key>`): the message shows the selector/text and the rendered DOM. That is a real difference between the static
+  renderer and the React component for that field. Fix the component (preferred), or record it as a known divergence.
+- **Known divergence:** add `"<case key>": "<why React differs>, <8-hex kanban card id>"` to `KNOWN_DIVERGENCES` at the top of the test. The reason must be non-blank
+  and name a card id. The test fails on a map key that is not a golden case, on a blank/card-less reason, and on an entry whose case now passes (stale: delete it).
+- A new golden case that fails for a reason in the test's own rendering (a node that needs a store/context) is a test-harness problem, not a divergence: fix `renderVariant`.
+
 ## Known defect classes
 
 Recorded by the orchestrator, keyed by the property that was violated, not the symptom (full-stack-engineer step 13c). Look up a new
