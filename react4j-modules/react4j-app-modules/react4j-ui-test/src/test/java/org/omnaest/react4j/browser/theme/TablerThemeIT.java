@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.ComponentShowcaseUI;
 import org.omnaest.react4j.MockApplication;
+import org.omnaest.react4j.test.BrowserSettleUtils;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.test.context.ActiveProfiles;
@@ -187,14 +188,15 @@ public class TablerThemeIT extends ThemeBrowserSupport
         try
         {
             modal.waitFor(new Locator.WaitForOptions().setTimeout(10000));
+            // the modal fades in (Tabler's own transition) and slides while it does, so wait for the end of it instead of reading mid-flight; the
+            // discriminator is the showcase modal's own title
+            BrowserSettleUtils.waitForSettledModalContainingText(this.page, "Demo Modal");
             Locator dialog = modal.locator(".modal-dialog");
             assertTrue(dialog.isVisible(), "the modal dialog must be visible");
             assertTrue(modal.locator(".modal-title")
                             .textContent()
                             .contains("Demo Modal"));
             OverlayProbes.assertInsideViewport(dialog, "modal dialog");
-            // the modal fades in (Tabler's own transition), so wait for the end of it instead of reading mid-flight
-            this.page.waitForFunction("parseFloat(getComputedStyle(document.querySelector('.modal.show')).opacity) === 1");
             assertEquals("1", computedStyle(modal, "opacity"), "the modal must be fully faded in");
         }
         finally
@@ -205,8 +207,8 @@ public class TablerThemeIT extends ThemeBrowserSupport
             {
                 modal.locator(".btn-close")
                      .click();
-                this.page.waitForFunction("document.querySelector('.App')?.getAttribute('data-inflight-count') === '0'");
-                this.page.waitForFunction("document.querySelectorAll('.modal.show').length === 0");
+                BrowserSettleUtils.waitForIdle(this.page);
+                BrowserSettleUtils.waitForNoModalShown(this.page);
             }
         }
     }

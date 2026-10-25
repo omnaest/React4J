@@ -13,6 +13,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.ComponentShowcaseUI;
 import org.omnaest.react4j.domain.Icon;
+import org.omnaest.react4j.test.BrowserSettleUtils;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -29,11 +30,6 @@ import com.microsoft.playwright.options.AriaRole;
  */
 abstract class ShowcaseCoverageChecks extends ThemeBrowserSupport
 {
-    /**
-     * Settling time for border colours, which Bootstrap and Tabler transition over 150ms
-     */
-    private static final int COLOUR_SETTLE_MILLIS = 600;
-
     // ---- table ----------------------------------------------------------------------------------------------------------------
 
     @Test
@@ -315,8 +311,9 @@ abstract class ShowcaseCoverageChecks extends ThemeBrowserSupport
             .waitFor(new Locator.WaitForOptions().setTimeout(15000));
         card.locator(".valid-feedback", new Locator.LocatorOptions().setHasText(ComponentShowcaseUI.VALIDATION_VALID_MESSAGE))
             .waitFor(new Locator.WaitForOptions().setTimeout(15000));
-        this.page.waitForFunction("document.querySelector('.App')?.getAttribute('data-inflight-count') === '0'");
-        this.page.waitForTimeout(COLOUR_SETTLE_MILLIS);
+        BrowserSettleUtils.waitForIdle(this.page);
+        // the border colours transition over 150ms: wait until no transition is running, not for a guessed duration
+        BrowserSettleUtils.waitForNoRunningAnimations(this.page);
         return card;
     }
 

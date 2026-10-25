@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
+import org.omnaest.react4j.test.BrowserSettleUtils;
+
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 
@@ -29,7 +31,8 @@ final class OverlayProbes
     static void scrollToCenter(Page page, Locator element)
     {
         element.evaluate("e => e.scrollIntoView({block: 'center'})");
-        page.waitForTimeout(300);
+        // the scrolling container is the showcase's own and is not known here, so wait for the element's box to hold still
+        BrowserSettleUtils.waitForStablePosition(element);
     }
 
     /**

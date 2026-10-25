@@ -12,11 +12,54 @@
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
+    <name>react4j-test</name>
+    <description>Shared Playwright wait helpers for the browser tests of React4J and of applications built on it. A test-support module: it is
+        installed locally and consumed at test scope, and it is never published.</description>
+
+    <properties>
+        <!-- kanban 98b80c68. NEVER published: a test-support artifact consumed at test scope by react4j-ui-test and by KanbanBoardServer. The installed
+             CommonsParent in ~/.m2 may not carry the fail-closed publishing defaults its source has (KanbanBoardServer's own pom records the same for
+             CommonsSpringBootParent), so the switches are stated here: the properties maven.deploy.skip (maven-deploy-plugin) and central.skipPublishing/skipPublishing (central-publishing-maven-plugin, which intercepts deploy), plus the plugin-level skip below. -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <central.skipPublishing>true</central.skipPublishing>
+        <skipPublishing>true</skipPublishing>
+        <!-- The helper's own tests drive a real headless Chromium, so they follow the workspace convention for browser tests: tagged "browser" and
+             excluded from the default build through THIS property, never through a surefire configuration literal (a literal would win over a
+             -DexcludedGroups= override and silently kill the on-demand path; memory surefire-excludedgroups-property-not-config-literal).
+             Run them with:  mvn -o test "-DexcludedGroups=" -->
+        <excludedGroups>browser</excludedGroups>
+    </properties>
+
     <dependencies>
+        <!-- Compile scope on purpose: the helper's API is Page/Locator, so a consumer needs the same Playwright the helper was compiled against. The
+             version is the one both consumers already pin. -->
         <dependency>
-            <groupId>org.omnaest.utils</groupId>
-            <artifactId>CommonsTest</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>1.44.0</version>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <configuration>
+                    <skipPublishing>true</skipPublishing>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- The parent chain binds a jar-with-dependencies assembly at package. For a helper whose only dependency is Playwright (which
+                     brings its own driver bundle) that is a pointless second artifact; the plain jar is what consumers resolve. -->
+                <artifactId>maven-assembly-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>make-assembly</id>
+                        <phase>none</phase>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

@@ -3,9 +3,12 @@ package org.omnaest.react4j.browser.theme;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.MockApplication;
+import org.omnaest.react4j.test.BrowserSettleUtils;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.test.context.ActiveProfiles;
@@ -105,13 +108,12 @@ public class TokenThemeIT extends ThemeBrowserSupport
      */
     private String awaitComputedStyle(Locator element, String property, String expected)
     {
-        String reading = computedStyle(element, property);
-        long deadline = System.currentTimeMillis() + 3000;
-        while (!expected.equals(reading) && System.currentTimeMillis() < deadline)
+        String[] reading = {computedStyle(element, property)};
+        BrowserSettleUtils.pollUntil(this.page, () ->
         {
-            this.page.waitForTimeout(50);
-            reading = computedStyle(element, property);
-        }
-        return reading;
+            reading[0] = computedStyle(element, property);
+            return expected.equals(reading[0]);
+        }, Duration.ofSeconds(3));
+        return reading[0];
     }
 }

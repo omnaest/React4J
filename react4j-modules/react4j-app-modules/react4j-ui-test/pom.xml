@@ -62,6 +62,14 @@
             <version>1.44.0</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <!-- kanban 98b80c68: the shared settle waits (BrowserSettleUtils). Installed locally from ../../react4j-test and never published; the
+                 browser tests wait on an observable settled state through it, never on a fixed sleep (FixedSleepContainmentGuardTest enforces that). -->
+            <groupId>org.omnaest.react</groupId>
+            <artifactId>react4j-test</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

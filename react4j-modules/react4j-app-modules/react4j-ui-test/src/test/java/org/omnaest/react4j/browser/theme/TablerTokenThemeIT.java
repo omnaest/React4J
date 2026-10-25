@@ -5,11 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.List;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.MockApplication;
+import org.omnaest.react4j.test.BrowserSettleUtils;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.test.context.ActiveProfiles;
@@ -40,6 +42,9 @@ public class TablerTokenThemeIT extends ThemeBrowserSupport
     private static final int[]  PRIMARY_BYTES          = {15, 118, 110};
 
     private static final String PROBE_FRAME_ID         = "r4j-default-probe";
+
+    /** How many consecutive equal readings (about 50ms apart) count as "the transition has stopped changing the value" */
+    private static final int    STABLE_READINGS        = 3;
 
     @Test
     public void testServedPageLinksTheTablerSheetAndCarriesTheBaseVariableBlockAfterItAndTheServedSheetIsTablers()
@@ -190,18 +195,15 @@ public class TablerTokenThemeIT extends ThemeBrowserSupport
      */
     private String awaitSettledChange(Locator element, String property, String before)
     {
-        String previous = computedStyle(element, property);
-        long deadline = System.currentTimeMillis() + 4000;
-        while (System.currentTimeMillis() < deadline)
+        String[] previous = {computedStyle(element, property)};
+        int[] stableReadings = {0};
+        BrowserSettleUtils.pollUntil(this.page, () ->
         {
-            this.page.waitForTimeout(120);
             String current = computedStyle(element, property);
-            if (current.equals(previous) && !current.equals(before))
-            {
-                return current;
-            }
-            previous = current;
-        }
-        return previous;
+            stableReadings[0] = current.equals(previous[0]) && !current.equals(before) ? stableReadings[0] + 1 : 0;
+            previous[0] = current;
+            return stableReadings[0] >= STABLE_READINGS;
+        }, Duration.ofSeconds(4));
+        return previous[0];
     }
 }
