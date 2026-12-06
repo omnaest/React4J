@@ -160,6 +160,22 @@ public interface UIComponentFactory
 
     public IntervalRerenderingContainer newIntervalRerenderingContainer();
 
+    /**
+     * A text the server can stream into the page. Requires {@code @EnableReactUIServerPush}.
+     *
+     * @see org.omnaest.react4j.push.ServerPush
+     * @return new {@link StreamingText}
+     */
+    public StreamingText newStreamingText();
+
+    /**
+     * A container whose content the server can make the page re-fetch. Requires {@code @EnableReactUIServerPush}.
+     *
+     * @see org.omnaest.react4j.push.ServerPush
+     * @return new {@link PushRerenderingContainer}
+     */
+    public PushRerenderingContainer newPushRerenderingContainer();
+
     public ProgressBar newProgressBar();
 
     public RatioContainer newRatioContainer();

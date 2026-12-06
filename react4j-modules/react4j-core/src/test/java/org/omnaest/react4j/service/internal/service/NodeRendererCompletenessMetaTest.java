@@ -74,6 +74,7 @@ import org.omnaest.react4j.service.internal.component.ParagraphImpl;
 import org.omnaest.react4j.service.internal.component.PendingContentImpl;
 import org.omnaest.react4j.service.internal.component.PlaceholderImpl;
 import org.omnaest.react4j.service.internal.component.PopoverImpl;
+import org.omnaest.react4j.service.internal.component.PushRerenderingContainerImpl;
 import org.omnaest.react4j.service.internal.component.RatioContainerImpl;
 import org.omnaest.react4j.service.internal.component.RerenderingContainerImpl;
 import org.omnaest.react4j.service.internal.component.SVGContainerImpl;
@@ -82,6 +83,7 @@ import org.omnaest.react4j.service.internal.component.SizedContainerImpl;
 import org.omnaest.react4j.service.internal.component.SpinnerImpl;
 import org.omnaest.react4j.service.internal.component.SplitButtonImpl;
 import org.omnaest.react4j.service.internal.component.StackImpl;
+import org.omnaest.react4j.service.internal.component.StreamingTextImpl;
 import org.omnaest.react4j.service.internal.component.TabsImpl;
 import org.omnaest.react4j.service.internal.component.TextImpl;
 import org.omnaest.react4j.service.internal.component.ToasterImpl;
@@ -196,6 +198,16 @@ public class NodeRendererCompletenessMetaTest
         return context;
     }
 
+    /**
+     * plan-363: a push component renders only in an application that enabled server push, and only with a name.
+     */
+    private static ComponentContext newServerPushEnabledContext()
+    {
+        ComponentContext context = newContext();
+        when(context.isServerPushEnabled()).thenReturn(true);
+        return context;
+    }
+
     @SuppressWarnings("unchecked")
     static Stream<Arguments> components()
     {
@@ -226,6 +238,10 @@ public class NodeRendererCompletenessMetaTest
                          Arguments.of("RerenderingContainer", (Supplier<RenderableUIComponent<?>>) () -> new RerenderingContainerImpl(newContext())),
                          Arguments.of("IntervalRerenderingContainer",
                                       (Supplier<RenderableUIComponent<?>>) () -> new IntervalRerenderingContainerImpl(newContext())),
+                         Arguments.of("StreamingText",
+                                      (Supplier<RenderableUIComponent<?>>) () -> (StreamingTextImpl) new StreamingTextImpl(newServerPushEnabledContext()).withName("reply")),
+                         Arguments.of("PushRerenderingContainer",
+                                      (Supplier<RenderableUIComponent<?>>) () -> (PushRerenderingContainerImpl) new PushRerenderingContainerImpl(newServerPushEnabledContext()).withName("transcript")),
                          Arguments.of("IFrame", (Supplier<RenderableUIComponent<?>>) () -> new IFrameImpl(newContext())),
                          Arguments.of("NativeHtml", (Supplier<RenderableUIComponent<?>>) () -> new NativeHtmlImpl(newContext())),
                          Arguments.of("SVGContainer", (Supplier<RenderableUIComponent<?>>) () -> new SVGContainerImpl(newContext())),

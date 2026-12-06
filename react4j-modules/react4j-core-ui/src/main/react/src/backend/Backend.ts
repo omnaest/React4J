@@ -3,6 +3,7 @@ import { UIContextAccessor } from "../renderer/data/DataContextManager";
 import { Node, NodeContextAccessor } from "../renderer/Renderer";
 import { ElementMap } from "../utils/Utils";
 import { InFlightTracker } from "./InFlightTracker";
+import { PushViewHeader } from "../push/PushViewHeader";
 
 export class BackendUri {
     public static LOCALE_CONTEXT: string | null = document.documentElement.lang && document.documentElement.lang !== "%LOCALE%" ? document.documentElement.lang : null;
@@ -84,10 +85,14 @@ export class Backend {
      * meant every other component rendered from defaults: a chat submission came back with the page's TreeTable
      * reset to tree mode and unfiltered, having discarded a view the user switched on and a filter the agent had
      * just applied.
+     *
+     * While the page's push client is active the request carries the page's view id as `X-React4J-View` (plan-363 C2), so a
+     * handler can push to exactly this page. Without an active push client the request is the one it always was, with no
+     * request config at all.
      */
     public static sendEvent(target: Target, contextId: string, uiContextAccessor?: UIContextAccessor, nodeContextAccessor?: NodeContextAccessor) {
         InFlightTracker.increment();
-        return Axios.post(BackendUri.URI_UI_HANDLER, {
+        const body = {
             target: target,
             dataWithContext: {
                 contextId: contextId,
@@ -99,7 +104,12 @@ export class Backend {
                 data: uiContext.data,
                 internalData: uiContext.internalData
             }))
-        }).then((response: AxiosResponse<ResponseBody>) => {
+        };
+        const pushViewConfig = PushViewHeader.requestConfig();
+        const request = pushViewConfig
+            ? Axios.post(BackendUri.URI_UI_HANDLER, body, pushViewConfig)
+            : Axios.post(BackendUri.URI_UI_HANDLER, body);
+        return request.then((response: AxiosResponse<ResponseBody>) => {
             const responseBody = response?.data;
             // Every context the server echoed, each carrying only the fields it owns.
             //

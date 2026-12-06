@@ -2413,6 +2413,62 @@
       }
     },
     {
+      "key" : "StreamingTextNode#text",
+      "classification" : "BOTH",
+      "selector" : null,
+      "text" : "zqstreamtext",
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STREAMINGTEXT",
+                "name" : "zqreply",
+                "text" : "zqstreamtext"
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STREAMINGTEXT",
+                "name" : "zqreply",
+                "text" : ""
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "key" : "TableNode.OptionsNode#responsive",
       "classification" : "BOTH",
       "selector" : "div.table-responsive-sm",

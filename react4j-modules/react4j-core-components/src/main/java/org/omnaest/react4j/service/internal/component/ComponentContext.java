@@ -33,6 +33,7 @@ public class ComponentContext
     protected Supplier<UIComponentFactory> uiComponentFactory;
     protected ContextFactory               contextFactory;
     protected NamedComponentRegistry       namedComponentRegistry;
+    protected boolean                      serverPushEnabled;
 
     public ComponentContext(UILocale defaultLocale, LocalizedTextResolverService textResolver, EventHandlerRegistry eventHandlerRegistry, UploadChannelRegistry uploadChannelRegistry, Supplier<UIComponentFactory> uiComponentFactory, ContextFactory contextFactory)
     {
@@ -49,6 +50,24 @@ public class ComponentContext
         this.uiComponentFactory = uiComponentFactory;
         this.contextFactory = contextFactory;
         this.namedComponentRegistry = namedComponentRegistry;
+    }
+
+    /**
+     * Marks that the application enabled the server push channel ({@code @EnableReactUIServerPush}), so the push components may render.
+     * False by default, and so in a hand-constructed context.
+     *
+     * @param serverPushEnabled
+     * @return this
+     */
+    public ComponentContext withServerPushEnabled(boolean serverPushEnabled)
+    {
+        this.serverPushEnabled = serverPushEnabled;
+        return this;
+    }
+
+    public boolean isServerPushEnabled()
+    {
+        return this.serverPushEnabled;
     }
 
     /**

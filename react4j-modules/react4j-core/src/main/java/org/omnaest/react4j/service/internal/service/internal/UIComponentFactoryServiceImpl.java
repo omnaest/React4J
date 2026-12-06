@@ -48,6 +48,7 @@ import org.omnaest.react4j.domain.PendingContent;
 import org.omnaest.react4j.domain.Placeholder;
 import org.omnaest.react4j.domain.Popover;
 import org.omnaest.react4j.domain.ProgressBar;
+import org.omnaest.react4j.domain.PushRerenderingContainer;
 import org.omnaest.react4j.domain.RatioContainer;
 import org.omnaest.react4j.domain.RerenderingContainer;
 import org.omnaest.react4j.domain.SVGContainer;
@@ -56,6 +57,7 @@ import org.omnaest.react4j.domain.SizedContainer;
 import org.omnaest.react4j.domain.Spinner;
 import org.omnaest.react4j.domain.SplitButton;
 import org.omnaest.react4j.domain.Stack;
+import org.omnaest.react4j.domain.StreamingText;
 import org.omnaest.react4j.domain.Tabs;
 import org.omnaest.react4j.domain.Text;
 import org.omnaest.react4j.domain.TextAlignmentContainer;
@@ -69,6 +71,7 @@ import org.omnaest.react4j.domain.UnsortedList;
 import org.omnaest.react4j.domain.VerticalContentSwitcher;
 import org.omnaest.react4j.domain.i18n.UILocale;
 import org.omnaest.react4j.domain.markdown.MarkdownIssue;
+import org.omnaest.react4j.push.ServerPush;
 import org.omnaest.react4j.service.internal.component.AccordionImpl;
 import org.omnaest.react4j.service.internal.component.AlertImpl;
 import org.omnaest.react4j.service.internal.component.BadgeImpl;
@@ -108,6 +111,7 @@ import org.omnaest.react4j.service.internal.component.PendingContentImpl;
 import org.omnaest.react4j.service.internal.component.PlaceholderImpl;
 import org.omnaest.react4j.service.internal.component.PopoverImpl;
 import org.omnaest.react4j.service.internal.component.ProgressBarImpl;
+import org.omnaest.react4j.service.internal.component.PushRerenderingContainerImpl;
 import org.omnaest.react4j.service.internal.component.RatioContainerImpl;
 import org.omnaest.react4j.service.internal.component.RerenderingContainerImpl;
 import org.omnaest.react4j.service.internal.component.SVGContainerImpl;
@@ -116,6 +120,7 @@ import org.omnaest.react4j.service.internal.component.SizedContainerImpl;
 import org.omnaest.react4j.service.internal.component.SpinnerImpl;
 import org.omnaest.react4j.service.internal.component.SplitButtonImpl;
 import org.omnaest.react4j.service.internal.component.StackImpl;
+import org.omnaest.react4j.service.internal.component.StreamingTextImpl;
 import org.omnaest.react4j.service.internal.component.TabsImpl;
 import org.omnaest.react4j.service.internal.component.TextAlignmentContainerImpl;
 import org.omnaest.react4j.service.internal.component.TextImpl;
@@ -166,13 +171,20 @@ public class UIComponentFactoryServiceImpl implements UIComponentFactoryService
     @Autowired
     protected NamedComponentRegistry          namedComponentRegistry;
 
+    /**
+     * Present only in an application annotated with {@code @EnableReactUIServerPush}; its presence is what lets the push components render.
+     */
+    @Autowired(required = false)
+    protected ServerPush                      serverPush;
+
     @Override
     public UIComponentFactory newInstanceFor(UILocale locale)
     {
         CachedElement<UIComponentFactory> factoryHolder = CachedElement.of(() -> null);
         UIComponentFactoryImpl uiComponentFactoryImpl = new UIComponentFactoryImpl(new ComponentContext(locale, this.textResolver, this.eventHandlerRegistry,
                                                                                                         this.uploadChannelRegistry, factoryHolder,
-                                                                                                        this.contextFactory, this.namedComponentRegistry),
+                                                                                                        this.contextFactory,
+                                                                                                        this.namedComponentRegistry).withServerPushEnabled(this.serverPush != null),
                                                                                    this.contentService, this.markdownService,
                                                                                    this.customUIComponentFactoryManager);
         return factoryHolder.setAndGet(uiComponentFactoryImpl);
@@ -506,6 +518,18 @@ public class UIComponentFactoryServiceImpl implements UIComponentFactoryService
         public IntervalRerenderingContainer newIntervalRerenderingContainer()
         {
             return new IntervalRerenderingContainerImpl(this.context);
+        }
+
+        @Override
+        public StreamingText newStreamingText()
+        {
+            return new StreamingTextImpl(this.context);
+        }
+
+        @Override
+        public PushRerenderingContainer newPushRerenderingContainer()
+        {
+            return new PushRerenderingContainerImpl(this.context);
         }
 
         @Override

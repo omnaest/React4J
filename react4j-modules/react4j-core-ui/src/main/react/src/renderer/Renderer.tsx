@@ -66,6 +66,8 @@ import { ToggleButton, ToggleButtonNode } from "./components/ToggleButton";
 import { Dropdown, DropdownNode } from "./components/Dropdown";
 import { SplitButton, SplitButtonNode } from "./components/SplitButton";
 import { Carousel, CarouselNode } from "./components/Carousel";
+import PushRerenderingContainer, { PushRerenderingContainerNode } from "./components/PushRerenderingContainer";
+import { StreamingText, StreamingTextNode } from "./components/StreamingText";
 
 export interface Node {
     target: Target;
@@ -177,6 +179,12 @@ export class Renderer {
             }
             else if (node.type === IntervalRerenderingContainer.TYPE) {
                 return <IntervalRerenderingContainer node={node as IntervalRerenderingContainerNode} />
+            }
+            else if (node.type === PushRerenderingContainer.TYPE) {
+                return <PushRerenderingContainer node={node as PushRerenderingContainerNode} />
+            }
+            else if (node.type === StreamingText.TYPE) {
+                return <StreamingText node={node as StreamingTextNode} />
             }
             else if (node.type === UnorderedList.TYPE) {
                 return <UnorderedList node={node as UnorderedListNode} />

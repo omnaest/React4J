@@ -17,6 +17,41 @@ No embedded servlet container is on this module's classpath (it parents `Commons
 `webEnvironment = RANDOM_PORT` does not, for want of a real embedded container - see "Real-container upload
 tests live in `react4j-ui-test`" below before adding one.
 
+## Server push (plan-363, opt-in)
+
+`@EnableReactUIServerPush` (beside `@EnableReactUI`) imports `service.internal.configuration.ServerPushConfiguration`, which brings the
+`ServerPush` bean (public API in `react4j-core-components`, `org.omnaest.react4j.push`), the view registry and the stream controller. An app
+without it has none of them, and rendering a `StreamingText` / `PushRerenderingContainer` there throws naming the annotation
+(`ServerPushRequirement` in core-components; the flag reaches components as `ComponentContext#isServerPushEnabled`, set by
+`UIComponentFactoryServiceImpl` from the presence of a `ServerPush` bean).
+
+- **Wire** (consumed by the core-ui client): `GET ui/push?view=<id>` and `GET {languageTag}/ui/push?view=<id>`, `text/event-stream`, view id
+  `[A-Za-z0-9_-]{1,128}` (400 otherwise; 409 if another principal holds that id; 503 at `max-views` or while stopping). Frames as Spring writes
+  them: `event:open` / `data:{"view":"<id>"}` first, written on the request thread before the emitter is returned; then `event:push` /
+  `data:{"seq":n,"kind":"appendText|setText|rerender","name":"...","text":"..."}` (`text` absent for `rerender`; `seq` starts at 1 per stream and
+  increases by one; JSON with every non-ASCII character escaped, so one ASCII line); `: keepalive` comments on an idle stream. Header on
+  `POST ui/event`: `X-React4J-View: <id>`. Pushes are at most once, in order per view, never replayed.
+- **Resolution** (`service.internal.push.ServerPushImpl`): only during a `POST .../ui/event` on the request thread, the header names the view and
+  it resolves only for the principal that opened its stream (`getUserPrincipal()` name, null equals null). The `PushView` handle is (view id,
+  principal) resolved against the registry per push, so it reaches a page that reconnected with the same id and drops silently otherwise.
+- **Lifecycle** (`ViewStreamRegistry`, a `SmartLifecycle` of phase `Integer.MAX_VALUE`, so it stops before the web server's graceful shutdown
+  phase and completes every stream): `react4j.push.heartbeat-interval` (15s), `react4j.push.max-age` (10m, the stream is then completed and the
+  client reconnects), `react4j.push.max-views` (1000), `react4j.push.max-queued-frames` (1024, a client that far behind is closed). A pushing
+  thread only enqueues; one writer task per stream runs on a private virtual-thread executor (`service.internal.push.sse.SseConnection`,
+  domain free, shaped for a later lift to a Commons SSE helper). No executor bean is published.
+- **Scan exclusion**: the configuration and controller carry `@ServerPushBean` (RUNTIME retention), which `ReactUIAutoConfiguration` excludes.
+  The controller takes the registry through an `ObjectProvider` and answers 404 without it, because an app whose OWN scan reaches
+  `service.internal.controller` registers it anyway.
+- **Test-classpath trap (found by plan-363 S1)**: `@EnableReactUI` scans `org.omnaest.react4j.service` and `org.omnaest.react4j.component`, and on
+  this module's test classpath that registers every nested `@SpringBootApplication` test class beneath them into EVERY test context (and their own
+  scans with them). So a test application enabling push must live outside those packages: the push-enabled tests are in the test package
+  `org.omnaest.react4j.push`, and `RendererFieldParityGuardTest` adds `org.omnaest.react4j.push.ServerPushEnabledTestConfiguration` to its own
+  `@SpringBootTest(classes=...)`. A `ServerPushController` bean exists in every test context here for the same reason (registry-less, 404).
+- **Tests**: `SseConnectionTest`, `ViewStreamRegistryTest` (injected clock, no scheduler, no mocks), `ServerPushEndToEndTest` (MockMvc async:
+  the walking skeleton, per-view and per-principal resolution), `ServerPushLifecycleTest`, `ServerPushShutdownTest`, `ServerPushNotEnabledTest`,
+  `ServerPushControllerWithoutPushTest`, `PushComponentsStaticRenderTest`. The real-HTTP and authenticated tests are plan-363 S3
+  (`react4j-ui-test`; no embedded container here).
+
 ## Theme: server-selected Bootstrap stylesheet (plan-274)
 
 Bootstrap CSS is no longer part of the `react4j-core-ui` JS bundle. `IndexHtmlController` links it into

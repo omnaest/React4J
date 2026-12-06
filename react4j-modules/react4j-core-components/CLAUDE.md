@@ -183,6 +183,12 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   (`TablerLookIT`, react4j-ui-test), which is why the static side must carry it. Pinned by `CardStaticRenderTest` in `react4j-core` (the exact
   default, full-height, adjusted and both all-fields outputs, and `testNoRenderedCardContainsClassNameInAnySpelling`), shown red against the old
   template first.
+- `StreamingText` / `PushRerenderingContainer` and the `org.omnaest.react4j.push` API (`ServerPush`, `PushView`) (plan-363 S1) - new types and
+  two new factory methods, so criterion 1 holds trivially and criterion 2 has no prior output. Nodes `STREAMINGTEXT` (`name`, `text`; static HTML
+  `<span>` + the escaped initial text, no class) and `PUSHRERENDERINGCONTAINER` (`name`, `content`, `target`; registers as a rerendering node like
+  `IntervalRerenderingContainer`; static HTML is its content, no element of its own). Both throw at render naming `@EnableReactUIServerPush` when
+  `ComponentContext#isServerPushEnabled` is false, and when no name is set (`ServerPushRequirement`). The server half lives in `react4j-core`
+  ("Server push" in its `CLAUDE.md`).
 **Worked rejections** (fail at least one criterion, so each needed - and got - its own option evaluation):
 
 - `Modal.Size.FULLSCREEN` (a new enum member) - fails criterion 3: `toBootstrapToken()` would become

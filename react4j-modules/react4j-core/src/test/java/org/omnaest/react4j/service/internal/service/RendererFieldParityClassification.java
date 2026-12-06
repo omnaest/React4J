@@ -106,6 +106,7 @@ final class RendererFieldParityClassification
              "CardNode#footer", "CardNode#image", "CardNode#adjust", "CardNode#fullHeight", "CardNode#ariaLabel");
         both(declared, "JumbotronNode#fullWidth", "UnsortedListNode#enableBulletPoints", "GridContainerNode#unlimitedColumns",
              "ScrollbarContainerNode#announcedUpdates", "TableNode.OptionsNode#size", "TableNode.OptionsNode#responsive", "AnkerNode#title");
+        both(declared, "StreamingTextNode#text");
 
         // STRUCTURAL: documented as not applicable to the static render (the javadoc is the reason, not this list)
         structural(declared, "documented structural difference of the static render, not a missing field: GridContainer.Cell#withColumnSpan javadoc. The static "
@@ -122,6 +123,10 @@ final class RendererFieldParityClassification
         structural(declared, "ListViewNode re-declares the universal Node#target as a private field of its own; same wire value and the same meaning as "
                              + "AbstractNode#target (the location the server addresses the node by), not rendered output",
                    "ListViewNode#target");
+        structural(declared, "the push address of the component (plan-363): the page-local name a server push (PushView.appendText/setText/rerender) is "
+                             + "dispatched by on the client. It is an address, not rendered output, so neither renderer shows it; the static render has no push "
+                             + "channel at all (StreamingText javadoc: the static HTML shows the initial text only)",
+                   "StreamingTextNode#name", "PushRerenderingContainerNode#name");
 
         // STRUCTURAL: child composition. The property holds child nodes only; each child is rendered by the renderer registered for its own class and is
         // covered by that class's entries. NOT covered: a renderer that dropped the whole property. Converting one of these to BOTH needs a case that nests a
@@ -131,7 +136,8 @@ final class RendererFieldParityClassification
                    "GridContainerNode.RowNode#cells", "ImageIndexNode#entries", "JumbotronNode#content", "ListViewNode#element", "NavigationBarNode#entries",
                    "OrderedListNode#elements", "PaddingContainerNode#content", "PaginationNode#entries", "ParagraphNode#elements", "PendingContentNode#content",
                    "RatioContainerNode#content", "ScrollbarContainerNode#content", "SizedContainerNode#content", "StackNode#content", "TableNode#rows",
-                   "TableNode.CellNode#content", "TableNode.RowNode#cells", "UnsortedListNode#elements", "ListViewElementNode#content");
+                   "TableNode.CellNode#content", "TableNode.RowNode#cells", "UnsortedListNode#elements", "ListViewElementNode#content",
+                   "PushRerenderingContainerNode#content");
 
         // STRUCTURAL: a nested object. The object itself renders nothing; its own properties are inventoried (and classified) under the nested class
         structural(declared, "nested object: the property only holds TableNode.OptionsNode, whose own properties are inventoried and classified under that class", "TableNode#options");

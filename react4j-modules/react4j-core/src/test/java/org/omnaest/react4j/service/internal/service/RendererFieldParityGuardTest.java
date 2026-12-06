@@ -36,6 +36,7 @@ import org.omnaest.react4j.domain.rendering.node.NodeRenderType;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderer;
 import org.omnaest.react4j.domain.rendering.node.NodeRendererRegistry;
 import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
+import org.omnaest.react4j.push.ServerPushEnabledTestConfiguration;
 import org.omnaest.react4j.service.internal.ReactUIServiceImpl;
 import org.omnaest.react4j.service.internal.service.RendererFieldParityCases.ParityCase;
 import org.omnaest.react4j.service.internal.service.RendererFieldParityClassification.Category;
@@ -78,7 +79,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  * feeds the check functions synthetic input), the denominator ({@link #testEveryPropertyOfEveryRegisteredNodeClassIsClassified} asserts and reports how many
  * classes and keys it looked at) and the real population (a property added to a real node class turns the guard red by name; shown by hand, not permanent).
  */
-@SpringBootTest(classes = NodeRendererRegistrationKeyGuardTest.TestApplication.class, webEnvironment = WebEnvironment.MOCK)
+// server push enabled for the StreamingText case (plan-363), by a configuration outside @EnableReactUI's scan
+@SpringBootTest(classes = {NodeRendererRegistrationKeyGuardTest.TestApplication.class, ServerPushEnabledTestConfiguration.class}, webEnvironment = WebEnvironment.MOCK)
 @AutoConfigureMockMvc
 public class RendererFieldParityGuardTest
 {

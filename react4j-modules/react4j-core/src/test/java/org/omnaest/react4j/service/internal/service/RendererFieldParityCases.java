@@ -269,6 +269,14 @@ final class RendererFieldParityCases
                                              .withContent(factory.newText()
                                                                  .addText("zqbody"))));
 
+        // --- plan-363: the initial text of a StreamingText (the rendering application enables server push)
+        cases.add(text("StreamingTextNode#text", "zqstreamtext", //
+                       factory -> factory.newStreamingText()
+                                         .withName("zqreply")
+                                         .withText("zqstreamtext"),
+                       factory -> factory.newStreamingText()
+                                         .withName("zqreply")));
+
         // --- the plan-320 S13 fields outside those three components
         cases.add(selector("JumbotronNode#fullWidth", "div.jumbotron-fluid", //
                            factory -> factory.newJumboTron()
