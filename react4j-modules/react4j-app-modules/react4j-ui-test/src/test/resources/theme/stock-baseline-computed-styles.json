@@ -11,15 +11,15 @@
     "width" : "1246px"
   },
   "badge-new" : {
-    "background-color" : "rgb(25, 135, 84)",
+    "background-color" : "rgb(209, 231, 221)",
     "border-radius" : "6px",
-    "border-top-color" : "rgb(255, 255, 255)",
-    "color" : "rgb(255, 255, 255)",
+    "border-top-color" : "rgb(163, 207, 187)",
+    "color" : "rgb(10, 54, 34)",
     "font-family" : "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans\", \"Liberation Sans\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
     "font-size" : "12px",
     "margin-top" : "0px",
     "padding" : "4.2px 7.8px",
-    "width" : "41.1406px"
+    "width" : "43.1406px"
   },
   "body" : {
     "background-color" : "rgb(255, 255, 255)",

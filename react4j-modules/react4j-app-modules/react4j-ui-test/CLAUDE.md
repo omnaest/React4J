@@ -114,6 +114,15 @@ The slider's form sits in an inner, untitled Card (context id `cardimpl.cardimpl
 server-side context id `cardimpl.formimpl` and the client keeps only the first one's initial data (kanban card e71534a5, NOT fixed; only a `Card` registers
 itself as a parent, so a `Stack`, `Composite` or `Tabs` in between still yields `formimpl`, which the validation card already holds). The fixture avoids it.
 
+## Badge contrast and progress range fixtures (plan-372 slice R4-F)
+
+`ComponentShowcaseUI` ends with two more cards: "Status Labels" (one `Badge` of every `Badge.Style`) and "Progress Range" (a `ProgressBar` from 10 to 20 at 15).
+`BadgeContrastChecks` (package `browser.theme`; five concrete ITs, `ModernBadgeContrastIT`, `ModernDarkBadgeContrastIT`, `TablerBadgeContrastIT`, `TablerDarkBadgeContrastIT` and `StockBadgeContrastIT`) measures the
+computed text colour against the effective background of each badge and requires WCAG AA (4.5:1) for all eight styles, and that exactly eight were found. It
+was red on `badge bg-<style>` (LIGHT 1.05:1 on MODERN). Avoid the substring "Badge" in new showcase card titles: other tests locate the "Badge" card by it. The `badge-new` record of
+`stock-baseline-computed-styles.json` (the disabled-theme equality test) was re-recorded for the new badge look (colour, border colour, text colour, width +2px
+for the border); the baseline is otherwise the pre-theme stock look.
+
 ## Id and description checks (plan-372 slice R3-Y, defect f2886dcc; id references added by R4-F)
 
 `DomIdProbe` (package `browser.theme`) answers three questions inside the `main` landmark, by the browser's own resolution: which ids occur twice, which

@@ -67,6 +67,30 @@ public class BadgeStaticRenderTest
         String html = uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML);
 
         assertFalse(html.isEmpty());
-        assertTrue(html.contains("<span class=\"badge bg-success\">New</span>"), () -> "expected a semantic badge span in: " + html);
+        assertTrue(html.contains("<span class=\"badge bg-success-subtle text-success-emphasis border border-success-subtle\">New</span>"), () -> "expected a semantic badge span in: " + html);
+    }
+
+    /**
+     * plan-372 R4-F, kanban 2340d202: every style carries Bootstrap's text-bg helper (the background AND the text colour that reads on it) and no bare
+     * bg class, exactly as {@code Badge.tsx} does, so a visitor sees the same readable badge before React mounts.
+     */
+    @Test
+    public void testEveryStyleRendersTheSubtlePairingAndNoBareBgClass() throws Exception
+    {
+        for (Style style : Style.values())
+        {
+            ReactUIServiceImpl uiService = this.newUiService();
+
+            uiService.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newBadge()
+                                                                                                  .withText("New")
+                                                                                                  .withStyle(style)));
+
+            String html = uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML);
+            String lowerCase = style.name()
+                                    .toLowerCase();
+
+            String expected = style == Style.DARK ? "badge text-bg-dark" : "badge bg-" + lowerCase + "-subtle text-" + lowerCase + "-emphasis border border-" + lowerCase + "-subtle";
+            assertTrue(html.contains("<span class=\"" + expected + "\">New</span>"), () -> "style " + style + " in: " + html);
+        }
     }
 }

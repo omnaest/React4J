@@ -184,6 +184,11 @@ public class ComponentShowcaseUI
     public static final int                     SLIDER_MAX_VALUE                             = 10;
     public static final String                  SLIDER_REPORT_PREFIX                         = "Server received volume ";
     /**
+     * plan-372 R4-F: one badge of every {@link Badge.Style}, so that a browser test can measure the text contrast of each (kanban 2340d202). The card
+     * title and the badge texts avoid the substrings the other locators use ("Badge", "Alert", "Form", "Toggle", ...).
+     */
+    public static final String                  STATUS_LABELS_CARD_TITLE                     = "Status Labels";
+    /**
      * plan-372 R4-F: a progress bar whose minimum is not zero (10 to 20, at 15, so half full), kanban 998bb624
      */
     public static final String                  PROGRESS_RANGE_CARD_TITLE                    = "Progress Range";
@@ -625,7 +630,8 @@ public class ComponentShowcaseUI
                                            .withContent(factory.newCard()
                                                                .withContent(factory.newForm()
                                                                                    .withUIContext(this.createSliderFormProvider()))))
-                      // --- plan-372 R4-F: a progress bar with a minimum other than zero ---
+                      // --- plan-372 R4-F: every badge style, and a progress bar with a minimum other than zero ---
+                      .addComponent(this.buildStatusLabelsCard(factory))
                       .addComponent(factory.newCard()
                                            .withTitle(PROGRESS_RANGE_CARD_TITLE)
                                            .withContent(factory.newProgressBar()
@@ -633,6 +639,21 @@ public class ComponentShowcaseUI
                                                                .withMaximum(20)
                                                                .withValue(15)
                                                                .withRatioText()));
+    }
+
+    private UIComponent<?> buildStatusLabelsCard(UIComponentFactory factory)
+    {
+        Composite labels = factory.newComposite();
+        for (Badge.Style style : Badge.Style.values())
+        {
+            labels.addComponent(factory.newBadge()
+                                       .withText(style.name()
+                                                      .toLowerCase())
+                                       .withStyle(style));
+        }
+        return factory.newCard()
+                      .withTitle(STATUS_LABELS_CARD_TITLE)
+                      .withContent(labels);
     }
     /**
      * plan-277 section 8: a card showing every {@link Icon.StandardIcon}, so that a browser test can assert that each one renders a real glyph

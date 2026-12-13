@@ -183,6 +183,20 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   (`TablerLookIT`, react4j-ui-test), which is why the static side must carry it. Pinned by `CardStaticRenderTest` in `react4j-core` (the exact
   default, full-height, adjusted and both all-fields outputs, and `testNoRenderedCardContainsClassNameInAnySpelling`), shown red against the old
   template first.
+- **Accepted deviation from criterion 2a, user decisions 2026-12-13 ("the team can fix the defects", then Q16 = option A: "subtle style for all badges,
+  DARK stays solid", chosen over solid `text-bg-*`, emphasis fills and a dot marker after a measured side-by-side on MODERN and TABLER, light and dark;
+  card `2340d202`, plan-372 R4-F and §19): `Badge` now pairs its background with the text colour that reads on it, on both renderers. This is a
+  visible change of the default look for every existing caller.** Old output for every style: `<span class="badge bg-<style>">` (static) and
+  the same classes through react-bootstrap (client), so the text stayed `.badge`'s white on every style: `LIGHT` was white on a light background
+  (contrast 1.05:1 on MODERN), `WARNING` 1.63:1, `INFO` 1.96:1. New output: **`SUCCESS`, `SECONDARY`, `PRIMARY`, `DANGER`, `WARNING`, `INFO` and `LIGHT`
+  emit `badge bg-<style>-subtle text-<style>-emphasis border border-<style>-subtle`, and `DARK` emits `badge text-bg-dark`** (every style changed; none is
+  byte-identical). Why this pairing and not the obvious `text-bg-<style>` for all: Tabler hard-codes `color:#fff` in its `.text-bg-*` helpers, which
+  measures 2.74:1 on success, 2.13:1 on warning, 3.05:1 on info (light and dark) and 2.52:1 on secondary in dark mode; Bootstrap 5.3's subtle pair is
+  defined on all three served sheets and measures 7.2 to 13.3:1 on every style except `DARK` on Tabler in light mode (4.11:1), which is why `DARK` alone
+  keeps the solid helper (15:1 everywhere). The mapping is written once per renderer (`BadgeImpl#toClassTokens` for the static render, `Badge.tsx` for the
+  client) and pinned on both (`BadgeStaticRenderTest`, `Badge.test.tsx`); the contrast of every style is measured in a real browser on MODERN, TABLER and
+  stock, light and dark (`BadgeContrastChecks`, five ITs in `react4j-ui-test`, shown red on `bg-<style>`: LIGHT 1.05:1 on MODERN). What callers see: solid
+  coloured pills became soft pastel pills with a thin border (a dark pill stays solid). No node field changed, so the parity golden is unchanged.
 - **Accepted deviation from criterion 2a, user decision Q15 B, 2026-12-13 (card `95a4223c`, plan-372 R5-T): an unstyled `Text` now renders its own
   `<span>` on both renderers.** Old output: a `Text` with no style and no emphasis was a bare text run (no element), so two Texts inside a flex container
   (`Stack`, `Page` actions) merged into ONE anonymous flex item and the `Stack` gap never applied between them (measured: "one" and "IN2" rendered as
