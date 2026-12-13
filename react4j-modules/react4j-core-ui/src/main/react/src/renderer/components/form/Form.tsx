@@ -299,7 +299,7 @@ export class Form extends React.Component<Props, State> {
     }
 
     public render(): JSX.Element {
-        const useLayout = this.props.node.elements?.map((element) => !!element.colspan).reduce((l, r) => l || r);
+        const useLayout = this.props.node.elements?.some((element) => !!element.colspan);
         const defaultColSpan = useLayout ? "col-12" : "";
         const responseSegment = this.props.node.responsive !== false ? "md-" : "";
         const inline = this.props.node.inlineControls === true;
