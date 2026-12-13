@@ -183,6 +183,9 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   (`TablerLookIT`, react4j-ui-test), which is why the static side must carry it. Pinned by `CardStaticRenderTest` in `react4j-core` (the exact
   default, full-height, adjusted and both all-fields outputs, and `testNoRenderedCardContainsClassNameInAnySpelling`), shown red against the old
   template first.
+- **Defect fix, `ProgressBar` with a minimum other than zero (card `998bb624`, plan-372 R4-F):** the width of both renderers is now
+  `(value - min) / (max - min)`; it was `value / (max - min)` (min=10, max=20, value=15 drew 150%). `withRatioText()` uses the same formula. A bar with the
+  default minimum 0 is byte-identical (pinned by `ProgressBarStaticRenderTest` and `ProgressBar.test.tsx`, written before the change).
 - `StreamingText` / `PushRerenderingContainer` and the `org.omnaest.react4j.push` API (`ServerPush`, `PushView`) (plan-363 S1) - new types and
   two new factory methods, so criterion 1 holds trivially and criterion 2 has no prior output. Nodes `STREAMINGTEXT` (`name`, `text`; static HTML
   `<span>` + the escaped initial text, no class) and `PUSHRERENDERINGCONTAINER` (`name`, `content`, `target`; registers as a rerendering node like

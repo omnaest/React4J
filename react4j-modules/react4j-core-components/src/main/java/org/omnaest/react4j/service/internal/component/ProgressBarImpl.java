@@ -114,7 +114,7 @@ public class ProgressBarImpl extends AbstractUIComponent<ProgressBar> implements
                                             .add("value", node.getValue())
                                             .add("ratio", NumberUtils.formatter()
                                                                      .asPercentage()
-                                                                     .format(node.getValue() / (node.getMax() - node.getMin())))
+                                                                     .format((node.getValue() - node.getMin()) / (node.getMax() - node.getMin())))
                                             .build()
                                             .get();
                     }
@@ -190,7 +190,7 @@ public class ProgressBarImpl extends AbstractUIComponent<ProgressBar> implements
         boolean isNonTranslatable = true;
         this.text = () ->
         {
-            double ratio = this.value / (this.maximum - this.minimum);
+            double ratio = (this.value - this.minimum) / (this.maximum - this.minimum);
             String text = NumberUtils.formatter()
                                      .asPercentage()
                                      .withMaximumFractionDigits(0)

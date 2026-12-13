@@ -184,6 +184,10 @@ public class ComponentShowcaseUI
     public static final int                     SLIDER_MAX_VALUE                             = 10;
     public static final String                  SLIDER_REPORT_PREFIX                         = "Server received volume ";
     /**
+     * plan-372 R4-F: a progress bar whose minimum is not zero (10 to 20, at 15, so half full), kanban 998bb624
+     */
+    public static final String                  PROGRESS_RANGE_CARD_TITLE                    = "Progress Range";
+    /**
      * Hand-written literal SVGs (plan-265 S0 brief - preferred over pulling in a diagram renderer for a
      * measuring-instrument fixture). Each carries both a parseable {@code viewBox} AND its own
      * {@code width}/{@code height} attributes - what real server-rendered diagram SVG looks like, and what
@@ -620,7 +624,15 @@ public class ComponentShowcaseUI
                                            // two Card>Form pairs would share "cardimpl.formimpl" and the second one's initial data is dropped (kanban card e71534a5, NOT fixed)
                                            .withContent(factory.newCard()
                                                                .withContent(factory.newForm()
-                                                                                   .withUIContext(this.createSliderFormProvider()))));
+                                                                                   .withUIContext(this.createSliderFormProvider()))))
+                      // --- plan-372 R4-F: a progress bar with a minimum other than zero ---
+                      .addComponent(factory.newCard()
+                                           .withTitle(PROGRESS_RANGE_CARD_TITLE)
+                                           .withContent(factory.newProgressBar()
+                                                               .withMinimum(10)
+                                                               .withMaximum(20)
+                                                               .withValue(15)
+                                                               .withRatioText()));
     }
     /**
      * plan-277 section 8: a card showing every {@link Icon.StandardIcon}, so that a browser test can assert that each one renders a real glyph

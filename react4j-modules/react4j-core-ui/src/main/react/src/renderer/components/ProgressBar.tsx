@@ -21,7 +21,7 @@ export class ProgressBar extends React.Component<Props, {}>
 
     public render(): JSX.Element
     {
-        const ratio = (this.props.node.value / (this.props.node.max - this.props.node.min)) * 100;
+        const ratio = ((this.props.node.value - this.props.node.min) / (this.props.node.max - this.props.node.min)) * 100;
         return (
             <div className="progress">
                 <div
