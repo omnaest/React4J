@@ -59,9 +59,9 @@ test("a full page renders exactly the contracted markup (AC1)", () => {
         + "<h1 class=\"react4j-page-title fs-3 m-0 p-0\">Set up</h1>"
         + "<p class=\"react4j-page-subtitle text-body-secondary mt-1 mb-0\">Choose a password</p>"
         + "</div>"
-        + "<div class=\"react4j-page-actions d-flex flex-wrap gap-2\">act1act2</div>"
+        + "<div class=\"react4j-page-actions d-flex flex-wrap gap-2\"><span>act1</span><span>act2</span></div>"
         + "</header>"
-        + "<div class=\"react4j-page-content vstack gap-4\">c1c2</div>"
+        + "<div class=\"react4j-page-content vstack gap-4\"><span>c1</span><span>c2</span></div>"
         + "</div>");
 });
 

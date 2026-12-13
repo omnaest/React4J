@@ -81,7 +81,7 @@ test("an anker with an empty text and elements only renders just the elements", 
     const plain = { target: [], type: "TEXT", texts: [{ DEFAULT: " x" }] };
     const anchor = renderNode(ankerNode({ text: { DEFAULT: "" }, elements: [bold, plain] })).querySelector("a") as HTMLElement;
 
-    expect(anchor.innerHTML.replace(/ data-location=""/g, "")).toBe("<strong>b</strong> x");
+    expect(anchor.innerHTML.replace(/ data-location=""/g, "")).toBe("<strong>b</strong><span> x</span>");
 });
 
 test("an anker with an empty elements array renders today's markup", () => {

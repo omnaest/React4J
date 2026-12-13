@@ -74,7 +74,7 @@ public class PushComponentsStaticRenderTest
                                                                                               .withRefreshedContent(() -> factory.newText()
                                                                                                                                  .addText("A & B"))));
 
-        assertEquals("A &amp; B", uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML));
+        assertEquals("<span>A &amp; B</span>", uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML));
     }
 
     @Test

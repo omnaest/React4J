@@ -87,7 +87,7 @@ public class ScrollbarContainerStaticRenderTest
                                                                                               .withContent(factory.newText()
                                                                                                                   .addText("Scrollable"))));
 
-        assertEquals("<div class=\"overflow-auto v-box-default-height h-box-default-width\">Scrollable</div>",
+        assertEquals("<div class=\"overflow-auto v-box-default-height h-box-default-width\"><span>Scrollable</span></div>",
                      uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML));
     }
 
@@ -106,7 +106,7 @@ public class ScrollbarContainerStaticRenderTest
                                                                                                                   .addText("Scrollable"))));
 
         assertEquals("<div class=\"overflow-auto v-box-default-height h-box-default-width\">"
-                     + "<div role=\"log\" aria-live=\"polite\" aria-relevant=\"additions\">Scrollable</div></div>",
+                     + "<div role=\"log\" aria-live=\"polite\" aria-relevant=\"additions\"><span>Scrollable</span></div></div>",
                      uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML));
     }
 

@@ -76,7 +76,7 @@ public class TableStaticRenderTest
     @Test
     public void testTableWithDefaultOptionsRendersAsItAlwaysDid() throws Exception
     {
-        assertEquals("<table class=\"table\">\n\t<thead>\n\t\t<tr>\n\t\t\t\t\t\t<th scope=\"col\">Col</th>\n\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t<tr>\n\t\t\t<td>cell</td>\n\t\t</tr>\n\t</tbody>\n</table>",
+        assertEquals("<table class=\"table\">\n\t<thead>\n\t\t<tr>\n\t\t\t\t\t\t<th scope=\"col\">Col</th>\n\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t<tr>\n\t\t\t<td><span>cell</span></td>\n\t\t</tr>\n\t</tbody>\n</table>",
                      this.render(this.tableWith(table -> table)));
     }
 

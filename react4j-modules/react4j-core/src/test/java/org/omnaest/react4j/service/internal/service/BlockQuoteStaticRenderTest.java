@@ -73,7 +73,7 @@ public class BlockQuoteStaticRenderTest
                                                                                                                                       .addText("third")))
                                                                                               .withFooter("Author")));
 
-        assertEquals("<blockquote class=\"blockquote\">\n" + "\t\t<p class=\"mb-01\">Quote</p>\n" + "\tchild &lt;x&gt;\n" + "\tsecond\n" + "\tthird\n"
+        assertEquals("<blockquote class=\"blockquote\">\n" + "\t\t<p class=\"mb-01\">Quote</p>\n" + "\t<span>child &lt;x&gt;</span>\n" + "\t<span>second</span>\n" + "\t<span>third</span>\n"
                      + "\t<footer class=\"blockquote-footer\">\n" + "\t\t<cite>Author</cite>\n" + "\t</footer>\n" + "</blockquote>", this.render(uiService));
     }
 
@@ -92,7 +92,7 @@ public class BlockQuoteStaticRenderTest
 
         String html = this.render(uiService);
 
-        assertEquals("<blockquote class=\"blockquote\">\n" + "\t\t<p class=\"mb-01\">Quote</p>\n" + "\tchild\n" + "</blockquote>", html);
+        assertEquals("<blockquote class=\"blockquote\">\n" + "\t\t<p class=\"mb-01\">Quote</p>\n" + "\t<span>child</span>\n" + "</blockquote>", html);
     }
 
     @Test
@@ -104,7 +104,7 @@ public class BlockQuoteStaticRenderTest
                                                                                               .addComponent(factory.newText()
                                                                                                                    .addText("child"))));
 
-        assertEquals("<blockquote class=\"blockquote\">\n" + "\t\tchild\n" + "</blockquote>", this.render(uiService));
+        assertEquals("<blockquote class=\"blockquote\">\n" + "\t\t<span>child</span>\n" + "</blockquote>", this.render(uiService));
     }
 
     /**

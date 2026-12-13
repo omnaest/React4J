@@ -40,10 +40,11 @@ public class TextStaticRenderTest
     }
 
     /**
-     * Pinned BEFORE {@code Text} gained a style: the static render of an unstyled text.
+     * plan-372 R5-T, accepted deviation (user decision Q15 B, 2026-12-13): an unstyled, unemphasised text renders its escaped texts joined by a blank
+     * inside one plain {@code <span>}, so it is its own flex item inside a Stack. It was pinned BEFORE as the bare {@code Hello A &amp; B &lt;x&gt;}.
      */
     @Test
-    public void testUnstyledTextRendersItsEscapedTextsJoinedByABlankWithoutAnyElement() throws Exception
+    public void testUnstyledTextRendersItsEscapedTextsJoinedByABlankInsideAPlainSpan() throws Exception
     {
         ReactUIServiceImpl uiService = this.newUiService();
 
@@ -53,7 +54,7 @@ public class TextStaticRenderTest
 
         String html = uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML);
 
-        assertEquals("Hello A &amp; B &lt;x&gt;", html);
+        assertEquals("<span>Hello A &amp; B &lt;x&gt;</span>", html);
     }
 
     /**
@@ -70,7 +71,7 @@ public class TextStaticRenderTest
                                                                                               .withStyle(Style.MUTED)
                                                                                               .withStyle(null)));
 
-        assertEquals("Hello A &amp; B &lt;x&gt;", uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML));
+        assertEquals("<span>Hello A &amp; B &lt;x&gt;</span>", uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML));
     }
 
     /**

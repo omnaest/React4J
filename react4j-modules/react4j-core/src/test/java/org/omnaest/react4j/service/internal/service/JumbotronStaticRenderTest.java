@@ -61,7 +61,7 @@ public class JumbotronStaticRenderTest
                                                                                               .withContent(factory.newText()
                                                                                                                   .addText("Body"))));
 
-        assertEquals("<div class=\"jumbotron\">\n\t<h2 class=\"display-4\">Title</h2>\n\t<p class=\"lead\">Sub</p>\n\t) <br></br> Body\n</div>", this.render(uiService));
+        assertEquals("<div class=\"jumbotron\">\n\t<h2 class=\"display-4\">Title</h2>\n\t<p class=\"lead\">Sub</p>\n\t) <br></br> <span>Body</span>\n</div>", this.render(uiService));
     }
 
     /**

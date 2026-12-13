@@ -50,7 +50,7 @@ public class ParagraphStaticRenderTest
                                                                                               .addText("Hello")
                                                                                               .addText("A & B <x>")));
 
-        assertEquals("<div><p>\n" + "\t <span><div>Hello</div></span>  <span><div>A &amp; B &lt;x&gt;</div></span> \n" + "</p>\n" + "</div>", this.render(uiService));
+        assertEquals("<div><p>\n" + "\t <span><div><span>Hello</span></div></span>  <span><div><span>A &amp; B &lt;x&gt;</span></div></span> \n" + "</p>\n" + "</div>", this.render(uiService));
     }
 
     /**
@@ -67,7 +67,7 @@ public class ParagraphStaticRenderTest
                                                                                               .withBoldStyle()
                                                                                               .withBoldStyle(false)));
 
-        assertEquals("<div><p>\n" + "\t <span><div>Hello</div></span>  <span><div>A &amp; B &lt;x&gt;</div></span> \n" + "</p>\n" + "</div>", this.render(uiService));
+        assertEquals("<div><p>\n" + "\t <span><div><span>Hello</span></div></span>  <span><div><span>A &amp; B &lt;x&gt;</span></div></span> \n" + "</p>\n" + "</div>", this.render(uiService));
     }
 
     /**
@@ -83,7 +83,8 @@ public class ParagraphStaticRenderTest
                                                                                               .addText("A & B <x>")
                                                                                               .withBoldStyle()));
 
-        assertEquals("<div><p class=\"fw-bold\">\n" + "\t <span><div>Hello</div></span>  <span><div>A &amp; B &lt;x&gt;</div></span> \n" + "</p>\n" + "</div>", this.render(uiService));
+        assertEquals("<div><p class=\"fw-bold\">\n" + "\t <span><div><span>Hello</span></div></span>  <span><div><span>A &amp; B &lt;x&gt;</span></div></span> \n" + "</p>\n" + "</div>",
+                     this.render(uiService));
     }
 
     /**

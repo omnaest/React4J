@@ -57,7 +57,7 @@ public class UnsortedListStaticRenderTest
                                                                                               .addEntry(factory.newText().addText("one"))
                                                                                               .addEntry(factory.newText().addText("two"))));
 
-        assertEquals("<ul class=\"list-unstyled\">\n\t\t<li class=\"list-item\">one</li>\n\t<li class=\"list-item\">two</li>\n</ul>", this.render(uiService));
+        assertEquals("<ul class=\"list-unstyled\">\n\t\t<li class=\"list-item\"><span>one</span></li>\n\t<li class=\"list-item\"><span>two</span></li>\n</ul>", this.render(uiService));
     }
 
     /**
@@ -74,7 +74,7 @@ public class UnsortedListStaticRenderTest
                                                                                               .addEntry(factory.newText().addText("one"))
                                                                                               .addEntry(factory.newText().addText("two"))));
 
-        assertEquals("<ul>\n\t\t<li class=\"list-item\">one</li>\n\t<li class=\"list-item\">two</li>\n</ul>", this.render(uiService));
+        assertEquals("<ul>\n\t\t<li class=\"list-item\"><span>one</span></li>\n\t<li class=\"list-item\"><span>two</span></li>\n</ul>", this.render(uiService));
     }
 
     /**
@@ -90,6 +90,6 @@ public class UnsortedListStaticRenderTest
                                                                                               .enableBulletPoints(false)
                                                                                               .addEntry(factory.newText().addText("one"))));
 
-        assertEquals("<ul class=\"list-unstyled\">\n\t\t<li class=\"list-item\">one</li>\n</ul>", this.render(uiService));
+        assertEquals("<ul class=\"list-unstyled\">\n\t\t<li class=\"list-item\"><span>one</span></li>\n</ul>", this.render(uiService));
     }
 }

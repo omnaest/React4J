@@ -65,7 +65,7 @@ public class CardStaticRenderTest
                                                                                               .withContent(factory.newText()
                                                                                                                   .addText("Body"))));
 
-        assertEquals("<div class=\"card\">\n\t<div class=\"card-body\">\n\t\t<div class=\"card-inner-body\">Body</div>\n\t</div>\n</div>", this.render(uiService));
+        assertEquals("<div class=\"card\">\n\t<div class=\"card-body\">\n\t\t<div class=\"card-inner-body\"><span>Body</span></div>\n\t</div>\n</div>", this.render(uiService));
     }
 
     /**
@@ -212,8 +212,8 @@ public class CardStaticRenderTest
 
         String html = this.render(uiService);
 
-        assertTrue(html.contains("<div class=\"card-header\">HEAD</div>"), () -> "expected the header in: " + html);
-        assertTrue(html.contains("<div class=\"card-footer\">FOOT</div>"), () -> "expected the footer in: " + html);
+        assertTrue(html.contains("<div class=\"card-header\"><span>HEAD</span></div>"), () -> "expected the header in: " + html);
+        assertTrue(html.contains("<div class=\"card-footer\"><span>FOOT</span></div>"), () -> "expected the footer in: " + html);
         assertTrue(html.indexOf("HEAD") < html.indexOf("Body") && html.indexOf("Body") < html.indexOf("FOOT"),
                    () -> "expected header, body and footer in this order in: " + html);
     }
@@ -253,7 +253,7 @@ public class CardStaticRenderTest
 
         String html = this.render(uiService);
 
-        assertTrue(html.contains("<div class=\"card-inner-body width-max-content\">Body</div>"), () -> "expected the adjusted inner body in: " + html);
+        assertTrue(html.contains("<div class=\"card-inner-body width-max-content\"><span>Body</span></div>"), () -> "expected the adjusted inner body in: " + html);
     }
 
     /**
@@ -271,7 +271,7 @@ public class CardStaticRenderTest
 
         String html = this.render(uiService);
 
-        assertEquals("<div class=\"card h-100\">\n\t<div class=\"card-body\">\n\t\t<div class=\"card-inner-body\">Body</div>\n\t</div>\n</div>", html);
+        assertEquals("<div class=\"card h-100\">\n\t<div class=\"card-body\">\n\t\t<div class=\"card-inner-body\"><span>Body</span></div>\n\t</div>\n</div>", html);
     }
 
     /**
@@ -315,13 +315,13 @@ public class CardStaticRenderTest
                                                                                                                  .addText("FOOT"))));
 
         assertEquals("<div class=\"card h-100\" id=\"loc\" role=\"region\" aria-label=\"Panel\">\n" //
-                     + "\t<div class=\"card-header\">HEAD</div>\n" //
+                     + "\t<div class=\"card-header\"><span>HEAD</span></div>\n" //
                      + "\t<div class=\"card-body\">\n" //
                      + "\t\t<div class=\"card-title h5\">Featured</div>\n" //
                      + "\t\t<h6 class=\"card-subtitle mb-2 text-muted\">Sub</h6>\n" //
-                     + "\t\t<div class=\"card-inner-body width-max-content\">Body</div>\n" //
+                     + "\t\t<div class=\"card-inner-body width-max-content\"><span>Body</span></div>\n" //
                      + "\t</div>\n" //
-                     + "\t<div class=\"card-footer\">FOOT</div>\n" //
+                     + "\t<div class=\"card-footer\"><span>FOOT</span></div>\n" //
                      + "</div>", this.render(uiService));
     }
 
@@ -348,14 +348,14 @@ public class CardStaticRenderTest
                                                                                                                  .addText("FOOT"))));
 
         assertEquals("<div class=\"card\" id=\"loc\">\n" //
-                     + "\t<div class=\"card-header\">HEAD</div>\n" //
+                     + "\t<div class=\"card-header\"><span>HEAD</span></div>\n" //
                      + "\t<div class=\"card-body\">\n" //
                      + "\t\t<img class=\"card-img-top\" src=\"/images/pic.png\" alt=\"Alt\" width=\"100%\" />\n" //
                      + "\t\t<h4 class=\"card-title\">T</h4>\n" //
                      + "\t\t<h6 class=\"card-subtitle mb-2 text-muted\">Sub</h6>\n" //
-                     + "\t\t<div class=\"card-inner-body\">Body</div>\n" //
+                     + "\t\t<div class=\"card-inner-body\"><span>Body</span></div>\n" //
                      + "\t</div>\n" //
-                     + "\t<div class=\"card-footer\">FOOT</div>\n" //
+                     + "\t<div class=\"card-footer\"><span>FOOT</span></div>\n" //
                      + "</div>", this.render(uiService));
     }
 

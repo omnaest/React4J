@@ -103,11 +103,18 @@ public class TextImpl extends AbstractUIComponent<Text> implements Text
                                            .stream()
                                            .map(text -> nodeRenderingProcessor.render(text))
                                            .collect(Collectors.joining(" "));
+                        boolean emphasised = node.getEmphasis() != null && !node.getEmphasis()
+                                                                                .isEmpty();
                         texts = TextImpl.this.wrapIntoEmphasis(texts, node.getEmphasis());
-                        return node.getStyle() == null ? texts
-                                : "<span class=\"" + node.getStyle()
-                                                         .toCssClass()
-                                  + "\">" + texts + "</span>";
+                        if (node.getStyle() != null)
+                        {
+                            return "<span class=\"" + node.getStyle()
+                                                          .toCssClass()
+                                   + "\">" + texts + "</span>";
+                        }
+                        // plan-372 R5-T: a Text always owns an element (its own flex item inside a Stack); an emphasised one already is one.
+                        // Mirrors Text.tsx.
+                        return emphasised ? texts : "<span>" + texts + "</span>";
                     }
 
                 };

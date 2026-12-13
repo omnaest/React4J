@@ -63,7 +63,7 @@ public class PageStaticRenderTest
                                                       .addContent(factory.newText()
                                                                          .addText("body")));
 
-        assertEquals(OPEN_DEFAULT + "<div class=\"react4j-page-content vstack gap-4\">body</div></div>", output);
+        assertEquals(OPEN_DEFAULT + "<div class=\"react4j-page-content vstack gap-4\"><span>body</span></div></div>", output);
     }
 
     @Test
@@ -96,9 +96,9 @@ public class PageStaticRenderTest
                      + "<h1 class=\"react4j-page-title fs-3 m-0 p-0\">Set up your vault</h1>" //
                      + "<p class=\"react4j-page-subtitle text-body-secondary mt-1 mb-0\">Choose a master password.</p>" //
                      + "</div>" //
-                     + "<div class=\"react4j-page-actions d-flex flex-wrap gap-2\">action-oneaction-two</div>" //
+                     + "<div class=\"react4j-page-actions d-flex flex-wrap gap-2\"><span>action-one</span><span>action-two</span></div>" //
                      + "</header>" //
-                     + "<div class=\"react4j-page-content vstack gap-4\">content-onecontent-two</div>" //
+                     + "<div class=\"react4j-page-content vstack gap-4\"><span>content-one</span><span>content-two</span></div>" //
                      + "</div>", output);
     }
 
@@ -130,7 +130,7 @@ public class PageStaticRenderTest
                                                                         .addText("act")));
 
         assertEquals(OPEN_DEFAULT + "<header class=\"react4j-page-header d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4\"><div class=\"react4j-page-heading\"></div>"
-                     + "<div class=\"react4j-page-actions d-flex flex-wrap gap-2\">act</div></header><div class=\"react4j-page-content vstack gap-4\"></div></div>", output);
+                     + "<div class=\"react4j-page-actions d-flex flex-wrap gap-2\"><span>act</span></div></header><div class=\"react4j-page-content vstack gap-4\"></div></div>", output);
     }
 
     @Test

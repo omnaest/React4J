@@ -36,21 +36,21 @@ function html(container: HTMLElement): string
     return container.innerHTML.replace(/ data-location=""/g, "");
 }
 
-test("a plain TEXT node renders a bare fragment: no element of its own (pin)", () => {
+test("a plain TEXT node renders one plain span (plan-372 R5-T; it was a bare text run)", () => {
     const container = renderNode(textNode("plain"));
 
-    expect(html(container)).toBe("plain");
-    expect(container.children).toHaveLength(0);
+    expect(html(container)).toBe("<span>plain</span>");
+    expect(container.children).toHaveLength(1);
 });
 
-test("a TEXT node with null emphasis renders the same bare fragment", () => {
+test("a TEXT node with null emphasis renders the same plain span", () => {
     const container = renderNode(textNode("plain", { emphasis: null, style: null }));
 
-    expect(html(container)).toBe("plain");
+    expect(html(container)).toBe("<span>plain</span>");
 });
 
-test("an empty emphasis array renders the bare fragment", () => {
-    expect(html(renderNode(textNode("plain", { emphasis: [] })))).toBe("plain");
+test("an empty emphasis array renders the plain span", () => {
+    expect(html(renderNode(textNode("plain", { emphasis: [] })))).toBe("<span>plain</span>");
 });
 
 test("emphasis BOLD and STRIKETHROUGH render strong around del around the text (enum order, outermost first)", () => {

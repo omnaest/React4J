@@ -47,11 +47,20 @@ export class Text extends React.Component<Props, {}>
         {
             return <span className={className}>{emphasised}</span>;
         }
-        return (
-            <>
-                {emphasised}
-            </>
-        );
+        // plan-372 R5-T: a Text always owns an element, so inside a flex container (Stack) it is its own flex item and the
+        // gap applies between two Texts. An emphasised Text already is one element (strong/em/del), so only a Text with
+        // neither style nor emphasis gets the plain span. Mirrors TextImpl's HTML node renderer.
+        if (this.hasEmphasis())
+        {
+            return <>{emphasised}</>;
+        }
+        return <span>{emphasised}</span>;
+    }
+
+    private hasEmphasis(): boolean
+    {
+        const emphasis = this.props.node.emphasis || [];
+        return Object.keys(EMPHASIS_ELEMENT).some(member => emphasis.indexOf(member) >= 0);
     }
 
     private wrapIntoEmphasis(content: React.ReactNode): React.ReactNode

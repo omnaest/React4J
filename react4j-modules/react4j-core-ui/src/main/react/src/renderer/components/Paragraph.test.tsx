@@ -41,11 +41,11 @@ function paragraphNode(bold: boolean): Node
 }
 
 test("a non-bold paragraph renders today's markup: an empty class attribute (pin)", () => {
-    expect(html(renderNode(paragraphNode(false)))).toBe("<p class=\"\"><span>one</span><span>two</span></p>");
+    expect(html(renderNode(paragraphNode(false)))).toBe("<p class=\"\"><span><span>one</span></span><span><span>two</span></span></p>");
 });
 
 test("a bold paragraph renders the Bootstrap 5 fw-bold class with the same body", () => {
-    expect(html(renderNode(paragraphNode(true)))).toBe("<p class=\"fw-bold\"><span>one</span><span>two</span></p>");
+    expect(html(renderNode(paragraphNode(true)))).toBe("<p class=\"fw-bold\"><span><span>one</span></span><span><span>two</span></span></p>");
 });
 
 test("a bold paragraph no longer carries the Bootstrap 4 font-weight-bold class", () => {

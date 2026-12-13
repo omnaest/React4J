@@ -61,7 +61,7 @@ public class GridContainerStaticRenderTest
                                                                                                                 .addCellContent(factory.newText()
                                                                                                                                        .addText("B")))));
 
-        assertEquals("<div id=\"loc\" class=\"container-fluidpage-content\">\n\t A B  \n</div>\n", this.render(uiService));
+        assertEquals("<div id=\"loc\" class=\"container-fluidpage-content\">\n\t <span>A</span> <span>B</span>  \n</div>\n", this.render(uiService));
     }
 
     /**
@@ -82,7 +82,7 @@ public class GridContainerStaticRenderTest
 
         String html = this.render(uiService);
 
-        assertEquals("<div id=\"loc\" class=\"container-fluidpage-content unlimited-columns\">\n\t A B  \n</div>\n", html);
+        assertEquals("<div id=\"loc\" class=\"container-fluidpage-content unlimited-columns\">\n\t <span>A</span> <span>B</span>  \n</div>\n", html);
     }
 
     /**

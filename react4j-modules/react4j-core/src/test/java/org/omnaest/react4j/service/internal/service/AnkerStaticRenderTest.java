@@ -98,7 +98,7 @@ public class AnkerStaticRenderTest
                                                                                               .addComponents(List.of(factory.newText()
                                                                                                                             .addNonTranslatedText("c")))));
 
-        assertEquals("<a href=\"https://example.org/c\" target=\"_blank\" rel=\"noopener noreferrer\">lead <strong>b &lt;x&gt;</strong>c</a>\n",
+        assertEquals("<a href=\"https://example.org/c\" target=\"_blank\" rel=\"noopener noreferrer\">lead <strong>b &lt;x&gt;</strong><span>c</span></a>\n",
                      this.render(uiService));
     }
 

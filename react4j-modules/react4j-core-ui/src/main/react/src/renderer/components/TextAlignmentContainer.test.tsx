@@ -46,11 +46,11 @@ function renderedSpan(fields: { [key: string]: unknown }): HTMLElement
 }
 
 test("a container with nothing set renders today's markup: an empty class attribute (pin)", () => {
-    expect(html(renderNode(alignmentNode({})))).toBe("<span class=\"\">cell</span>");
+    expect(html(renderNode(alignmentNode({})))).toBe("<span class=\"\"><span>cell</span></span>");
 });
 
 test("a falsy flags / empty alignments container renders the same empty class attribute (pin)", () => {
-    expect(html(renderNode(alignmentNode({ ellipsis: false, nowrap: false, verticalAlignment: null, horizontalAlignment: null })))).toBe("<span class=\"\">cell</span>");
+    expect(html(renderNode(alignmentNode({ ellipsis: false, nowrap: false, verticalAlignment: null, horizontalAlignment: null })))).toBe("<span class=\"\"><span>cell</span></span>");
 });
 
 test("a lone center alignment already renders text-center (pin)", () => {

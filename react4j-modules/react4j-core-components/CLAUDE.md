@@ -183,6 +183,19 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   (`TablerLookIT`, react4j-ui-test), which is why the static side must carry it. Pinned by `CardStaticRenderTest` in `react4j-core` (the exact
   default, full-height, adjusted and both all-fields outputs, and `testNoRenderedCardContainsClassNameInAnySpelling`), shown red against the old
   template first.
+- **Accepted deviation from criterion 2a, user decision Q15 B, 2026-12-13 (card `95a4223c`, plan-372 R5-T): an unstyled `Text` now renders its own
+  `<span>` on both renderers.** Old output: a `Text` with no style and no emphasis was a bare text run (no element), so two Texts inside a flex container
+  (`Stack`, `Page` actions) merged into ONE anonymous flex item and the `Stack` gap never applied between them (measured: "one" and "IN2" rendered as
+  "oneIN2"). New output: static `TextImpl` HTML renderer `<span>Hello A &amp; B &lt;x&gt;</span>` (was `Hello A &amp; B &lt;x&gt;`), client `Text.tsx` the
+  same plain classless `<span>`. **Byte-identical, pinned before the change: a styled Text (`<span class="text-body-secondary">...`) and any Text with
+  emphasis (`<strong>`, `<em>`, `<del>`, alone or inside the style span): an emphasised Text already is one element, so it keeps its output and no second
+  span is nested.** `Stack` and `Composite` are unchanged (a Composite renders no element, so the span is what makes each Text a flex item). A span in
+  normal flow renders like the bare text it replaces: the text positions in a card body are identical to the pixel (`TextFlexItemIT`, pinned before the
+  change). What callers see: the gap of a `Stack` now applies between Texts, and a Text directly inside a flex or `vstack` container (`Page` content and
+  actions, a `ScrollbarContainer` in a vertical-flow or fill-remaining-height mode, a `Modal` footer) is its own item. Every static render test that holds
+  a Text child changed its expected string by the same `<span>` (`TextStaticRenderTest`, and the Card, Anker, BlockQuote, GridContainer, Jumbotron,
+  OrderedList, Page, Paragraph, PushComponents, ScrollbarContainer, Table and UnsortedList ones in `react4j-core`, plus the golden
+  `location/pin/index.html`). No node field changed, so the parity golden is unchanged.
 - **Defect fix, `ProgressBar` with a minimum other than zero (card `998bb624`, plan-372 R4-F):** the width of both renderers is now
   `(value - min) / (max - min)`; it was `value / (max - min)` (min=10, max=20, value=15 drew 150%). `withRatioText()` uses the same formula. A bar with the
   default minimum 0 is byte-identical (pinned by `ProgressBarStaticRenderTest` and `ProgressBar.test.tsx`, written before the change).

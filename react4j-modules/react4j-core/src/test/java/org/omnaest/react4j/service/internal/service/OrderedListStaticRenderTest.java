@@ -54,7 +54,7 @@ public class OrderedListStaticRenderTest
                                                                                               .addText("one")
                                                                                               .addText("two")));
 
-        assertEquals("<ol><li class=\"list-item\">one</li><li class=\"list-item\">two</li></ol>", this.render(uiService));
+        assertEquals("<ol><li class=\"list-item\"><span>one</span></li><li class=\"list-item\"><span>two</span></li></ol>", this.render(uiService));
     }
 
     @Test
@@ -66,7 +66,7 @@ public class OrderedListStaticRenderTest
                                                                                               .withStartNumber(1)
                                                                                               .addText("one")));
 
-        assertEquals("<ol><li class=\"list-item\">one</li></ol>", this.render(uiService));
+        assertEquals("<ol><li class=\"list-item\"><span>one</span></li></ol>", this.render(uiService));
     }
 
     @Test
@@ -79,7 +79,7 @@ public class OrderedListStaticRenderTest
                                                                                               .addText("three")
                                                                                               .addText("four")));
 
-        assertEquals("<ol start=\"3\"><li class=\"list-item\">three</li><li class=\"list-item\">four</li></ol>", this.render(uiService));
+        assertEquals("<ol start=\"3\"><li class=\"list-item\"><span>three</span></li><li class=\"list-item\"><span>four</span></li></ol>", this.render(uiService));
     }
 
     @Test
@@ -92,7 +92,7 @@ public class OrderedListStaticRenderTest
                                                                                               .addText("c")));
 
         // the outer div is the page body, itself a composite: it is wrapped as soon as the tree holds a composite, which registers the renderer for that node type
-        assertEquals("<div><ol><li class=\"list-item\"><div>a<ol><li class=\"list-item\">b</li></ol></div></li><li class=\"list-item\">c</li></ol></div>",
+        assertEquals("<div><ol><li class=\"list-item\"><div><span>a</span><ol><li class=\"list-item\"><span>b</span></li></ol></div></li><li class=\"list-item\"><span>c</span></li></ol></div>",
                      this.render(uiService));
     }
 
