@@ -68,6 +68,7 @@ import { Carousel, CarouselNode } from "./components/Carousel";
 import PushRerenderingContainer, { PushRerenderingContainerNode } from "./components/PushRerenderingContainer";
 import { StreamingText, StreamingTextNode } from "./components/StreamingText";
 import { Page, PageNode } from "./components/Page";
+import { Section, SectionNode } from "./components/Section";
 
 export interface Node {
     target: Target;
@@ -368,6 +369,9 @@ export class Renderer {
             }
             else if (node.type === Page.TYPE) {
                 return <Page node={node as PageNode} />
+            }
+            else if (node.type === Section.TYPE) {
+                return <Section node={node as SectionNode} />
             }
             else {
                 console.log("Invalid node " + node.type);

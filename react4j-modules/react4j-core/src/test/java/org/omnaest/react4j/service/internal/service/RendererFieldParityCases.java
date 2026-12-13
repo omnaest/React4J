@@ -308,6 +308,34 @@ final class RendererFieldParityCases
                                              .addContent(factory.newText()
                                                                 .addText("zqbody"))));
 
+        // --- plan-372 K10a: Section. Without a title there is no heading element and no aria-labelledby, without a subtitle no subtitle paragraph, and the
+        // level is the derived one: a section inside a section is level 2 on both renderers
+        cases.add(selector("SectionNode#title", "h2.react4j-section-title", //
+                           factory -> factory.newSection()
+                                             .withTitle("zqsectiontitle")
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody")),
+                           factory -> factory.newSection()
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody"))));
+        cases.add(selector("SectionNode#subtitle", "p.react4j-section-subtitle", //
+                           factory -> factory.newSection()
+                                             .withTitle("zqsectiontitle")
+                                             .withSubtitle("zqsectionsubtitle")
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody")),
+                           factory -> factory.newSection()
+                                             .withTitle("zqsectiontitle")
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody"))));
+        cases.add(selector("SectionNode#headingId", "section[aria-labelledby]", //
+                           factory -> factory.newSection()
+                                             .withTitle("zqsectiontitle"),
+                           factory -> factory.newSection()));
+        cases.add(selector("SectionNode#level", "section[data-level=\"2\"]", //
+                           factory -> factory.newSection()
+                                             .addContent(factory.newSection()),
+                           factory -> factory.newSection()));
         // --- plan-372 K6: Icon. Without an icon neither renderer writes an element, and a decorative icon carries no accessible name
         cases.add(selector("IconNode#icon", "i.fa-dna", //
                            factory -> factory.newIcon()

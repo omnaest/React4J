@@ -23,6 +23,7 @@ import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.listview.ListView;
 import org.omnaest.react4j.component.master.MasterDetails;
 import org.omnaest.react4j.component.page.Page;
+import org.omnaest.react4j.component.section.Section;
 import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.component.treetable.TreeTable;
 
@@ -54,6 +55,15 @@ public interface UIComponentFactory
      * @return
      */
     public Page newPage();
+
+    /**
+     * A section: one structural block of information whose boundary, padding, content gap and heading the framework draws for its level, derived from how
+     * deeply sections nest.
+     *
+     * @see Section
+     * @return
+     */
+    public Section newSection();
 
     public Table newTable();
 

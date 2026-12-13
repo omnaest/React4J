@@ -30,7 +30,7 @@ import org.springframework.stereotype.Service;
  * (pinned by {@code PageProviderProfileExclusivityTest}).
  */
 @Service
-@Profile(JLiteUI.PROFILE + " & !treeTableFullWindow & !pageWalkingSkeleton & !templates & !" + MockUI.PROFILE)
+@Profile(JLiteUI.PROFILE + " & !treeTableFullWindow & !pageWalkingSkeleton & !" + SectionWalkingSkeletonUI.PROFILE + " & !templates & !" + MockUI.PROFILE)
 public class JLiteUI implements ReactUIProvider
 {
     private static final Logger LOG                = LoggerFactory.getLogger(JLiteUI.class);

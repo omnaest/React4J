@@ -3,9 +3,11 @@ package org.omnaest.react4j.component.page.internal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.page.internal.renderer.PageRenderer;
+import org.omnaest.react4j.component.section.Section;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.i18n.I18nText;
 import org.omnaest.react4j.domain.rendering.UIComponentRenderer;
@@ -95,6 +97,15 @@ public class PageImpl extends AbstractUIComponent<Page> implements Page
     public Page addContent(UIComponentFactoryFunction factoryFunction)
     {
         return this.addContent(factoryFunction.apply(this.getUiComponentFactory()));
+    }
+
+    @Override
+    public Page addSection(Consumer<Section> section)
+    {
+        Section newSection = this.getUiComponentFactory()
+                                 .newSection();
+        section.accept(newSection);
+        return this.addContent(newSection);
     }
 
     @Override

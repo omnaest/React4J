@@ -1,8 +1,21 @@
-@use "@tabler/core/scss/tabler";
+﻿@use "@tabler/core/scss/tabler" as tabler;
 
 // React4J's own adjustments on top of Tabler (plan-277 T4). Keep this list short: each rule needs the defect it fixes named here.
 // 1. React4J renders badges as 'badge bg-<style>' (react-bootstrap). Tabler's .badge text colour is its muted secondary, which is unreadable on a
 //    solid colour (Tabler itself pairs a solid background with its -fg text colour, which is var(--bs-light)). Light '-lt' badges are not matched.
 .badge:is(.bg-primary, .bg-secondary, .bg-success, .bg-danger, .bg-warning, .bg-info, .bg-dark) {
   color: var(--bs-light);
+}
+
+// 2. React4J's Page title and Section heading carry Bootstrap's 'fs-3' / 'fs-5' (react4j-page-title, react4j-section-title). Tabler redefines the
+//    'fs-N' scale (fs-3 = 1rem, fs-5 = 0.75rem) against a 0.875rem body, so the Section heading rendered at 12px under 14px body text and the Page
+//    title at 16px: the heading hierarchy was inverted (plan-372 K10a). Size the two hooks from Tabler's own heading sizes ($h1 / $h2, 24px / 20px
+//    over the 14px body). '!important' is needed only to win against the '.fs-N' utilities, which carry it. Scoped to the two hooks: Tabler's
+//    own 'fs-*' utilities stay as they are for apps that use neither Page nor Section.
+.react4j-page-title {
+  font-size: tabler.$h1-font-size !important;
+}
+
+.react4j-section-title {
+  font-size: tabler.$h2-font-size !important;
 }

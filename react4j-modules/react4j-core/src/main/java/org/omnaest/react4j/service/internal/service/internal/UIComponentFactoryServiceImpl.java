@@ -11,6 +11,8 @@ import org.omnaest.react4j.component.master.MasterDetails;
 import org.omnaest.react4j.component.master.internal.MasterDetailsImpl;
 import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.page.internal.PageImpl;
+import org.omnaest.react4j.component.section.Section;
+import org.omnaest.react4j.component.section.internal.SectionImpl;
 import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.component.treetable.TreeTable;
 import org.omnaest.react4j.domain.Accordion;
@@ -252,6 +254,12 @@ public class UIComponentFactoryServiceImpl implements UIComponentFactoryService
         public Page newPage()
         {
             return new PageImpl(this.context);
+        }
+
+        @Override
+        public Section newSection()
+        {
+            return new SectionImpl(this.context);
         }
 
         @Override

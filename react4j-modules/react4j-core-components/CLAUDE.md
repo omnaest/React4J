@@ -242,6 +242,28 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   omitting a child list from `getSubComponents` does NOT make a button test red; the walk matters for a child that registers only in `manageEventHandler`
   (a `DropTarget`), which is why that test has a drop target case beside the button one.
 
+- `Section` / `UIComponentFactory#newSection()` / `Page#addSection(Consumer<Section>)` (plan-372 slice K10a, kanban `0cb23ff2`) - one structural block of
+  information: the caller states title, subtitle, header actions and content, the framework draws boundary, padding, content gap and heading. Package
+  `component.section` (public `Section`), `component.section.internal` (`SectionImpl`) and `...internal.renderer` (`SectionRenderer`, node `SectionNode`), the
+  layout of `component.page`. Criterion 1: a new type, one new factory method and one additive method on `Page` (`addSection`, which creates the section with
+  the page's factory, hands it to the consumer and adds it as content; a null consumer throws), nothing existing changed. Criterion 2: no prior output (a screen
+  that never calls `newSection()`/`addSection` renders exactly as before; `SectionRenderingTest#testAPageThatNeverCallsAddSectionRendersExactlyAsBefore`
+  pins a Page byte for byte). Node `SECTION`: `{"type","level","headingId","title","subtitle","actions","content"}` with `level` an int (1 plus the number of
+  enclosing sections), `headingId` null without a title, `title`/`subtitle`/`actions` null when unset and `content` an empty list when empty; the node is the
+  contract of `Section.tsx`. **The level is derived server-side from the render `Location`** (hypothesis verified by `SectionRenderingTest` through the real
+  `RenderingProcessorImpl`, which hands a renderer `parentLocation + its own id`): every section has the id `SectionRenderer.SEGMENT` ("section"), so
+  `SectionRenderer.levelOf(location)` counts those segments; only sections count (a Card, Composite or Page between two sections adds nothing). K10a renders the
+  level 1 look at every level and carries the true level as `data-level`; deeper looks and `withRole` are K10b/K10c. `SectionRenderer.headingIdOf(location)`
+  (the location joined and sanitised, never a fixed string) is the heading id and the `aria-labelledby` target. **A section does not call `registerParent`**, so
+  no UI context id changes when a form is wrapped in one (`SectionRenderingTest#testWrappingAFormInASectionChangesNoUiContextId`, shown red by a mutation that
+  registers the section as parent: `section.formimpl` against `formimpl`). Criterion 3: no enum. Criterion 4: no consumer-chosen class; the markup is
+  Bootstrap utilities (`card`, `card-body p-3 p-md-4`, `d-flex flex-wrap`, `fs-5 fw-semibold`, `vstack gap-3`, each child in its own `react4j-section-item` block)
+  plus unstyled `react4j-section*` hooks, written once in `section.html` and once in `Section.tsx` and pinned on both (`SectionRenderingTest`, `Section.test.tsx`,
+  the parity cases `SectionNode#title|subtitle|headingId|level`; `actions` and `content` are STRUCTURAL). **Two custom rules** in `custom.css` (user decision of
+  K10a, scoped to a direct structure of a section item, each with its reason in the file): `.react4j-section-item > :last-child` and
+  `.react4j-section-item > .table-responsive > .table` / `> .table` zero the reboot `margin-bottom` of a paragraph or table so the gap equals the section gap and
+  the last block leaves no extra room below it (measured 32px against 16px without them; `SectionLayoutChecks`). Template trap respected: `section.html` starts
+  with literal text.
 - `Icon.withAriaLabel(String)`, `Button.withIcon(StandardIcon)`, `Dropdown.withIcon(StandardIcon)` / `Dropdown.withAriaLabel(String)`,
   `Form.ButtonFormElement.withIcon(StandardIcon)` and thirty new `StandardIcon` constants (card `710e54b2`, plan-372 K6, section 20). All additive.
   Criterion 2b: the new node fields (`IconNode.ariaLabel`, `ButtonNode.icon`, `DropdownNode.icon` / `ariaLabel`, `FormButtonNode.icon`) are

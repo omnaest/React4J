@@ -254,3 +254,25 @@ li {
 	clip: rect(0, 0, 0, 0);
 	white-space: nowrap;
 }
+
+/*
+ * plan-372 slice K10a: the gap between the content blocks of a Section (Section.tsx and section.html). The Section lays its blocks out with ONE gap
+ * (the vstack gap-3 of .react4j-section-content), each block in its own .react4j-section-item. Bootstrap's reboot gives a paragraph (p) and a table
+ * (.table) their own margin-bottom of 1rem, which sits inside the item and would add to the gap, so a paragraph or a table would be followed by 2rem and a
+ * text or a form by 1rem (measured: 32px against 16px), and the last block would leave 1rem more room below it than the first leaves above it.
+ *
+ * Why these two rules are custom: Bootstrap has no utility that reaches the children of an element (and no negative margin utility in the MODERN and
+ * stock sheets), and the markup of Paragraph and Table cannot carry mb-0 without changing every screen that uses them (the deferred "make Page the
+ * default" question, plan-372 Q8). Both rules are scoped to a direct structure of a Section item, so a paragraph or table anywhere else keeps its look.
+ */
+
+/* the trailing reboot margin of a block that is a section item itself, or the last element of a fragment (a Composite of paragraphs) that is one */
+.react4j-section-item > :last-child {
+	margin-bottom: 0;
+}
+
+/* a Table is wrapped by its own .table-responsive (an overflow container, so its margin cannot collapse out and the rule above does not reach it) */
+.react4j-section-item > .table-responsive > .table,
+.react4j-section-item > .table {
+	margin-bottom: 0;
+}

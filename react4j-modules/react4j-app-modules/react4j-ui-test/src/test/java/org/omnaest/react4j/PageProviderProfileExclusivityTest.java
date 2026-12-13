@@ -25,7 +25,7 @@ import org.springframework.mock.env.MockEnvironment;
 public class PageProviderProfileExclusivityTest
 {
     private static final List<Class<?>> PROVIDERS = List.of(ComponentShowcaseUI.class, MockUI.class, TreeTableFullWindowUI.class, PageWalkingSkeletonUI.class,
-                                                            TemplateGalleryUI.class, JLiteUI.class);
+                                                            TemplateGalleryUI.class, JLiteUI.class, SectionWalkingSkeletonUI.class);
 
     private static Set<String> claimants(String... activeProfiles)
     {
@@ -130,6 +130,20 @@ public class PageProviderProfileExclusivityTest
         assertEquals(Set.of("MockUI"), claimants(JLiteUI.PROFILE, MockUI.PROFILE));
     }
 
+    /**
+     * Plan-372 K10a: the section walking skeleton is the only claimant under its profile, and it yields to the older selecting profiles, so that no
+     * combination that was already in use changes its claimant. The fixture profile selects nothing by itself.
+     */
+    @Test
+    public void testTheSectionProfileSelectsOnlyTheSectionSkeletonAndYieldsToTheOlderSelectingProfiles()
+    {
+        assertEquals(Set.of("SectionWalkingSkeletonUI"), claimants(SectionWalkingSkeletonUI.PROFILE));
+        assertEquals(Set.of("SectionWalkingSkeletonUI"), claimants(SectionWalkingSkeletonUI.PROFILE, SectionWalkingSkeletonUI.FIXTURE_PROFILE, "theme-tabler"));
+        assertEquals(Set.of("SectionWalkingSkeletonUI"), claimants(SectionWalkingSkeletonUI.PROFILE, MockUI.PROFILE, TemplateGalleryUI.PROFILE, JLiteUI.PROFILE));
+        assertEquals(Set.of("PageWalkingSkeletonUI"), claimants(SectionWalkingSkeletonUI.PROFILE, PageWalkingSkeletonUI.PROFILE));
+        assertEquals(Set.of("TreeTableFullWindowUI"), claimants(SectionWalkingSkeletonUI.PROFILE, "treeTableFullWindow"));
+        assertEquals(claimants(), claimants(SectionWalkingSkeletonUI.FIXTURE_PROFILE));
+    }
     @Test
     public void testUnrelatedProfilesChangeNothing()
     {
@@ -147,7 +161,8 @@ public class PageProviderProfileExclusivityTest
     @Test
     public void testEveryCombinationOfTheSelectingProfilesHasExactlyOneClaimant()
     {
-        List<String> selecting = List.of(MockUI.PROFILE, "treeTableFullWindow", PageWalkingSkeletonUI.PROFILE, TemplateGalleryUI.PROFILE, JLiteUI.PROFILE);
+        List<String> selecting = List.of(MockUI.PROFILE, "treeTableFullWindow", PageWalkingSkeletonUI.PROFILE, TemplateGalleryUI.PROFILE, JLiteUI.PROFILE,
+                                         SectionWalkingSkeletonUI.PROFILE);
         for (int mask = 0; mask < (1 << selecting.size()); mask++)
         {
             final int bits = mask;

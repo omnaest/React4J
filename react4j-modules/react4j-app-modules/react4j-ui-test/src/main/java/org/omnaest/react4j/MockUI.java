@@ -49,7 +49,7 @@ import jakarta.annotation.PostConstruct;
  * {@code PageProviderProfileExclusivityTest} pins this for every combination of the profiles.
  */
 @Service
-@Profile(MockUI.PROFILE + " & !treeTableFullWindow & !pageWalkingSkeleton & !templates")
+@Profile(MockUI.PROFILE + " & !treeTableFullWindow & !pageWalkingSkeleton & !" + SectionWalkingSkeletonUI.PROFILE + " & !templates")
 public class MockUI
 {
     /**

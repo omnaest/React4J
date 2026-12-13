@@ -52,7 +52,7 @@ import org.springframework.stereotype.Service;
  * it and the classes annotated {@link Template} in the template package differ in either direction.
  */
 @Service
-@Profile(TemplateGalleryUI.PROFILE + " & !treeTableFullWindow & !pageWalkingSkeleton")
+@Profile(TemplateGalleryUI.PROFILE + " & !treeTableFullWindow & !pageWalkingSkeleton & !" + SectionWalkingSkeletonUI.PROFILE)
 public class TemplateGalleryUI implements ReactUIProvider
 {
     public static final String                            PROFILE           = "templates";

@@ -15,6 +15,9 @@
  ******************************************************************************/
 package org.omnaest.react4j.component.page;
 
+import java.util.function.Consumer;
+
+import org.omnaest.react4j.component.section.Section;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 
@@ -111,4 +114,15 @@ public interface Page extends UIComponent<Page>
      * @return this
      */
     public Page addContent(UIComponentFactoryFunction factoryFunction);
+
+    /**
+     * Adds a {@link Section} to the content of the page, in the order of the calls: a new section is created, handed to the consumer to fill, and added like
+     * any other content block. Everything the page does for its content (spacing between the blocks) applies to it. A {@code null} consumer throws a
+     * {@link NullPointerException}, like every sibling that takes a function.
+     *
+     * @param section
+     *            fills the new section
+     * @return this
+     */
+    public Page addSection(Consumer<Section> section);
 }

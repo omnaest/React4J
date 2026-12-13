@@ -108,6 +108,7 @@ final class RendererFieldParityClassification
              "ScrollbarContainerNode#announcedUpdates", "TableNode.OptionsNode#size", "TableNode.OptionsNode#responsive", "AnkerNode#title");
         both(declared, "StreamingTextNode#text");
         both(declared, "PageNode#title", "PageNode#subtitle", "PageNode#width");
+        both(declared, "SectionNode#title", "SectionNode#subtitle", "SectionNode#headingId", "SectionNode#level");
         both(declared, "IconNode#icon", "IconNode#ariaLabel");
 
         // STRUCTURAL: documented as not applicable to the static render (the javadoc is the reason, not this list)
@@ -139,7 +140,7 @@ final class RendererFieldParityClassification
                    "OrderedListNode#elements", "PaddingContainerNode#content", "PaginationNode#entries", "ParagraphNode#elements", "PendingContentNode#content",
                    "RatioContainerNode#content", "ScrollbarContainerNode#content", "SizedContainerNode#content", "StackNode#content", "TableNode#rows",
                    "TableNode.CellNode#content", "TableNode.RowNode#cells", "UnsortedListNode#elements", "ListViewElementNode#content",
-                   "PushRerenderingContainerNode#content", "PageNode#actions", "PageNode#content");
+                   "PushRerenderingContainerNode#content", "PageNode#actions", "PageNode#content", "SectionNode#actions", "SectionNode#content");
 
         // STRUCTURAL: a nested object. The object itself renders nothing; its own properties are inventoried (and classified) under the nested class
         structural(declared, "nested object: the property only holds TableNode.OptionsNode, whose own properties are inventoried and classified under that class", "TableNode#options");

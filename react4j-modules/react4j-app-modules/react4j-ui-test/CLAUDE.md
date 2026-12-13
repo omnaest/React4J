@@ -71,6 +71,21 @@ photographed identically. The harness holds no screen design: nothing but a triv
   `mvn -o verify "-DexcludedGroups=" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dit.test=JLiteScreenshotIT" "-Djlite.screens=<fqcns>"`.
   `org.omnaest.react4j.jlite.sample.SampleScreen` (test sources) is the trivial self-test page.
 
+## Section walking skeleton and fixture (plan-372 slice K10a, kanban 0cb23ff2)
+
+`SectionWalkingSkeletonUI` (main, profile `sectionWalkingSkeleton`, `@Profile("sectionWalkingSkeleton & !treeTableFullWindow & !pageWalkingSkeleton")`, paired
+with `!sectionWalkingSkeleton` on `ComponentShowcaseUI`, `MockUI`, `JLiteUI` and `TemplateGalleryUI`; `PageProviderProfileExclusivityTest` covers every
+combination of the now six selecting profiles) serves a setup-like screen stated as structure only: a narrow `Page` "Create your vault" with a section of
+explanatory texts and a section with a header action and a form (two password fields, an acknowledgement checkbox, the primary button). With the additional
+profile `sectionGapFixture` the SAME provider serves the measuring fixture instead (one section per kind of content block: texts, paragraphs, forms, tables; a
+section holding a Card with a table; and a plain Composite as the deliberately unstructured control), so the provider set stays unchanged.
+`SectionWalkingSkeletonChecks` (`SectionWalkingSkeleton{Modern,ModernDark,Tabler,TablerDark}IT`) checks the served bundle (freshness), the markup (labelled
+regions, `DomIdProbe` ids), the computed layout and the phone width, and writes the screenshots to `React4J/docs/sections/section-<preset>-<light|dark>-<1280|400>.png`.
+`SectionLayoutChecks` (`SectionLayout{Modern,Tabler}IT`) measures, with `SectionLayoutProbe` (box arithmetic on the painted block of each child), that the gap
+between blocks equals the section gap within 1px for text, paragraph, form and table, that the room below the last block is the padding and nothing more, and
+that the probe reports the plain-Composite control and a section whose padding is switched off (negative controls). Axe-core 4.7.0 was run over the skeleton on
+both presets, light and dark, with a temporary test (not kept): 0 critical, and 1 serious `document-title` (the test application serves an empty `<title>`).
+
 ## Skill staleness guard (plan-372 slice E1-G)
 
 `ReactUiSkillStalenessGuardTest` (package `org.omnaest.react4j.skill`, plain surefire, no browser) keeps the `/react4j-ui` skill

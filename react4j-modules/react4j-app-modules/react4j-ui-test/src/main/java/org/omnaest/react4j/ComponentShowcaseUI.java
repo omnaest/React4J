@@ -84,7 +84,7 @@ import jakarta.annotation.PostConstruct;
  * (see {@link TreeTableFullWindowUI}'s class javadoc for the full mechanism).
  */
 @Service
-@Profile("!treeTableFullWindow & !pageWalkingSkeleton & !templates & !" + MockUI.PROFILE + " & !" + JLiteUI.PROFILE)
+@Profile("!treeTableFullWindow & !pageWalkingSkeleton & !" + SectionWalkingSkeletonUI.PROFILE + " & !templates & !" + MockUI.PROFILE + " & !" + JLiteUI.PROFILE)
 public class ComponentShowcaseUI
 {
     public static final String                  NAV_TARGET_A_LOCATOR                         = "nav-target-a";
