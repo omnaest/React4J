@@ -113,7 +113,7 @@ export class FileUpload extends React.Component<Props, State> {
                     readOnly={element.readonly === true}
                     onChange={(event) => this.handleFileSelected(event as React.ChangeEvent<HTMLInputElement>)}
                     {...ValidationMessageHelper.determineFormControlValidationProperties(htmlId, uiContext, element.field)}
-                    aria-describedby={FormDescriptionHelper.determineDescriptionHtmlId(htmlId) + " " + ariaDescribedByValidation}
+                    aria-describedby={FormDescriptionHelper.determineAriaDescribedBy(htmlId, element.description, true, ariaDescribedByValidation)}
                 />
                 {this.state.status === "uploading" && <div role="status">Uploading...</div>}
                 {this.state.status === "uploaded" && <div role="status">Uploaded: {this.state.filename}</div>}

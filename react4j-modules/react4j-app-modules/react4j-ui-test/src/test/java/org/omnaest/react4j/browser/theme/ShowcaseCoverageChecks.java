@@ -233,6 +233,60 @@ abstract class ShowcaseCoverageChecks extends ThemeBrowserSupport
         assertEquals(0, BrowserColors.maxChannelDistance(feedbackColour, expectedFeedbackColour), "the valid feedback text must be drawn in --bs-form-valid-color");
     }
 
+    // ---- a Form outside a Page keeps today's geometry (plan-372 B1d, AC3) --------------------------------------------------------
+
+    /**
+     * BEFORE-values of the "Validation Feedback" card's Form (input "Contact address" followed by the button "Validate fields"), measured on 2026-12-12 with
+     * this very probe against the custom.css as it was BEFORE plan-372 B1d added its {@code .react4j-page}-scoped form rules (run of this test with
+     * placeholder constants, so the numbers below are what the unchanged CSS produced; MODERN and TABLER light at 1280x900, 16px root font). They are the
+     * geometry every app's form has today. The gap is 0 on both presets (input and button touch); the left offset is the width of the non-breaking space
+     * of the empty label before the button, which depends on the preset's font, so each preset's IT supplies its own ({@link #formOutsidePageButtonLeftOffset()}:
+     * MODERN 4.390625px, TABLER 3.84375px).
+     */
+    private static final double FORM_OUTSIDE_PAGE_INPUT_TO_BUTTON_GAP = 0.0;
+
+    /**
+     * The button-left-minus-input-left offset of the validation card's form outside a Page on this preset, measured before B1d (see above)
+     */
+    protected abstract double formOutsidePageButtonLeftOffset();
+
+    /**
+     * A Form that is not inside a {@code Page} must look exactly as before the {@code Page} spacing rules existed: same gap from input to button, same left
+     * offset.
+     * <p>
+     * Why this can fail (testing P13 and "prove the subject can exhibit X"): the card's Form is rendered by the same {@code Form.tsx} markup the Page rules
+     * target ({@code fieldset.react4j-form-fieldset}, a {@code label} followed by the {@code button.btn}, one {@code div} per element). The test proves
+     * that capability in the same run: after measuring, it moves the form into a {@code .react4j-page-content} wrapper and requires the geometry to
+     * change (the gap must reach 0.75rem, the offset must vanish). A scope leak (a rule on {@code .react4j-form-fieldset} without the {@code .react4j-page}
+     * ancestor) would show in the first measurement; a fixture unable to show it would not change in the second.
+     */
+    @Test
+    public void testAFormOutsideAPageKeepsItsGapAndOffsetAndWouldChangeInsideOne()
+    {
+        Locator card = this.openShowcaseAndLocateCard(ComponentShowcaseUI.VALIDATION_CARD_TITLE);
+        Locator form = card.locator("form");
+        assertEquals(1, form.count(), "the validation card holds exactly one form");
+        assertEquals(false, form.evaluate("f => !!f.closest('.react4j-page')"), "the fixture form is outside any .react4j-page");
+
+        FormGeometryProbe outside = FormGeometryProbe.measure(form);
+        System.out.println(this.getClass()
+                               .getSimpleName()
+                           + " measured the outside-page form: " + outside);
+        assertEquals(FORM_OUTSIDE_PAGE_INPUT_TO_BUTTON_GAP, outside.inputToButtonGap(), 0.01, "input to button gap of a form outside a Page, " + outside);
+        assertEquals(this.formOutsidePageButtonLeftOffset(), outside.buttonLeftOffset(), 0.01, "button left offset of a form outside a Page, " + outside);
+
+        form.evaluate("f => { const page = document.createElement('div'); page.className = 'react4j-page';"
+                      + " const content = document.createElement('div'); content.className = 'react4j-page-content'; page.appendChild(content);"
+                      + " f.parentNode.insertBefore(page, f); content.appendChild(f); }");
+        FormGeometryProbe inside = FormGeometryProbe.measure(form);
+        System.out.println(this.getClass()
+                               .getSimpleName()
+                           + " measured the same form moved into a Page: " + inside);
+        assertTrue(inside.inputToButtonGap() >= 0.75 * inside.rem() - 0.01,
+                   "capability: moved into a Page the fixture form must gain the page's row gap, else this check could not show a leak: " + inside);
+        assertEquals(0.0, inside.buttonLeftOffset(), 1.0, "capability: moved into a Page the button must align with the input: " + inside);
+    }
+
     // ---- helpers ------------------------------------------------------------------------------------------------------------------
 
     /**

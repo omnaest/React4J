@@ -189,6 +189,29 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   `IntervalRerenderingContainer`; static HTML is its content, no element of its own). Both throw at render naming `@EnableReactUIServerPush` when
   `ComponentContext#isServerPushEnabled` is false, and when no name is set (`ServerPushRequirement`). The server half lives in `react4j-core`
   ("Server push" in its `CLAUDE.md`).
+- `Page` / `UIComponentFactory#newPage()` (plan-372 slice B1, kanban `a4b06cf9`) - the opt-in content container: a contained, padded, centred
+  column with an optional header (title, subtitle, actions) and spaced content. Package `component.page` (public `Page`), `component.page.internal`
+  (`PageImpl`) and `...internal.renderer` (`PageRenderer`, node `PageNode`), the layout of `component.anker`. Criterion 1: a new type and one new factory
+  method, nothing existing touched. Criterion 2: no prior output (an application that never calls `newPage()` renders exactly as before; the
+  walking-skeleton screen in `react4j-ui-test` is profile-gated). Node `PAGE`: `{"type","title","subtitle","width","actions","content"}` with `title`,
+  `subtitle` and `actions` null when unset and `content` an empty list when nothing was added; the node is the contract of `Page.tsx` in `react4j-core-ui`.
+  Criterion 3, the case the criterion was written for: `Page.Width { NARROW, DEFAULT, WIDE, FULL }` maps TOTALLY to the class token
+  `react4j-page-width-<lower-case name>` through ONE method, `PageRenderer.toWidthClass` (internal, so no CSS vocabulary on the public enum), pinned by
+  `PageRendererTest` over `Width.values()`. Criterion 4: no consumer-chosen class; the template (`page.html`) emits exactly the classes `Page.tsx` emits (markup
+  contract revision 2, plan-372 section 8b): the unstyled structural hook classes `react4j-page*` plus Bootstrap utilities (`w-100 mx-auto px-3 px-md-4 py-4` on the
+  root, `d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4` on the header, `fs-3 m-0 p-0` on the title, `text-body-secondary mt-1 mb-0` on the
+  subtitle, `d-flex flex-wrap gap-2` on the actions, `vstack gap-4` on the content). Custom CSS is limited to the reasoned rules in `custom.css` (the three
+  `react4j-page-width-*` max widths and the two Page-scoped Form rules); the user's standing constraint is to avoid custom CSS. Pinned by
+  `PageStaticRenderTest`, which compares the complete markup. Null handling is the siblings': a null text unsets, a null component is ignored, a null width is the default.
+  **Two child lists, so two location segments**: a child is located under `actions/componentN` or `content/componentN` (`PageRenderer.childLocation`, used
+  identically by `render` and `getSubComponents`), because one shared index would give the first action and the first content block one `Target` and route the
+  click of one to the other. Tests: `PageImplTest` (node JSON, locations, templating, no Spring), `PageRendererTest`, `PageStaticRenderTest` and
+  `PageEventSeamEndToEndTest` in `react4j-core` (complete markup of the static renderer; real `GET /ui` + `POST /ui/event` with a button in each list),
+  the parity cases `PageNode#title|subtitle|width` (`actions` and `content` are STRUCTURAL), and in `react4j-ui-test` `PageWalkingSkeleton*IT` and
+  `PageProviderProfileExclusivityTest`. **Trap recorded by the event seam test:** a `Button` registers its handler while it RENDERS (`HandlerEmitter`), so
+  omitting a child list from `getSubComponents` does NOT make a button test red; the walk matters for a child that registers only in `manageEventHandler`
+  (a `DropTarget`), which is why that test has a drop target case beside the button one.
+
 **Worked rejections** (fail at least one criterion, so each needed - and got - its own option evaluation):
 
 - `Modal.Size.FULLSCREEN` (a new enum member) - fails criterion 3: `toBootstrapToken()` would become

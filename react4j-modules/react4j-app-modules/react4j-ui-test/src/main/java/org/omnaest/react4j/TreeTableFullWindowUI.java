@@ -40,10 +40,9 @@ import org.springframework.stereotype.Service;
  * mutually exclusive Spring beans - Spring creates exactly one of the three at context-refresh time depending on
  * the active profile, so exactly one {@code @PostConstruct}/{@code ReactUIProvider.accept(...)} ever calls
  * {@code ReactUIService}'s {@code computeIfAbsent}-keyed root registration for that path. This is deterministic,
- * not a bean-initialization-order race - contrast with the PRE-EXISTING {@code ComponentShowcaseUI}/{@code MockUI}
- * collision (both unconditionally instantiated, same default context path, first {@code @PostConstruct} wins by
- * accidental ordering - see {@code ComponentShowcaseUI}'s class javadoc) that this profile split also incidentally
- * makes deterministic for the default (non-{@code treeTableFullWindow}) case.
+ * not a bean-initialization-order race - contrast with the former {@code ComponentShowcaseUI}/{@code MockUI}
+ * collision (both instantiated by default, same default context path, first {@code @PostConstruct} won by
+ * accidental ordering), which plan-372 R3-Y ended by making {@code MockUI} opt-in under its own profile.
  * <p>
  * Unlike {@code ComponentShowcaseUI}/{@code MockUI} (which call {@code ReactUIService.getOrCreateDefaultRoot(...)}
  * directly from their own {@code @PostConstruct}), this class implements the framework's {@link ReactUIProvider}

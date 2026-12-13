@@ -40,7 +40,6 @@ import IntervalRerenderingContainer, { IntervalRerenderingContainerNode } from "
 import { RatioContainer, RatioContainerNode } from "./components/RatioContainer";
 import { IFrameContainer, IFrameContainerNode } from "./components/IFrameContainer";
 import { SizedContainer, SizedContainerNode } from "./components/SizedContainer";
-import { Range, RangeNode } from "./components/Range";
 import { NativeHtml, NativeHtmlNode } from "./components/NativeHtml";
 import { RerenderingHelper } from "./support/RerenderingHelper";
 import { RenderingSupportHelper } from "./support/RenderingSupportHelper";
@@ -68,6 +67,7 @@ import { SplitButton, SplitButtonNode } from "./components/SplitButton";
 import { Carousel, CarouselNode } from "./components/Carousel";
 import PushRerenderingContainer, { PushRerenderingContainerNode } from "./components/PushRerenderingContainer";
 import { StreamingText, StreamingTextNode } from "./components/StreamingText";
+import { Page, PageNode } from "./components/Page";
 
 export interface Node {
     target: Target;
@@ -297,9 +297,6 @@ export class Renderer {
             else if (node.type === SizedContainer.TYPE) {
                 return <SizedContainer node={node as SizedContainerNode} />
             }
-            else if (node.type === Range.TYPE) {
-                return <Range node={node as RangeNode} />
-            }
             else if (node.type === NativeHtml.TYPE) {
                 return <NativeHtml node={node as NativeHtmlNode} />
             }
@@ -368,6 +365,9 @@ export class Renderer {
             }
             else if (node.type === Carousel.TYPE) {
                 return <Carousel node={node as CarouselNode} />
+            }
+            else if (node.type === Page.TYPE) {
+                return <Page node={node as PageNode} />
             }
             else {
                 console.log("Invalid node " + node.type);

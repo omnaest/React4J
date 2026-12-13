@@ -1,0 +1,86 @@
+/*******************************************************************************
+ * Copyright 2021 Danny Kunz
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not
+ * use this file except in compliance with the License.  You may obtain a copy
+ * of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  See the
+ * License for the specific language governing permissions and limitations under
+ * the License.
+ ******************************************************************************/
+package org.omnaest.react4j.template;
+
+import org.omnaest.react4j.component.form.Form;
+import org.omnaest.react4j.component.page.Page;
+import org.omnaest.react4j.domain.UIComponent;
+import org.omnaest.react4j.domain.UIComponentFactory;
+import org.omnaest.react4j.domain.context.document.Document;
+import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
+
+/**
+ * Screen template {@code login-setup}: the FIRST screen of an application that guards something behind a master password, shown once, before the
+ * password exists. A narrow, centred {@link Page} with a title and a sentence of explanation, a form with the master password, a confirmation of it and a
+ * help text on the first field, and one primary button. It is the starting point for the secure-vault case, where an input and a button glued to the
+ * top left corner of an empty window were what an unstyled page gave.
+ * <p>
+ * <b>How to use it.</b> Copy this one file into your application and change the package. Everything it needs is the React4J API: there is no Spring
+ * annotation, no injection and no CSS. Serve it by returning it from {@code ReactUI#addNewComponent(...)}, for example
+ * {@code reactUI.addNewComponent(new LoginSetupTemplate())}; to look at it in this workspace, start the {@code react4j-ui-test} application with the Spring
+ * profile {@code templates} and the property {@code react4j.template=login-setup}.
+ * <p>
+ * <b>How to adapt it.</b>
+ * <ul>
+ * <li>Texts: change the constants {@link #TITLE}, {@link #SUBTITLE}, the labels and {@link #HELP_TEXT}. Keep one label per input: it is the input's
+ * accessible name.</li>
+ * <li>Behaviour: the click handler of the button is where the vault is created. It receives the form data, in which the fields are named
+ * {@value #PASSWORD_FIELD} and {@value #CONFIRMATION_FIELD}; this sample returns the data unchanged and checks nothing, so compare the two values before
+ * you accept the password.</li>
+ * <li>Width: keep {@link Page.Width#NARROW}. A form of this size reads badly across a wide column.</li>
+ * <li><b>The login variant</b> (the screen shown on every later start, once the password exists) drops the confirmation: delete the
+ * {@link #CONFIRMATION_LABEL} input and change {@link #TITLE}, {@link #SUBTITLE} and {@link #SUBMIT_LABEL} to the words of unlocking (for example
+ * "Unlock your vault" and "Unlock"). Everything else, including the help text on the first field, can stay.</li>
+ * </ul>
+ */
+@Template(name = "login-setup", intent = "First-time setup screen that asks for a new master password and its confirmation (the login variant drops the confirmation).")
+public class LoginSetupTemplate implements UIComponentFactoryFunction
+{
+    public static final String TITLE              = "Set up your vault";
+    public static final String SUBTITLE           = "Choose a master password. It cannot be recovered.";
+    public static final String PASSWORD_LABEL     = "Master password";
+    public static final String HELP_TEXT          = "Use at least 12 characters. Nobody, including you, can reset it later.";
+    public static final String CONFIRMATION_LABEL = "Confirm password";
+    public static final String SUBMIT_LABEL       = "Create vault";
+
+    public static final String PASSWORD_FIELD     = "masterPassword";
+    public static final String CONFIRMATION_FIELD = "masterPasswordConfirmation";
+
+    @Override
+    public UIComponent<?> apply(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.NARROW)
+                      .withTitle(TITLE)
+                      .withSubtitle(SUBTITLE)
+                      .addContent(factory.newForm()
+                                         .withUIContext((form, uiContext, initialData) -> this.fillForm(form, uiContext.getFirstDocument())));
+    }
+
+    private void fillForm(Form form, Document document)
+    {
+        form.addInputField(input -> input.attachToField(document.getField(PASSWORD_FIELD))
+                                         .withLabel(PASSWORD_LABEL)
+                                         .withDescription(HELP_TEXT)
+                                         .withType(Form.InputFormElement.InputType.PASSWORD));
+        form.addInputField(input -> input.attachToField(document.getField(CONFIRMATION_FIELD))
+                                         .withLabel(CONFIRMATION_LABEL)
+                                         .withType(Form.InputFormElement.InputType.PASSWORD));
+        form.addButton(button -> button.withText(SUBMIT_LABEL)
+                                       .withVariant(Form.ButtonFormElement.Variant.PRIMARY)
+                                       .onClick((data, context) -> data));
+    }
+}

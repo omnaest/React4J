@@ -1,0 +1,125 @@
+# react4j-ui-test
+
+The showcase and browser-test application of React4J: a Spring Boot app (`MockApplication`) that serves one UI per run, and the unit
+tests and Playwright integration tests (`*IT`, tag `browser`) that exercise it. Which UI is served is decided by Spring profiles on the
+`ReactUIProvider` beans (`ComponentShowcaseUI` by default; `treeTableFullWindow`, `pageWalkingSkeleton` and `templates` select the
+others; `MockUI` is opt-in under `mockUI`, `JLiteUI` under `jlite` (the J-lite harness, below), and `PageProviderProfileExclusivityTest` pins that
+exactly one provider owns the default path for each combination). For the build and
+integration-test invocation traps (`mvn verify "-DexcludedGroups="`, the `*IT` include, the surefire tmpdir) see the theme section of
+`react4j-core/CLAUDE.md`.
+
+## Screen templates
+
+Real, compiled, copyable full-screen layouts built only with the React4J API, for an agent or developer to start a new screen from
+(plan-372 slice D1, `.claude/plans/plan-372-react4j-professional-accessible-ui-defaults.md`, section 9).
+
+- **Where they live.** Package `org.omnaest.react4j.template` in this module's main sources, one class per template. Today:
+  `LoginSetupTemplate` (name `login-setup`, the first-time master-password screen; its javadoc says how to adapt it and that the login
+  variant drops the confirmation field). Screenshots of each template are committed under `React4J/docs/templates/<name>/`.
+- **The marker.** `@Template(name, intent)` (same package, runtime retention) names a template and says in one sentence which screen it is
+  the starting point for.
+- **A template is a single Spring-free class rooted in `Page`.** It implements `UIComponentFactoryFunction`, its root component is a
+  `Page`, its sample data is inline, and it carries no Spring annotation, injection or import, no hard-coded colour and no CSS class
+  (only the React4J API). Copying that one file into an application is the whole adoption. A primitive a template needs and React4J lacks
+  is reported, not worked around with raw CSS.
+- **How to run or see one.** One provider serves them all: `TemplateGalleryUI`, active under the Spring profile `templates`. With the
+  property `react4j.template=<name>` it renders that template; without it, an index page listing every template's name and intent; with
+  an unknown name, the index plus a visible "Unknown template" message. Start `MockApplication` with the program arguments
+  `--spring.profiles.active=templates --react4j.template=login-setup` and open `http://localhost:3001/` (the port is set in
+  `application.yml`; the exact launch command is not pinned here, the browser ITs below start it themselves). Where profiles are combined,
+  `treeTableFullWindow` and `pageWalkingSkeleton` win over `templates`.
+- **Adding a template.** Add the class (annotated `@Template`) to the package, add one instance to the registry list in
+  `TemplateGalleryUI`, add browser checks beside `LoginSetupTemplateChecks` (one abstract checks class plus a concrete IT per preset and
+  mode, reusing `PageLayoutProbe` and `FormGeometryProbe`), and commit the screenshots.
+- **The guard tests.**
+  - `PageProviderProfileExclusivityTest`: for every combination of the five selecting profiles (`mockUI`, `treeTableFullWindow`,
+    `pageWalkingSkeleton`, `templates`, `jlite`), which providers claim the default context path, and that it is exactly one in each. `jlite` yields
+    to every other selecting profile, as `templates` and `mockUI` yield to the older ones (so only the showcase carries a `!jlite`). By default only
+    `ComponentShowcaseUI` does; under `mockUI` only `MockUI` does (the showcase carries `!mockUI`; plan-372 R3-Y ended the old tie, in which both
+    claimed the path and the first one initialised won by bean order). Under `templates` exactly `TemplateGalleryUI` does; every other provider
+    carries a matching `!templates` negation (only the two showcase providers need one, because the older selecting profiles already win over
+    `templates`), and the three older selecting profiles win over `mockUI`.
+  - `ServedBundleGuardTest` (plain surefire): the `public/static/js/main.*.js` bundles on the test classpath, which come from the installed
+    `react4j-core-ui` jar, are exactly the one that the classpath `public/index.html` references (defect e7845022: a build that copies a new bundle
+    beside the stale ones ships them all). It is red against a jar that carries earlier bundles; its other tests run the same pipeline over synthetic
+    class loaders (one referenced plus one extra, exactly the referenced one) so it is shown able to fail and to pass without that jar.
+  - `TemplateRegistryGuardTest`: the classes annotated `@Template` in the template package, found by a classpath scan, equal the gallery's
+    registry, in both directions (an unregistered template is never listed or served; a registered class without the marker is not a declared
+    template). It also pins unique names and intents, and that a template and its source are Spring-free.
+
+## J-lite harness (plan-372, section 10, slice JL-H)
+
+The mechanics of an agent A/B trial: several fresh agents each write ONE screen class in a private copy of this module, and the screens are then
+photographed identically. The harness holds no screen design: nothing but a trivial self-test page.
+
+- **`JLiteUI`** (main, profile `jlite`) serves the class named by `react4j.jlite.screen=<fqcn>`: it implements `UIComponentFactoryFunction`, has a
+  public no-argument constructor, and is loaded by name from the running classpath (so a class under `src/test/java` works under failsafe). A missing
+  property, an unknown class, a class of the wrong type, a non-instantiable class or a throwing constructor gives a page titled "J-lite harness: no screen
+  to show" with a red alert naming the problem. It never fails the start and never falls back to the showcase. Run by hand:
+  `--spring.profiles.active=jlite --react4j.jlite.screen=<fqcn> --server.port=<port>` (`application.yml` fixes port 3001, so a second copy must pass
+  `--server.port`; the only other 3001 is the CORS allow list, which binds nothing). `JLiteUITest` pins the resolution rules, `JLiteProviderIT` the pages.
+- **`jlite/New-JLiteArmWorkspace.ps1 -Code <code> -Port <port> [-Replace]`** builds `%TEMP%\jlite\<code>\` holding a copy of this module at its workspace
+  position (without `target`, `.classpath`, `.project`, `.factorypath`, `.settings`, `.git`, this `jlite` directory and the module's loose `*.log`),
+  the parent `pom.xml` files at their relative positions (never edited), the empty package directory `src/main/java/org/omnaest/react4j/jlite/<code>/`, and two
+  helper scripts `start-app.ps1 -ScreenClass <name>` and `stop-app.ps1` beside the module. It prints the offline compile command (`mvn.cmd -o -B -ntp compile`
+  in the copy), the start and stop commands, the URL and the delete command. `stop-app.ps1` refuses a process that is not from this copy. Nothing is installed.
+- **`JLiteScreenshotIT`** (package `browser.jlite`, tag `browser`) is skipped unless `-Djlite.screens=a.b.C,d.e.F` is given. Per class it starts the
+  application in the test JVM under `jlite` (`JLiteApplication`, port 0, test classes kept out of the component scan), waits with
+  `BrowserSettleUtils.waitForIdle`, and writes the viewport (not the full page: the application scrolls inside) at 1280x900 and 400x900, light, to
+  `React4J/docs/jlite/<last package segment>-desktop.png` and `-phone.png`. A screen that fails to load fails the test (the harness error page is
+  detected); the hidden vertical overflow in pixels is printed per capture. Run:
+  `mvn -o verify "-DexcludedGroups=" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dit.test=JLiteScreenshotIT" "-Djlite.screens=<fqcns>"`.
+  `org.omnaest.react4j.jlite.sample.SampleScreen` (test sources) is the trivial self-test page.
+
+## Skill staleness guard (plan-372 slice E1-G)
+
+`ReactUiSkillStalenessGuardTest` (package `org.omnaest.react4j.skill`, plain surefire, no browser) keeps the `/react4j-ui` skill
+(`.claude/skills/react4j-ui/SKILL.md`, the cookbook agents build React4J screens from) true. It reads the skill at test time and takes its
+claims **from the skill text itself, by the shape of each backticked token and of each call in its Java block** (no list of expected claims is
+kept in the test, because a copy would rot): types, nested types, members and constants (`Page.Width.NARROW`, `Form#addRange`, a bare
+`NARROW` owned by the enum named just before it), the annotation and its members, packages, workspace paths (a `<placeholder>` segment counts
+when its parent exists; `%ENV%` and `$env:` tokens are ignored), project directory names, `CLAUDE.md` section headings, methods named beside a
+type, and methods called in the Java block or in inline code. Simple names resolve by a classpath scan under `org.omnaest.react4j` (a few JDK
+packages are the fallback); an ambiguous name fails and lists the candidates. Tokens of no recognised shape (CSS selectors, shell fragments, tool
+names) are ignored and listed in the floor failure message.
+
+- **A red guard means the skill must be updated by someone allowed to edit it, not that the guard is relaxed.** Skills are user-owned
+  (RULES.md, Skills boundary). The failure names each stale claim, its line in SKILL.md and what was expected. An implementer reports it and
+  does not edit the skill or loosen the guard.
+- **It cannot go inert.** `FLOORS` demands a minimum number of *resolved* claims per kind, so a parser regression that extracts nothing fails;
+  `testASkillNamingMissingThingsIsReportedStale` and `testEachKindOfClaimIsReportedStaleWhenItNamesSomethingMissing` feed the same checker
+  synthetic skills naming things that do not exist and demand that every one is reported.
+- **Where it finds SKILL.md.** The system property `react4j.ui.skill.file` (when set it is the only location), else
+  `.claude/skills/react4j-ui/SKILL.md` below each ancestor of the working directory, else `C:\W\workspace\.claude\skills\react4j-ui\SKILL.md`.
+  The `maven-test` runbook builds in a copy under TEMP, where only the last of these exists. If none exists the test **fails**, naming every
+  location tried; it never skips.
+- **Writing the skill so it stays checkable.** Name a thing that does not exist yet without backticks (prose), because a backticked token is a
+  claim. Name nested types through their outer type (`Page.Width`); a simple name that is unique as a nested type (`Messaging`) also resolves.
+
+## Form slider fixture (plan-372 slice R2-Y)
+
+`ComponentShowcaseUI` ends with a "Slider Round Trip" card: a `Form` with one `addRange` slider (0 to 10) and one button whose server-side handler answers
+with the slider value it found in the data the browser sent, as the slider's validation feedback. `FormRangeRoundTripIT` (package `browser.theme`, run
+under the `showcase-screenshot-isolated` marker profile for a Spring context of its own) moves the slider with the arrow keys and with a click on the far
+end of the track, and accepts only the server's text as evidence. It is the browser proof that the form slider works after the standalone `Range`
+component was deleted. The provider is the one the showcase ITs use: `ComponentShowcaseUI` is the only claimant of the default path unless a selecting
+profile is active (`MockUI` is opt-in, see `PageProviderProfileExclusivityTest`), and the tests still assert the card is present before they do anything.
+
+**Defect 9cccd3a4 is pinned by `testTheSliderShowsTheServersInitialValueBeforeAnyInteraction`:** `Form.tsx`'s range branch read its value through
+`this.props.renderingSupport` instead of the `renderingSupport` of its own rendering callback, so the slider did not show the server's initial value
+(`value=""`, the browser draws the midpoint, 5) while the server holds 3. That test is red against a `react4j-core-ui` jar that still has the defect and
+green once it is fixed (plan-372 R3-X). The two round trip tests read the value the slider shows before moving it, so they are green either way.
+
+The slider's form sits in an inner, untitled Card (context id `cardimpl.cardimpl.formimpl`) because the framework gives two `Card>Form` pairs the same
+server-side context id `cardimpl.formimpl` and the client keeps only the first one's initial data (kanban card e71534a5, NOT fixed; only a `Card` registers
+itself as a parent, so a `Stack`, `Composite` or `Tabs` in between still yields `formimpl`, which the validation card already holds). The fixture avoids it.
+
+## Id and description checks (plan-372 slice R3-Y, defect f2886dcc)
+
+`DomIdProbe` (package `browser.theme`) answers two questions inside the `main` landmark, by the browser's own resolution: which ids occur twice, and
+which `aria-describedby` tokens resolve to no element or to an element without text. `ShowcaseAccessibilityIT` runs both over the showcase and holds the
+synthetic documents that show the probes report each violation and pass a clean page; `LoginSetupTemplateChecks` runs both over the login-setup
+template. The showcase's duplicate-id check uses the variant that does not count ids inside an inline `svg`, because the DiagramViewer fixtures repeat
+`marker-rect` and `end-marker` in several cards; that exclusion is a stated blind spot of the showcase check alone (the template check has none), and
+kanban card 3e380ec8 removes it by giving those ids a per-card prefix. Against a `react4j-core-ui` jar that still has the defect the description checks (and the showcase's duplicate-id check,
+which reports `null_description`) are red; they go green with plan-372 R3-X, which is the red-first proof for it.

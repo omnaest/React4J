@@ -1,0 +1,18 @@
+<div class="react4j-page ${widthClass} w-100 mx-auto px-3 px-md-4 py-4">
+<#if hasHeader>
+	<header class="react4j-page-header d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+		<div class="react4j-page-heading">
+<#if title??>
+			<h1 class="react4j-page-title fs-3 m-0 p-0">${title}</h1>
+</#if>
+<#if subtitle??>
+			<p class="react4j-page-subtitle text-body-secondary mt-1 mb-0">${subtitle}</p>
+</#if>
+		</div>
+<#if hasActions>
+		<div class="react4j-page-actions d-flex flex-wrap gap-2"><#list actions as action>${action}</#list></div>
+</#if>
+	</header>
+</#if>
+	<div class="react4j-page-content vstack gap-4"><#list content as element>${element}</#list></div>
+</div>

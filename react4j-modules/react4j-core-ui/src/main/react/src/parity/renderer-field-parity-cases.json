@@ -2325,6 +2325,294 @@
       }
     },
     {
+      "key" : "PageNode#subtitle",
+      "classification" : "BOTH",
+      "selector" : "p.react4j-page-subtitle",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "PAGE",
+                "title" : {
+                  "DEFAULT" : "zqpagetitle",
+                  "en-US" : "zqpagetitle"
+                },
+                "subtitle" : {
+                  "DEFAULT" : "zqpagesubtitle",
+                  "en-US" : "zqpagesubtitle"
+                },
+                "width" : "DEFAULT",
+                "actions" : null,
+                "content" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "TEXT",
+                    "texts" : [
+                      {
+                        "DEFAULT" : "zqbody",
+                        "en-US" : "zqbody"
+                      }
+                    ],
+                    "style" : null,
+                    "emphasis" : null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "PAGE",
+                "title" : {
+                  "DEFAULT" : "zqpagetitle",
+                  "en-US" : "zqpagetitle"
+                },
+                "subtitle" : null,
+                "width" : "DEFAULT",
+                "actions" : null,
+                "content" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "TEXT",
+                    "texts" : [
+                      {
+                        "DEFAULT" : "zqbody",
+                        "en-US" : "zqbody"
+                      }
+                    ],
+                    "style" : null,
+                    "emphasis" : null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "PageNode#title",
+      "classification" : "BOTH",
+      "selector" : "h1.react4j-page-title",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "PAGE",
+                "title" : {
+                  "DEFAULT" : "zqpagetitle",
+                  "en-US" : "zqpagetitle"
+                },
+                "subtitle" : null,
+                "width" : "DEFAULT",
+                "actions" : null,
+                "content" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "TEXT",
+                    "texts" : [
+                      {
+                        "DEFAULT" : "zqbody",
+                        "en-US" : "zqbody"
+                      }
+                    ],
+                    "style" : null,
+                    "emphasis" : null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "PAGE",
+                "title" : null,
+                "subtitle" : null,
+                "width" : "DEFAULT",
+                "actions" : null,
+                "content" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "TEXT",
+                    "texts" : [
+                      {
+                        "DEFAULT" : "zqbody",
+                        "en-US" : "zqbody"
+                      }
+                    ],
+                    "style" : null,
+                    "emphasis" : null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "PageNode#width",
+      "classification" : "BOTH",
+      "selector" : ".react4j-page-width-narrow",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "PAGE",
+                "title" : null,
+                "subtitle" : null,
+                "width" : "NARROW",
+                "actions" : null,
+                "content" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "TEXT",
+                    "texts" : [
+                      {
+                        "DEFAULT" : "zqbody",
+                        "en-US" : "zqbody"
+                      }
+                    ],
+                    "style" : null,
+                    "emphasis" : null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "PAGE",
+                "title" : null,
+                "subtitle" : null,
+                "width" : "DEFAULT",
+                "actions" : null,
+                "content" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "TEXT",
+                    "texts" : [
+                      {
+                        "DEFAULT" : "zqbody",
+                        "en-US" : "zqbody"
+                      }
+                    ],
+                    "style" : null,
+                    "emphasis" : null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "key" : "ScrollbarContainerNode#announcedUpdates",
       "classification" : "BOTH",
       "selector" : "div[role=\"log\"]",

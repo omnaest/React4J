@@ -34,6 +34,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.omnaest.react4j.component.listview.internal.ListViewImpl;
+import org.omnaest.react4j.component.page.internal.PageImpl;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.raw.Node;
 import org.omnaest.react4j.domain.rendering.RenderableUIComponent;
@@ -187,7 +188,7 @@ public class NodeRendererCompletenessMetaTest
                                                                                         // printed page has no round trip in flight, so a "waiting for a response"
                                                                                         // block there would describe a state that medium cannot be in. Listed here so
                                                                                         // the ratchet still catches the registration being dropped entirely.
-                                                                                        "PendingContent");
+                                                                                        "PendingContent", "Page");
 
     private static NodeHierarchyRenderingProcessor registeredRenderers;
 
@@ -248,6 +249,7 @@ public class NodeRendererCompletenessMetaTest
                          Arguments.of("RatioContainer", (Supplier<RenderableUIComponent<?>>) () -> new RatioContainerImpl(newContext())),
                          Arguments.of("SizedContainer", (Supplier<RenderableUIComponent<?>>) () -> new SizedContainerImpl(newContext())),
                          Arguments.of("ListView", (Supplier<RenderableUIComponent<?>>) () -> new ListViewImpl(newContext())),
+                         Arguments.of("Page", (Supplier<RenderableUIComponent<?>>) () -> new PageImpl(newContext())),
                          Arguments.of("Badge", (Supplier<RenderableUIComponent<?>>) () -> new BadgeImpl(newContext())),
                          Arguments.of("Spinner", (Supplier<RenderableUIComponent<?>>) () -> new SpinnerImpl(newContext())),
                          Arguments.of("PendingContent", (Supplier<RenderableUIComponent<?>>) () -> new PendingContentImpl(newContext())),

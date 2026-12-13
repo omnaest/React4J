@@ -71,7 +71,7 @@ export class Input extends React.Component<Props> {
                     required={element.required === true}
                     readOnly={element.readonly === true}
                     {...ValidationMessageHelper.determineFormControlValidationProperties(htmlId, uiContext, element.field)}
-                    aria-describedby={FormDescriptionHelper.determineDescriptionHtmlId(htmlId) + " " + ariaDescribedByValidation}
+                    aria-describedby={FormDescriptionHelper.determineAriaDescribedBy(htmlId, element.description, !this.props.inline, ariaDescribedByValidation)}
                     aria-label={I18nRenderer.render(element.label) || I18nRenderer.render(element.input?.placeholder)}
                 />
                 {!this.props.inline && FormDescriptionHelper.renderDescription(htmlId, element.description)}

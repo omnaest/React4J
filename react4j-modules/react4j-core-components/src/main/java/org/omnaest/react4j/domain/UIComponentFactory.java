@@ -22,6 +22,7 @@ import org.omnaest.react4j.component.ankerbutton.AnkerButton;
 import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.listview.ListView;
 import org.omnaest.react4j.component.master.MasterDetails;
+import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.component.treetable.TreeTable;
 
@@ -45,6 +46,14 @@ public interface UIComponentFactory
     public BlockQuote newBlockQuote();
 
     public Card newCard();
+
+    /**
+     * A page: the contained, padded, centred content column with a header (title, subtitle, actions), which is how a screen gets its structure.
+     *
+     * @see Page
+     * @return
+     */
+    public Page newPage();
 
     public Table newTable();
 

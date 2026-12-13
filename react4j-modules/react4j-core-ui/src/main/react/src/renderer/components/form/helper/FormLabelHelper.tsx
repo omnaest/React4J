@@ -24,6 +24,6 @@ export class FormLabelHelper {
     }
 
     public static determineLabelHtmlId(htmlId: string): string {
-        return htmlId + "_description";
+        return htmlId + "_label";
     }
 }

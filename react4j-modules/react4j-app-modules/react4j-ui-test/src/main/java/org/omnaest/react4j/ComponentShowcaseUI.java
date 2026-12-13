@@ -68,22 +68,22 @@ import jakarta.annotation.PostConstruct;
  * Contributes one top-level {@link Composite} of one {@link org.omnaest.react4j.domain.Card} per component to the app's default
  * root.
  * <p>
- * <b>This IS the served page, exclusively, whenever the {@code treeTableFullWindow} Spring profile is NOT active.</b>
- * {@link MockUI} also calls {@code uiService.getOrCreateDefaultRoot(...)} against the SAME default context path, but
+ * <b>This IS the served page, exclusively, whenever none of the {@code treeTableFullWindow}, {@code pageWalkingSkeleton} ({@link PageWalkingSkeletonUI}), {@code templates} ({@link TemplateGalleryUI}) and {@code mockUI} ({@link MockUI}) Spring profiles is active.</b>
+ * {@link MockUI} also calls {@code uiService.getOrCreateDefaultRoot(...)} against the SAME default context path, and
  * {@code ReactUIServiceImpl.getOrCreateRoot} uses {@code computeIfAbsent} - only the first-initialized {@code @Service}'s
- * consumer ever runs; the other's is silently never invoked (confirmed by direct verification, plan-74). {@link MockUI}'s
- * content (MasterDetails/ListView/Form) is therefore currently DEAD CODE with respect to the served app - do not assume it
- * renders, and do not add new showcase content there; add it here instead. Modal, Offcanvas and ToggleButton are each wrapped
+ * consumer ever runs; the other's is silently never invoked (plan-74). Until plan-372 R3-Y (defect 57061994) both were instantiated by default and
+ * the winner was a matter of bean order; now {@link MockUI} is opt-in under its own profile and this class steps aside there, so exactly one of
+ * them is a bean in every combination of the profiles ({@code PageProviderProfileExclusivityTest}). Add new showcase content here, not to {@link MockUI}. Modal, Offcanvas and ToggleButton are each wrapped
  * in their own {@link org.omnaest.react4j.domain.RerenderingContainer} driven by a per-component {@link AtomicBoolean},
  * mirroring the plan-12/13/14 pattern proven in {@code DeployerUI.createConsoleProvider}.
  * <p>
- * {@code @Profile("!treeTableFullWindow")} (paired with {@link MockUI} and with {@link TreeTableFullWindowUI}'s
+ * {@code @Profile("!treeTableFullWindow ...")} (paired with {@link TreeTableFullWindowUI}'s
  * {@code @Profile("treeTableFullWindow")}) keeps this class and {@link TreeTableFullWindowUI} mutually exclusive Spring
  * beans, so the standalone full-window TreeTable showcase never races this class's own default-context-path registration
  * (see {@link TreeTableFullWindowUI}'s class javadoc for the full mechanism).
  */
 @Service
-@Profile("!treeTableFullWindow")
+@Profile("!treeTableFullWindow & !pageWalkingSkeleton & !templates & !" + MockUI.PROFILE + " & !" + JLiteUI.PROFILE)
 public class ComponentShowcaseUI
 {
     public static final String                  NAV_TARGET_A_LOCATOR                         = "nav-target-a";
@@ -170,6 +170,19 @@ public class ComponentShowcaseUI
     public static final String                  VALIDATION_BUTTON_NAME                       = "Validate fields";
     public static final String                  VALIDATION_INVALID_MESSAGE                   = "Login id is already taken";
     public static final String                  VALIDATION_VALID_MESSAGE                     = "Contact address looks fine";
+    /**
+     * plan-372 R2-Y (AC3.1): a card with one range slider in a {@link Form}, so that a browser test can move the slider with the keyboard and with the mouse
+     * and prove that the SERVER received the new value (the button reports it as validation feedback below the slider). The standalone Range component was
+     * deleted in the same slice; the form range is the one that stays. The card title, label and button name contain none of the texts other browser tests
+     * locate by (no "Form", "Submit", "Copy", "Home", "Options", "Badge", "Toggle").
+     */
+    public static final String                  SLIDER_CARD_TITLE                            = "Slider Round Trip";
+    public static final String                  SLIDER_LABEL                                 = "Volume level";
+    public static final String                  SLIDER_BUTTON_NAME                           = "Report volume";
+    public static final int                     SLIDER_INITIAL_VALUE                         = 3;
+    public static final int                     SLIDER_MIN_VALUE                             = 0;
+    public static final int                     SLIDER_MAX_VALUE                             = 10;
+    public static final String                  SLIDER_REPORT_PREFIX                         = "Server received volume ";
     /**
      * Hand-written literal SVGs (plan-265 S0 brief - preferred over pulling in a diagram renderer for a
      * measuring-instrument fixture). Each carries both a parseable {@code viewBox} AND its own
@@ -599,7 +612,15 @@ public class ComponentShowcaseUI
                                            .withTitle(VALIDATION_CARD_TITLE)
                                            .withContent(factory.newStack()
                                                                .withContent(factory.newForm()
-                                                                                   .withUIContext(this.createValidationFormProvider()))));
+                                                                                   .withUIContext(this.createValidationFormProvider()))))
+                      // --- plan-372 R2-Y: a form range slider whose value a browser test sends to the server and reads back ---
+                      .addComponent(factory.newCard()
+                                           .withTitle(SLIDER_CARD_TITLE)
+                                           // the inner untitled Card gives this form the context id "cardimpl.cardimpl.formimpl": only a Card registers itself as a parent, so
+                                           // two Card>Form pairs would share "cardimpl.formimpl" and the second one's initial data is dropped (kanban card e71534a5, NOT fixed)
+                                           .withContent(factory.newCard()
+                                                               .withContent(factory.newForm()
+                                                                                   .withUIContext(this.createSliderFormProvider()))));
     }
     /**
      * plan-277 section 8: a card showing every {@link Icon.StandardIcon}, so that a browser test can assert that each one renders a real glyph
@@ -643,6 +664,38 @@ public class ComponentShowcaseUI
                                            }));
         };
     }
+    /**
+     * plan-372 R2-Y: a {@link Form} of one range slider ({@link #SLIDER_LABEL}, {@link #SLIDER_MIN_VALUE} to {@link #SLIDER_MAX_VALUE}, starting at
+     * {@link #SLIDER_INITIAL_VALUE}) and one button. The button's server side handler reads the slider's value from the data the browser sent with the
+     * click and answers with it as the slider's validation feedback, so a browser test sees the value the SERVER holds, not the one the browser shows.
+     */
+    private UIContextAndDataConsumer<Form> createSliderFormProvider()
+    {
+        return (form, uiContext, initialData) ->
+        {
+            Document document = uiContext.getFirstDocument();
+            Field sliderField = document.getField("showcaseSliderField");
+            // the value the browser shows and sends before the user touches the slider (MockUI does the same for its range)
+            initialData.setFieldValue(sliderField, SLIDER_INITIAL_VALUE);
+
+            form.addRange(range -> range.attachToField(sliderField)
+                                        .withLabel(SLIDER_LABEL)
+                                        .withMin(SLIDER_MIN_VALUE)
+                                        .withMax(SLIDER_MAX_VALUE)
+                                        .withStep(1)
+                                        .withInitialValue(SLIDER_INITIAL_VALUE));
+            form.addButton(button -> button.withText(SLIDER_BUTTON_NAME)
+                                           .onClick((data, messaging, context) ->
+                                           {
+                                               String received = data.getFieldValue(sliderField)
+                                                                     .map(Value::asString)
+                                                                     .orElse("nothing");
+                                               messaging.addValidationMessage(sliderField, Form.ValidationMessageType.VALID, SLIDER_REPORT_PREFIX + received);
+                                               return data;
+                                           }));
+        };
+    }
+
     /**
      * Server-driven show/hide (plan-12/13/14 pattern): a trigger {@link org.omnaest.react4j.domain.Button} flips
      * {@link #modalVisible} and the {@link Modal} itself renders from that same server-side flag, closing it back via
@@ -712,6 +765,7 @@ public class ComponentShowcaseUI
             form.attachTo(document);
             form.addInputField(input -> input.attachToField(nameField)
                                              .withLabel("Name:")
+                                             .withDescription("Shown next to your greeting.")
                                              .withPlaceholder("Enter your name"));
             form.addFileUpload(fileUpload -> fileUpload.withUploadChannel(this.fileUploadChannel)
                                                        .withAccept(".txt,.png,.jpg"));

@@ -192,11 +192,65 @@ li {
 	z-index: 1;
 }
 
-.navbar-menu-icon-container > nav {
+.navbar-menu-icon-container > div {
     background-color: rgba(255, 255, 255, 0.0) !important;
 }
 
 .ratio, .iframe-container {
 	height:100%;
 	width: 100%;
+}
+
+/*
+ * plan-372 slice B1 / R2-X: Page (Page.tsx). Layout, spacing and typography come from Bootstrap utilities in the markup (w-100 mx-auto px-* py-*, d-flex,
+ * gap-*, vstack, fs-3, text-body-secondary). The react4j-page* classes are unstyled structural hooks, except the three width rules below.
+ *
+ * Why these three rules are custom: Bootstrap has no fixed max-width utility, and its container-* max-widths grow with the breakpoint, so a narrow
+ * form column could not stay narrow on a desktop. (react4j-page-width-full needs no rule: w-100 already fills the width and max-width defaults to none.)
+ */
+.react4j-page-width-narrow {
+	max-width: 40rem;
+}
+
+.react4j-page-width-default {
+	max-width: 72rem;
+}
+
+.react4j-page-width-wide {
+	max-width: 96rem;
+}
+
+/*
+ * plan-372 slice B1d: rhythm inside a Page. Every rule below is scoped under .react4j-page, so a Form outside a Page keeps its geometry
+ * (pinned by ShowcaseCoverageChecks.testAFormOutsideAPageKeepsItsGapAndOffsetAndWouldChangeInsideOne).
+ *
+ * Why the two rules below are custom: they reach into Form's own fieldset and label, which Page cannot attach classes to. Emitting utilities from
+ * Form.tsx instead would change every app's forms, which is the deferred "make Page the default" question (plan-372 Q8).
+ */
+
+/*
+ * Form.tsx renders one plain div per element inside the fieldset and no spacing between them, so inputs and buttons touch. Without colspans the fieldset
+ * is NOT a Bootstrap .row (no g-3 gutters), so it becomes a column with a gap; a fieldset that is a .row keeps its own gutters.
+ */
+.react4j-page .react4j-form-fieldset:not(.row) {
+	display: flex;
+	flex-direction: column;
+	gap: .75rem;
+}
+
+/*
+ * Form.tsx puts <label for=button>text&nbsp;</label> before every form button (to align a button with labelled inputs in a multi-column row). In a
+ * single column that label is an inline-block holding one non-breaking space, so the button starts ~4px right of the input's left edge. It is hidden
+ * visually (kept in the accessibility tree, so the button's accessible name does not change) rather than removed.
+ */
+.react4j-page .react4j-form-fieldset:not(.row) > div > label:has(+ button) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
 }

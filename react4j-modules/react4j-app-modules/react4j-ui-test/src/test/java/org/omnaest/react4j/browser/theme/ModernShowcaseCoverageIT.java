@@ -13,4 +13,9 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 @SpringBootTest(classes = MockApplication.class, webEnvironment = WebEnvironment.RANDOM_PORT)
 public class ModernShowcaseCoverageIT extends ShowcaseCoverageChecks
 {
+    @Override
+    protected double formOutsidePageButtonLeftOffset()
+    {
+        return 4.390625;
+    }
 }

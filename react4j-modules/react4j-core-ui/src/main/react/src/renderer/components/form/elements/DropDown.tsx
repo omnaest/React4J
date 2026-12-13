@@ -68,7 +68,7 @@ export class DropDown extends React.Component<Props, State> {
                     onChange={(event) => this.handleInputChange(element, event.target.value, event.target.options)}
                     required={element.required === true}
                     multiple={element.dropDown.multiselect}
-                    aria-describedby={FormDescriptionHelper.determineDescriptionHtmlId(htmlId) + " " + ariaDescribedByValidation}
+                    aria-describedby={FormDescriptionHelper.determineAriaDescribedBy(htmlId, element.description, true, ariaDescribedByValidation)}
                 >
                     {this.props.element?.dropDown?.options?.map((option) => (
                         <option selected={option.key === value} disabled={option.disabled} value={option.key}>{I18nRenderer.render(option.label)}</option>

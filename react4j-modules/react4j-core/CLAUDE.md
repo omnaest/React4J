@@ -5,6 +5,8 @@ The runtime service layer of React4J (`org.omnaest.react4j`): the `/ui` and `/ui
 `FileUploadService`). Depends on `react4j-core-components` (the component/UploadChannel model) and
 `react4j-core-ui` (the bundled frontend).
 
+**Building a screen with React4J?** Use the `/react4j-ui` skill (`C:\W\workspace\.claude\skills\react4j-ui\SKILL.md`): page structure, templates, layout and accessibility rules and the visual definition of done. A surefire guard in `react4j-ui-test` (`ReactUiSkillStalenessGuardTest`) fails the build when the skill names something the code no longer has.
+
 ## Build
 
 ```cmd
@@ -355,9 +357,10 @@ of "Known defect classes" in `react4j-core-components/CLAUDE.md`.
   is read from the Jackson `BeanSerializer` of the mapper that writes the real `/ui` response (the converter of `RequestMappingHandlerAdapter`), so a
   public getter without `@JsonProperty`, a rename and an `@JsonIgnore` count as they do on the wire. Keyed `OwnerClass#property` with the nested
   class name (`TableNode.CellNode#content`), never by the node `type` string (Grid and Table both name sub-nodes `ROW`/`CELL`). At the change:
-  40 registered classes, 47 inventoried classes, 306 properties. The survey counted 41: the 41st is `RangeNode`, whose `RangeImpl` has no factory
-  method (only tests construct it), so its renderer registration is unreachable and not inventoried; a factory method for it would add its keys and
-  fail the guard by name.
+  40 registered classes, 47 inventoried classes, 306 properties. The survey counted 41: the 41st was a standalone `RangeNode`, whose `RangeImpl` had no
+  factory method (only tests constructed it), so its renderer registration was unreachable and not inventoried. That standalone Range (`domain.Range`,
+  `RangeImpl`, `RangeNode`, `range.html`, and `Range.tsx` in core-ui) was deleted by plan-372 slice R2 (user decision, 2026-12-12), so no such node class
+  exists any more. The form range (`Form#addRange`, `RangeFormElement`, `FormRangeNode`) is a different thing and stays.
 - **Classification** (`RendererFieldParityClassification#declared`, one entry per key; the universal properties `type` and what `AbstractNode`
   declares are classified once, by rule). Exactly one of `BOTH` (has a case), `STRUCTURAL` (reason), `BASELINE` (not compared yet) or
   `KNOWN_STATIC_DIVERGENT` (reason and tracking card id; its case must show the field in NEITHER static variant and turns stale when the static

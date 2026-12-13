@@ -14,4 +14,9 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles(TablerThemeTestConfiguration.PROFILE)
 public class TablerShowcaseCoverageIT extends ShowcaseCoverageChecks
 {
+    @Override
+    protected double formOutsidePageButtonLeftOffset()
+    {
+        return 3.84375;
+    }
 }

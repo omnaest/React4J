@@ -254,7 +254,7 @@ export class Form extends React.Component<Props, State> {
                                     disabled={element.disabled === true}
                                     aria-busy={this.isBusy() || undefined}
                                     className={fullWidthClassName + "mt-0 btn" + buttonVariantClassName + buttonSizeClassName}
-                                    aria-describedby={FormDescriptionHelper.determineDescriptionHtmlId(htmlId) + " " + ValidationMessageHelper.determineValidationFeedbackJoinedHtmlIds(htmlId, uiContext, element.field)}
+                                    aria-describedby={FormDescriptionHelper.determineAriaDescribedBy(htmlId, element.description, !inline, ValidationMessageHelper.determineValidationFeedbackJoinedHtmlIds(htmlId, uiContext, element.field))}
                                     onClick={this.trackBusyWhile(HandlerFactory.onClick(buttonElement.onClick as Handler, renderingSupport?.uiContextAccessor, renderingSupport?.nodeContextAccessor))}
                                 >
                                     {/* The spinner replaces nothing - it is added beside the label, so the button
@@ -277,8 +277,8 @@ export class Form extends React.Component<Props, State> {
                                 <input type="range"
                                     id={htmlId}
                                     className={"form-range " + validClassName}
-                                    aria-describedby={FormDescriptionHelper.determineDescriptionHtmlId(htmlId) + " " + ValidationMessageHelper.determineValidationFeedbackJoinedHtmlIds(htmlId, uiContext, element.field)}
-                                    value={DataContextManager.getFieldValue(element.contextId, element.field, this.props.renderingSupport?.uiContextAccessor)}
+                                    aria-describedby={FormDescriptionHelper.determineAriaDescribedBy(htmlId, element.description, true, ValidationMessageHelper.determineValidationFeedbackJoinedHtmlIds(htmlId, uiContext, element.field))}
+                                    value={DataContextManager.getFieldValue(element.contextId, element.field, renderingSupport?.uiContextAccessor)}
                                     min={rangeElement?.min || 0}
                                     max={rangeElement?.max || 100}
                                     step={rangeElement?.step || 1}

@@ -41,17 +41,24 @@ import org.springframework.stereotype.Service;
 import jakarta.annotation.PostConstruct;
 
 /**
- * {@code @Profile("!treeTableFullWindow")}: kept mutually exclusive with {@link TreeTableFullWindowUI}
- * ({@code @Profile("treeTableFullWindow")}), mirroring {@link ComponentShowcaseUI}'s own profile split - see
- * {@link TreeTableFullWindowUI}'s class javadoc for why. Content here is already dead code with respect to the
- * served app even outside that profile (see {@link ComponentShowcaseUI}'s class javadoc).
+ * Opt-in provider (plan-372 R3-Y, defect 57061994): served only under the Spring profile {@value #PROFILE}, and then instead of {@link ComponentShowcaseUI},
+ * which carries {@code !mockUI} for that reason. Before R3-Y this class and the showcase both claimed the default context path under the same profile
+ * expression and the first one initialised won, so which of them was served depended on bean order. The opt-in expression keeps the older selecting
+ * profiles in front of it, as it is with {@link ComponentShowcaseUI}: {@link PageWalkingSkeletonUI}, {@link TemplateGalleryUI} and
+ * {@link TreeTableFullWindowUI} ({@code @Profile("treeTableFullWindow")}) each win when active - see {@link TreeTableFullWindowUI}'s class javadoc for why.
+ * {@code PageProviderProfileExclusivityTest} pins this for every combination of the profiles.
  */
 @Service
-@Profile("!treeTableFullWindow")
+@Profile(MockUI.PROFILE + " & !treeTableFullWindow & !pageWalkingSkeleton & !templates")
 public class MockUI
 {
+    /**
+     * The Spring profile that opts this provider in
+     */
+    public static final String PROFILE = "mockUI";
+
     @Autowired
-    private ReactUIService uiService;
+    private ReactUIService     uiService;
 
     @PostConstruct
     public void init()

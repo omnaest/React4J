@@ -8,7 +8,7 @@ import { FeedbackType } from "react-bootstrap/esm/Feedback";
 
 export class ValidationMessageHelper {
 
-    public static determineAllFeedbackValidationSummary(validationFeedback: ValidationFeedback): "valid" | "invalid" | "untouched" {
+    public static determineAllFeedbackValidationSummary(validationFeedback: ValidationFeedback | undefined): "valid" | "invalid" | "untouched" {
         if (!validationFeedback) {
             return "untouched";
         } else {
@@ -17,12 +17,16 @@ export class ValidationMessageHelper {
     }
 
     private static determineValidationFeedback(uiContext: UIContext | undefined, fieldName: string) {
+        // A form button has no field: no feedback can belong to it, and its ids would all start with "null".
+        if (!fieldName) {
+            return undefined;
+        }
         const fieldToValidationFeedback = uiContext?.internalData?.["validationFeedback"] as unknown as ElementMap<ValidationFeedback>;
         return fieldToValidationFeedback?.[fieldName];
     }
 
     public static determineFormControlClassName(uiContext: UIContext | undefined, fieldName: string) {
-        const validationFeedback: ValidationFeedback = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
+        const validationFeedback: ValidationFeedback | undefined = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
         const validSummary = ValidationMessageHelper.determineAllFeedbackValidationSummary(validationFeedback);
         if (validSummary === "valid") {
             return "is-valid";
@@ -36,7 +40,7 @@ export class ValidationMessageHelper {
     }
 
     public static determineFormControlIsValid(uiContext: UIContext | undefined, fieldName: string) {
-        const validationFeedback: ValidationFeedback = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
+        const validationFeedback: ValidationFeedback | undefined = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
         const validSummary = ValidationMessageHelper.determineAllFeedbackValidationSummary(validationFeedback);
         if (validSummary === "valid") {
             return true;
@@ -47,7 +51,7 @@ export class ValidationMessageHelper {
     }
 
     public static determineFormControlValidationProperties(htmlId: string, uiContext: UIContext | undefined, fieldName: string) {
-        const validationFeedback: ValidationFeedback = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
+        const validationFeedback: ValidationFeedback | undefined = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
         const isValid = !validationFeedback?.messages?.map(message => message?.type === "INVALID").reduce((l, r) => l || r);
         return {
             isValid: this.determineFormControlIsValid(uiContext, fieldName),
@@ -58,7 +62,7 @@ export class ValidationMessageHelper {
     }
 
     public static determineFormControlIsInValid(uiContext: UIContext | undefined, fieldName: string) {
-        const validationFeedback: ValidationFeedback = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
+        const validationFeedback: ValidationFeedback | undefined = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
         const validSummary = ValidationMessageHelper.determineAllFeedbackValidationSummary(validationFeedback);
         if (validSummary === "invalid") {
             return true;
@@ -75,7 +79,7 @@ export class ValidationMessageHelper {
     }
 
     public static determineValidationFeedbackJoinedHtmlIds(htmlId: string, uiContext: UIContext | undefined, fieldName: string): string {
-        const validationFeedback: ValidationFeedback = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
+        const validationFeedback: ValidationFeedback | undefined = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
         return validationFeedback?.messages?.map((message, index) =>
             ValidationMessageHelper.determineValidationMessageId(htmlId, index)
         )?.join(" ") || "";
@@ -86,7 +90,7 @@ export class ValidationMessageHelper {
     }
 
     public static renderValidationFeedback(htmlId: string, uiContext: UIContext | undefined, fieldName: string): React.ReactNode {
-        const validationFeedback: ValidationFeedback = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
+        const validationFeedback: ValidationFeedback | undefined = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
         return validationFeedback?.messages?.map((message, index) =>
         (
             <Form.Control.Feedback
@@ -96,7 +100,7 @@ export class ValidationMessageHelper {
     }
 
     private static renderInlineValidationFeedback(htmlId: string, uiContext: UIContext | undefined, fieldName: string): React.ReactNode {
-        const validationFeedback: ValidationFeedback = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
+        const validationFeedback: ValidationFeedback | undefined = ValidationMessageHelper.determineValidationFeedback(uiContext, fieldName);
         return validationFeedback?.messages?.map((message, index) =>
         (
             <div

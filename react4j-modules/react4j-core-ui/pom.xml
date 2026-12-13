@@ -101,6 +101,34 @@
                         </fileset>
                     </filesets>
                 </configuration>
+                <executions>
+                    <!-- plan-372 R3-X, defect e7845022: copy-resources (below) only ADDS files, and the CRA bundle's file names carry a
+                    content hash, so every build left the previous build's main.<hash>.js / main.<hash>.css behind in
+                    src/main/resources/public/static and target/classes/public/static until a `mvn clean`; the jar then shipped
+                    several bundles while public/index.html references one. This execution removes both static/ trees at the
+                    start of every build (phase initialize, before the npm build in generate-resources and the copy in
+                    process-resources). It touches nothing the npm build reads or writes (that is src/main/react/build, which CRA
+                    empties itself) and excludeDefaultDirectories keeps it away from target/ (the installed node lives there).
+                    Its own filesets replace the plugin-level one above, which is the `mvn clean` one. -->
+                    <execution>
+                        <id>remove-previous-static-bundles</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                        <configuration>
+                            <excludeDefaultDirectories>true</excludeDefaultDirectories>
+                            <filesets>
+                                <fileset>
+                                    <directory>${basedir}/src/main/resources/public/static</directory>
+                                </fileset>
+                                <fileset>
+                                    <directory>${basedir}/target/classes/public/static</directory>
+                                </fileset>
+                            </filesets>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <artifactId>maven-resources-plugin</artifactId>

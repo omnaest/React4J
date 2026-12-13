@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
+import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.table.Table.TableSize;
 import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 
@@ -276,6 +277,35 @@ final class RendererFieldParityCases
                                          .withText("zqstreamtext"),
                        factory -> factory.newStreamingText()
                                          .withName("zqreply")));
+
+        // --- plan-372 B1: Page. Without a title there is no heading element at all, without a subtitle no subtitle paragraph, and the unset width is the
+        // default, so the narrow class shows only when the width was set
+        cases.add(selector("PageNode#title", "h1.react4j-page-title", //
+                           factory -> factory.newPage()
+                                             .withTitle("zqpagetitle")
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody")),
+                           factory -> factory.newPage()
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody"))));
+        cases.add(selector("PageNode#subtitle", "p.react4j-page-subtitle", //
+                           factory -> factory.newPage()
+                                             .withTitle("zqpagetitle")
+                                             .withSubtitle("zqpagesubtitle")
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody")),
+                           factory -> factory.newPage()
+                                             .withTitle("zqpagetitle")
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody"))));
+        cases.add(selector("PageNode#width", ".react4j-page-width-narrow", //
+                           factory -> factory.newPage()
+                                             .withWidth(Page.Width.NARROW)
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody")),
+                           factory -> factory.newPage()
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody"))));
 
         // --- the plan-320 S13 fields outside those three components
         cases.add(selector("JumbotronNode#fullWidth", "div.jumbotron-fluid", //

@@ -50,7 +50,7 @@ export class FormCheckbox extends React.Component<Props, {}> {
                     readOnly={element.readonly}
                     required={element.required}
                     {...ValidationMessageHelper.determineFormControlValidationProperties(htmlId, uiContext, element.field)}
-                    aria-describedby={FormDescriptionHelper.determineDescriptionHtmlId(htmlId) + " " + ValidationMessageHelper.determineValidationFeedbackJoinedHtmlIds(htmlId, uiContext, element.field)}
+                    aria-describedby={FormDescriptionHelper.determineAriaDescribedBy(htmlId, element.description, true, ariaDescribedByValidation)}
                 />
                 {FormDescriptionHelper.renderDescription(htmlId, element.description)}
             </>
