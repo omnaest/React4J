@@ -114,10 +114,12 @@ The slider's form sits in an inner, untitled Card (context id `cardimpl.cardimpl
 server-side context id `cardimpl.formimpl` and the client keeps only the first one's initial data (kanban card e71534a5, NOT fixed; only a `Card` registers
 itself as a parent, so a `Stack`, `Composite` or `Tabs` in between still yields `formimpl`, which the validation card already holds). The fixture avoids it.
 
-## Id and description checks (plan-372 slice R3-Y, defect f2886dcc)
+## Id and description checks (plan-372 slice R3-Y, defect f2886dcc; id references added by R4-F)
 
-`DomIdProbe` (package `browser.theme`) answers two questions inside the `main` landmark, by the browser's own resolution: which ids occur twice, and
-which `aria-describedby` tokens resolve to no element or to an element without text. `ShowcaseAccessibilityIT` runs both over the showcase and holds the
+`DomIdProbe` (package `browser.theme`) answers three questions inside the `main` landmark, by the browser's own resolution: which ids occur twice, which
+`aria-describedby` tokens resolve to no element or to an element without text, and (R4-F, kanban aa7fe0e7) which id references (`aria-controls`,
+`aria-labelledby`, `aria-describedby`, label `for`) do not resolve to exactly one element of the document (`idReferenceViolationsInMain`). The old Collapse
+`aria-controls="collapse-content"` was invisible to the first two. `ShowcaseAccessibilityIT` runs both over the showcase and holds the
 synthetic documents that show the probes report each violation and pass a clean page; `LoginSetupTemplateChecks` runs both over the login-setup
 template. The showcase's duplicate-id check uses the variant that does not count ids inside an inline `svg`, because the DiagramViewer fixtures repeat
 `marker-rect` and `end-marker` in several cards; that exclusion is a stated blind spot of the showcase check alone (the template check has none), and

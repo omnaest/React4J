@@ -194,6 +194,7 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
                             .count() > 0,
                    "the template holds elements that reference a description, so the check has a subject");
         assertEquals(List.of(), DomIdProbe.describedByViolationsInMain(this.page), "every description the template promises must exist and say something");
+        assertEquals(List.of(), DomIdProbe.idReferenceViolationsInMain(this.page), "every id reference of the template must name exactly one element");
     }
 
     /**

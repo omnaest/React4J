@@ -44,7 +44,19 @@ public class ShowcaseAccessibilityIT extends ThemeBrowserSupport
     }
 
     /**
-     * Denominators of the two checks above: they say nothing about a page that holds no form and no description reference
+     * plan-372 R4-F, kanban aa7fe0e7: every id reference of the showcase (aria-controls, aria-labelledby, aria-describedby, label for) resolves to exactly
+     * one element. The showcase's Collapse toggle used to point aria-controls at "collapse-content", which no element carried.
+     */
+    @Test
+    public void testEveryIdReferenceOfTheShowcaseResolvesToExactlyOneElement()
+    {
+        this.openShowcase();
+
+        assertEquals(List.of(), DomIdProbe.idReferenceViolationsInMain(this.page), "every id reference the showcase makes must name exactly one element");
+    }
+
+    /**
+     * Denominators of the checks above: they say nothing about a page that holds no form and no description reference
      */
     @Test
     public void testTheShowcaseHoldsTheFormsAndTheDescriptionReferencesThatTheChecksAreAbout()
@@ -57,6 +69,9 @@ public class ShowcaseAccessibilityIT extends ThemeBrowserSupport
         assertTrue(this.page.locator("main [aria-describedby]")
                             .count() > 0,
                    "the showcase holds elements that reference a description");
+        assertTrue(this.page.locator("main [aria-controls]")
+                            .count() > 0,
+                   "the showcase holds an element that controls another (its Collapse toggle), which is what the id reference check is about");
     }
 
     // ---- negative and positive controls of the probes (testing P13) -----------------------------------------------------------
@@ -120,6 +135,62 @@ public class ShowcaseAccessibilityIT extends ThemeBrowserSupport
                              + "<span id='other'><b>more</b></span><p aria-describedby=''>no token</p></main>");
 
         assertEquals(List.of(), DomIdProbe.describedByViolationsInMain(this.page));
+    }
+
+    @Test
+    public void testTheIdReferenceProbeReportsAControlsTargetThatNoElementCarries()
+    {
+        this.page.setContent("<main><button aria-controls='collapse-content'>Toggle</button><div>content</div></main>");
+
+        List<String> violations = DomIdProbe.idReferenceViolationsInMain(this.page);
+
+        assertEquals(1, violations.size(), "" + violations);
+        assertTrue(violations.get(0)
+                             .startsWith("button \"Toggle\" aria-controls \"collapse-content\" resolves to 0 elements"),
+                   "" + violations);
+    }
+
+    @Test
+    public void testTheIdReferenceProbeReportsATargetIdThatTwoElementsCarry()
+    {
+        this.page.setContent("<main><button aria-controls='same'>First</button><div id='same'>a</div><div id='same'>b</div></main>");
+
+        List<String> violations = DomIdProbe.idReferenceViolationsInMain(this.page);
+
+        assertEquals(1, violations.size(), "" + violations);
+        assertTrue(violations.get(0)
+                             .contains("aria-controls \"same\" resolves to 2 elements"),
+                   "" + violations);
+    }
+
+    @Test
+    public void testTheIdReferenceProbeCoversLabelledByDescribedByAndLabelForAndEachTokenOfAList()
+    {
+        this.page.setContent("<main><input id='a' aria-labelledby='lab missing1'><span id='lab'>l</span>"
+                             + "<input id='b' aria-describedby='desc missing2'><small id='desc'>d</small>"
+                             + "<label for='missing3'>Lost</label><input id='c'><label for='c'>Found</label></main>");
+
+        List<String> violations = DomIdProbe.idReferenceViolationsInMain(this.page);
+
+        assertEquals(3, violations.size(), "" + violations);
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.startsWith("input#a ") && violation.endsWith("aria-labelledby \"missing1\" resolves to 0 elements")),
+                   "" + violations);
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.startsWith("input#b ") && violation.endsWith("aria-describedby \"missing2\" resolves to 0 elements")),
+                   "" + violations);
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.startsWith("label \"Lost\" for \"missing3\" resolves to 0 elements")),
+                   "" + violations);
+    }
+
+    @Test
+    public void testTheIdReferenceProbePassesReferencesThatResolveToOneElementEvenOutsideMainAndIgnoresOwnersOutsideMain()
+    {
+        this.page.setContent("<nav id='menu'>m</nav><main><button aria-controls='region'>Toggle</button><div id='region'>x</div>"
+                             + "<a aria-labelledby='menu'>Menu</a><input id='f'><label for='f'>F</label></main><button aria-controls='nothing'>outside</button>");
+
+        assertEquals(List.of(), DomIdProbe.idReferenceViolationsInMain(this.page));
     }
 
     private void openShowcase()
