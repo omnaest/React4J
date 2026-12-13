@@ -1800,6 +1800,115 @@
       }
     },
     {
+      "key" : "IconNode#ariaLabel",
+      "classification" : "BOTH",
+      "selector" : "i[aria-label=\"zqiconlabel\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "ICON",
+                "icon" : "dna",
+                "ariaLabel" : "zqiconlabel"
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "ICON",
+                "icon" : "dna"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "IconNode#icon",
+      "classification" : "BOTH",
+      "selector" : "i.fa-dna",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "ICON",
+                "icon" : "dna"
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "ICON",
+                "icon" : null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "key" : "JumbotronNode#fullWidth",
       "classification" : "BOTH",
       "selector" : "div.jumbotron-fluid",

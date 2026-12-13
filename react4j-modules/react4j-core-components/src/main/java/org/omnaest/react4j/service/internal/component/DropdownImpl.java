@@ -27,6 +27,7 @@ import org.omnaest.react4j.domain.Dropdown.Drop;
 import org.omnaest.react4j.domain.Dropdown.DropdownItem;
 import org.omnaest.react4j.domain.Dropdown.Presentation;
 import org.omnaest.react4j.domain.Dropdown.Style;
+import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.context.data.Data;
 import org.omnaest.react4j.domain.i18n.I18nText;
@@ -46,6 +47,8 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
     private Style                  style;
     private Presentation           presentation = Presentation.BUTTON;
     private Drop                   drop;
+    private StandardIcon           icon;
+    private String                 ariaLabel;
     private List<DropdownItemImpl> items        = new ArrayList<>();
 
     public DropdownImpl(ComponentContext context)
@@ -74,6 +77,20 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
     public Dropdown withStyle(Style style)
     {
         this.style = style;
+        return this;
+    }
+
+    @Override
+    public Dropdown withIcon(StandardIcon icon)
+    {
+        this.icon = icon;
+        return this;
+    }
+
+    @Override
+    public Dropdown withAriaLabel(String ariaLabel)
+    {
+        this.ariaLabel = ariaLabel;
         return this;
     }
 
@@ -130,7 +147,12 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
             public Node render(RenderingProcessor renderingProcessor, Location location, Optional<Data> data)
             {
                 LocalizedTextResolverService textResolver = DropdownImpl.this.getTextResolver();
+                IconMarkup.requireNameWhenIconOnly("Dropdown toggle", DropdownImpl.this.icon != null,
+                                                   DropdownImpl.this.title != null ? DropdownImpl.this.title.getDefaultText() : null,
+                                                   DropdownImpl.this.ariaLabel, "withAriaLabel(...) on this dropdown, or withTitle(...)");
                 return new DropdownNode().setPresentation(DropdownImpl.this.presentation.name())
+                                         .setIcon(DropdownImpl.this.icon != null ? DropdownImpl.this.icon.get() : null)
+                                         .setAriaLabel(DropdownImpl.this.ariaLabel)
                                          .setTitle(DropdownImpl.this.title != null ? textResolver.apply(DropdownImpl.this.title, location) : null)
                                          .setStyle(DropdownImpl.this.style != null ? DropdownImpl.this.style.name()
                                                                                                             .toLowerCase()
@@ -167,6 +189,7 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
     public UIComponentProvider<Dropdown> asTemplateProvider()
     {
         return () -> new DropdownImpl(this.context, this.presentation, this.title, this.style, this.drop, this.items.stream()
-                                                                                                                    .collect(Collectors.toList()));
+                                                                                                                    .collect(Collectors.toList())).withIcon(this.icon)
+                                                                                                                                                  .withAriaLabel(this.ariaLabel);
     }
 }

@@ -20,6 +20,7 @@ import java.util.stream.Stream;
 
 import org.omnaest.react4j.domain.Button;
 import org.omnaest.react4j.domain.EventHandler;
+import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.context.data.Data;
 import org.omnaest.react4j.domain.i18n.I18nText;
@@ -41,6 +42,7 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
     private Style        style = Style.PRIMARY;
     private EventHandler eventHandler;
     private String       ariaLabel;
+    private StandardIcon icon;
 
     public ButtonImpl(ComponentContext context)
     {
@@ -70,6 +72,13 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
     }
 
     @Override
+    public Button withIcon(StandardIcon icon)
+    {
+        this.icon = icon;
+        return this;
+    }
+
+    @Override
     public Button withStyle(Style style)
     {
         this.style = style;
@@ -89,9 +98,13 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
             @Override
             public Node render(RenderingProcessor renderingProcessor, Location location, Optional<Data> data)
             {
+                IconMarkup.requireNameWhenIconOnly("Button", ButtonImpl.this.icon != null,
+                                                   ButtonImpl.this.name != null ? ButtonImpl.this.name.getDefaultText() : null, ButtonImpl.this.ariaLabel,
+                                                   "withAriaLabel(...) on this button, or withName(...)");
                 ButtonNode node = new ButtonNode().setName(ButtonImpl.this.getTextResolver()
                                                                           .apply(ButtonImpl.this.name, location))
                                                   .setAriaLabel(ButtonImpl.this.ariaLabel)
+                                                  .setIcon(ButtonImpl.this.icon != null ? ButtonImpl.this.icon.get() : null)
                                                   .setStyle(ButtonImpl.this.style.name()
                                                                                  .toLowerCase());
                 if (ButtonImpl.this.eventHandler != null)
@@ -134,7 +147,8 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
     @Override
     public UIComponentProvider<Button> asTemplateProvider()
     {
-        return () -> new ButtonImpl(this.context, this.name, this.style, this.eventHandler);
+        return () -> new ButtonImpl(this.context, this.name, this.style, this.eventHandler).withAriaLabel(this.ariaLabel)
+                                                                                           .withIcon(this.icon);
     }
 
     /**

@@ -1,0 +1,20 @@
+package org.omnaest.react4j.browser.theme;
+
+import org.junit.jupiter.api.Tag;
+import org.omnaest.react4j.MockApplication;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+
+/**
+ * plan-372 K6: the icon slot checks ({@link PictogramSlotsChecks}) under the default theme, modern light.
+ */
+@Tag("browser")
+@SpringBootTest(classes = MockApplication.class, webEnvironment = WebEnvironment.RANDOM_PORT)
+public class ModernPictogramSlotsIT extends PictogramSlotsChecks
+{
+    @Override
+    protected String screenshotName()
+    {
+        return "modern-light";
+    }
+}

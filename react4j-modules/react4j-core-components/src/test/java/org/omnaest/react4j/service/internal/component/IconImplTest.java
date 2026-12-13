@@ -1,6 +1,7 @@
 package org.omnaest.react4j.service.internal.component;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -55,6 +56,58 @@ public class IconImplTest
                         .render(mock(RenderingProcessor.class), mock(Location.class), Optional.empty());
 
         assertEquals(StandardIcon.DNA.get(), ((IconNode) node).getIcon());
+    }
+
+    private IconNode render(IconImpl icon)
+    {
+        return (IconNode) icon.asRenderer()
+                              .render(mock(RenderingProcessor.class), mock(Location.class), Optional.empty());
+    }
+
+    @Test
+    public void testAnIconIsDecorativeByDefaultSoItsNodeCarriesNoLabelAndNoJsonField()
+    {
+        IconImpl icon = new IconImpl(this.newContext());
+        icon.from(StandardIcon.DNA);
+
+        IconNode node = this.render(icon);
+
+        assertNull(node.getAriaLabel());
+        assertFalse(org.omnaest.react4j.testsupport.NodeJson.of(node)
+                                                            .has("ariaLabel"));
+    }
+
+    @Test
+    public void testWithAriaLabelPutsTheLabelOnTheNodeAndBlankOrNullIsDecorative()
+    {
+        IconImpl icon = new IconImpl(this.newContext());
+        icon.from(StandardIcon.DNA)
+            .withAriaLabel("Genome");
+        assertEquals("Genome", this.render(icon)
+                                   .getAriaLabel());
+
+        icon.withAriaLabel("  ");
+        assertNull(this.render(icon)
+                       .getAriaLabel());
+
+        icon.withAriaLabel("Genome")
+            .withAriaLabel(null);
+        assertNull(this.render(icon)
+                       .getAriaLabel());
+    }
+
+    @Test
+    public void testTheLabelSurvivesTemplating()
+    {
+        IconImpl icon = new IconImpl(this.newContext());
+        icon.from(StandardIcon.DNA)
+            .withAriaLabel("Genome");
+
+        IconImpl templated = (IconImpl) icon.asTemplateProvider()
+                                            .get();
+
+        assertEquals("Genome", this.render(templated)
+                                   .getAriaLabel());
     }
 
     @Test

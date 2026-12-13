@@ -18,6 +18,7 @@ package org.omnaest.react4j.service.internal.component;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import org.apache.commons.lang3.StringUtils;
 import org.omnaest.react4j.domain.Icon;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.context.data.Data;
@@ -33,6 +34,7 @@ import org.omnaest.react4j.service.internal.nodes.IconNode;
 public class IconImpl extends AbstractUIComponent<Icon> implements Icon
 {
     private StandardIcon value;
+    private String       ariaLabel;
 
     public IconImpl(ComponentContext context)
     {
@@ -60,16 +62,15 @@ public class IconImpl extends AbstractUIComponent<Icon> implements Icon
             {
                 return new IconNode().setIcon(Optional.ofNullable(IconImpl.this.value)
                                                       .map(StandardIcon::get)
-                                                      .orElse(null));
+                                                      .orElse(null))
+                                     .setAriaLabel(StringUtils.isBlank(IconImpl.this.ariaLabel) ? null : IconImpl.this.ariaLabel);
             }
 
             @Override
             public void manageNodeRenderers(NodeRendererRegistry registry)
             {
-                registry.register(IconNode.class, NodeRenderType.HTML, (node, nodeRenderingProcessor) -> "<i class=\"fa fa-"
-                                                                                                         + Optional.ofNullable(node.getIcon())
-                                                                                                                   .orElse("")
-                                                                                                         + "\"></i>");
+                registry.register(IconNode.class, NodeRenderType.HTML,
+                                  (node, nodeRenderingProcessor) -> IconMarkup.standalone(node.getIcon(), node.getAriaLabel()));
             }
 
             @Override
@@ -94,9 +95,16 @@ public class IconImpl extends AbstractUIComponent<Icon> implements Icon
     }
 
     @Override
+    public Icon withAriaLabel(String label)
+    {
+        this.ariaLabel = label;
+        return this;
+    }
+
+    @Override
     public UIComponentProvider<Icon> asTemplateProvider()
     {
-        return () -> new IconImpl(this.context, this.value);
+        return () -> new IconImpl(this.context, this.value).withAriaLabel(this.ariaLabel);
     }
 
 }

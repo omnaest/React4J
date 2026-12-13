@@ -5,6 +5,7 @@ import { DataContextManager } from "../../data/DataContextManager";
 import { BusyScopeContext } from "../../support/BusyScopeContext";
 import { Handler, HandlerFactory } from "../../handler/Handler";
 import { I18nRenderer, I18nTextValue } from "../I18nText";
+import { renderSlotIcon } from "../Icon";
 import { Input, InputFormElement } from "./elements/Input";
 import { ValidationMessageHelper } from "./helper/ValidationMessageHelper";
 import { FormDescriptionHelper } from "./helper/FormDescriptionHelper";
@@ -51,6 +52,8 @@ export interface ValidationMessage {
 
 export interface ButtonFormElement {
     text: I18nTextValue;
+    /** The Font Awesome key of the icon shown before the text; absent when the button has none. */
+    icon?: string;
     onClick?: Handler;
     outline?: boolean;
     variant?: "" | "primary" | "secondary" | "success" | "danger" | "warning" | "info" | "light" | "dark" | "link"
@@ -260,6 +263,7 @@ export class Form extends React.Component<Props, State> {
                                     {/* The spinner replaces nothing - it is added beside the label, so the button
                                         keeps its width and the row does not reflow the moment it is pressed. */}
                                     {this.isBusy() && <><span className="spinner-border spinner-border-sm" role="status" aria-hidden="true" />&nbsp;</>}
+                                    {renderSlotIcon(buttonElement.icon, true)}
                                     {I18nRenderer.render(buttonElement.text)}
                                 </button>
                                 {!inline && FormDescriptionHelper.renderDescription(htmlId, element.description)}

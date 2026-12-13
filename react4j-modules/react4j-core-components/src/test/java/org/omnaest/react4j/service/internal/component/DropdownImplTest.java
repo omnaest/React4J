@@ -250,4 +250,73 @@ public class DropdownImplTest
         assertFalse(Drop.of("INVALID")
                         .isPresent());
     }
+
+    private DropdownNode renderDropdown(DropdownImpl dropdown)
+    {
+        return (DropdownNode) dropdown.asRenderer()
+                                      .render(this.selfRenderingProcessor(), mock(Location.class), Optional.empty());
+    }
+
+    @Test
+    public void testAnIconToggleCarriesTheKeyAndTheAriaLabel()
+    {
+        DropdownImpl dropdown = new DropdownImpl(this.newContext());
+        dropdown.withIcon(org.omnaest.react4j.domain.Icon.StandardIcon.MORE)
+                .withAriaLabel("Row actions");
+
+        DropdownNode node = this.renderDropdown(dropdown);
+
+        assertEquals("ellipsis-v", node.getIcon());
+        assertEquals("Row actions", node.getAriaLabel());
+    }
+
+    @Test
+    public void testADropdownWithoutIconOrLabelKeepsBothFieldsOutOfTheJson()
+    {
+        DropdownImpl dropdown = new DropdownImpl(this.newContext());
+        dropdown.withTitle("Menu");
+
+        com.fasterxml.jackson.databind.JsonNode json = org.omnaest.react4j.testsupport.NodeJson.of(this.renderDropdown(dropdown));
+
+        assertFalse(json.has("icon"), json::toString);
+        assertFalse(json.has("ariaLabel"), json::toString);
+    }
+
+    @Test
+    public void testAnIconOnlyToggleWithoutAnAriaLabelFailsNamingWithAriaLabel()
+    {
+        DropdownImpl dropdown = new DropdownImpl(this.newContext());
+        dropdown.withIcon(org.omnaest.react4j.domain.Icon.StandardIcon.MORE);
+
+        IllegalStateException exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> this.renderDropdown(dropdown));
+
+        assertTrue(exception.getMessage()
+                            .contains("withAriaLabel"),
+                   exception.getMessage());
+    }
+
+    @Test
+    public void testAnIconWithATitleNeedsNoAriaLabel()
+    {
+        DropdownImpl dropdown = new DropdownImpl(this.newContext());
+        dropdown.withTitle("Actions")
+                .withIcon(org.omnaest.react4j.domain.Icon.StandardIcon.SETTINGS);
+
+        assertEquals("cog", this.renderDropdown(dropdown)
+                                .getIcon());
+    }
+
+    @Test
+    public void testIconAndLabelSurviveTemplating()
+    {
+        DropdownImpl dropdown = new DropdownImpl(this.newContext());
+        dropdown.withIcon(org.omnaest.react4j.domain.Icon.StandardIcon.MORE)
+                .withAriaLabel("Row actions");
+
+        DropdownNode node = this.renderDropdown((DropdownImpl) dropdown.asTemplateProvider()
+                                                                       .get());
+
+        assertEquals("ellipsis-v", node.getIcon());
+        assertEquals("Row actions", node.getAriaLabel());
+    }
 }

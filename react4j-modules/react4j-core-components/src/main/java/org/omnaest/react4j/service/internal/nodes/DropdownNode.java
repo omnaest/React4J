@@ -20,6 +20,7 @@ import java.util.List;
 import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Node;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class DropdownNode extends AbstractNode implements Node
@@ -41,6 +42,38 @@ public class DropdownNode extends AbstractNode implements Node
 
     @JsonProperty
     private List<DropdownItemNode> items;
+
+    /** The Font Awesome key of the toggle's icon; absent from the JSON when no icon was set. */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String                 icon;
+
+    /** The accessible name of the toggle; absent from the JSON when none was set. */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String                 ariaLabel;
+
+    public String getIcon()
+    {
+        return this.icon;
+    }
+
+    public DropdownNode setIcon(String icon)
+    {
+        this.icon = icon;
+        return this;
+    }
+
+    public String getAriaLabel()
+    {
+        return this.ariaLabel;
+    }
+
+    public DropdownNode setAriaLabel(String ariaLabel)
+    {
+        this.ariaLabel = ariaLabel;
+        return this;
+    }
 
     @Override
     public String getType()

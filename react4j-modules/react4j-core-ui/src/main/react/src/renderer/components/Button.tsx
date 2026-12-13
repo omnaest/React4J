@@ -4,12 +4,15 @@ import { RenderingSupportContext } from "../support/RenderingSupportContext";
 import { BusyScopeContext } from "../support/BusyScopeContext";
 import { Handler, HandlerFactory } from "../handler/Handler";
 import { I18nRenderer, I18nTextValue } from "./I18nText";
+import { hasVisibleText, renderSlotIcon } from "./Icon";
 import { Button as BSButton, Spinner as BSSpinner } from "react-bootstrap";
 
 export interface ButtonNode extends Node {
     name: I18nTextValue;
     style: string;
     ariaLabel?: string;
+    /** The Font Awesome key of the icon shown before the text; absent when the button has none. */
+    icon?: string;
     onClick?: Handler;
 }
 
@@ -83,6 +86,7 @@ export class Button extends React.Component<Props, State> {
                                 &nbsp;
                             </>
                         )}
+                        {renderSlotIcon(this.props.node.icon, hasVisibleText(this.props.node.name))}
                         {I18nRenderer.render(this.props.node.name)}
                     </BSButton>
                 )}

@@ -16,9 +16,11 @@
 package org.omnaest.react4j.service.internal.component;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -33,6 +35,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.domain.EventHandler;
+import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.raw.Handler;
 import org.omnaest.react4j.domain.raw.Target;
@@ -43,6 +46,9 @@ import org.omnaest.react4j.domain.rendering.components.RenderingProcessor;
 import org.omnaest.react4j.service.internal.nodes.ButtonNode;
 import org.omnaest.react4j.service.internal.nodes.handler.ServerHandler;
 import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService;
+import org.omnaest.react4j.testsupport.NodeJson;
+
+import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * Regression test for plan-29 Bug 2a: a {@link ButtonImpl} with no {@code onClick} handler must render with a null
@@ -116,6 +122,75 @@ public class ButtonImplTest
         verify(handlerEmitter, times(1)).emitEventHandler(expectedTarget, handler);
         assertSame(emittedHandler, node.getOnClick());
         assertEquals(expectedTarget, ((ServerHandler) node.getOnClick()).getTarget());
+    }
+
+    private ButtonNode render(ButtonImpl button)
+    {
+        return (ButtonNode) button.asRenderer()
+                                  .render(mock(RenderingProcessor.class), mock(Location.class), Optional.empty());
+    }
+
+    @Test
+    public void testWithIconCarriesTheFontAwesomeKeyOfTheIconOnTheNode()
+    {
+        ButtonImpl button = new ButtonImpl(this.newContext());
+        button.withName("Add")
+              .withIcon(StandardIcon.ADD);
+
+        assertEquals(StandardIcon.ADD.get(), this.render(button)
+                                                 .getIcon());
+    }
+
+    @Test
+    public void testAButtonWithoutAnIconKeepsItsJsonFreeOfTheIconField() throws Exception
+    {
+        ButtonImpl button = new ButtonImpl(this.newContext());
+        button.withName("Save");
+
+        JsonNode json = NodeJson.of(this.render(button));
+
+        assertFalse(json.has("icon"), json::toString);
+        assertTrue(json.has("ariaLabel"), "the existing fields stay: " + json);
+    }
+
+    @Test
+    public void testAnIconOnlyButtonWithoutAnAriaLabelFailsNamingWithAriaLabel()
+    {
+        ButtonImpl button = new ButtonImpl(this.newContext());
+        button.withIcon(StandardIcon.MORE);
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> this.render(button));
+
+        assertTrue(exception.getMessage()
+                            .contains("withAriaLabel"),
+                   exception.getMessage());
+    }
+
+    @Test
+    public void testAnIconOnlyButtonWithAnAriaLabelRendersAndKeepsTheLabel()
+    {
+        ButtonImpl button = new ButtonImpl(this.newContext());
+        button.withIcon(StandardIcon.MORE)
+              .withAriaLabel("More actions");
+
+        ButtonNode node = this.render(button);
+
+        assertEquals("More actions", node.getAriaLabel());
+        assertEquals("ellipsis-v", node.getIcon());
+    }
+
+    @Test
+    public void testIconAndLabelSurviveTemplating()
+    {
+        ButtonImpl button = new ButtonImpl(this.newContext());
+        button.withIcon(StandardIcon.MORE)
+              .withAriaLabel("More actions");
+
+        ButtonNode node = this.render((ButtonImpl) button.asTemplateProvider()
+                                                         .get());
+
+        assertEquals("ellipsis-v", node.getIcon());
+        assertEquals("More actions", node.getAriaLabel());
     }
 
     @Test

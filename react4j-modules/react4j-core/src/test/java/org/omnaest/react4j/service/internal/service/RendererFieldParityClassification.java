@@ -65,7 +65,7 @@ final class RendererFieldParityClassification
      * The number of BASELINE entries, committed. The guard compares it for exact equality with the number of BASELINE entries in {@link #declared()}: a
      * conversion lowers both in the same change, a new field that is parked as BASELINE raises both and is visible in the diff.
      */
-    static final int                 BASELINE_COUNT    = 69;
+    static final int                 BASELINE_COUNT    = 68;
 
     static final String              BASELINE_REASON   = "not yet compared: no case builds this field with and without it, so the static and the React renderer are not checked against each other for it";
 
@@ -108,6 +108,7 @@ final class RendererFieldParityClassification
              "ScrollbarContainerNode#announcedUpdates", "TableNode.OptionsNode#size", "TableNode.OptionsNode#responsive", "AnkerNode#title");
         both(declared, "StreamingTextNode#text");
         both(declared, "PageNode#title", "PageNode#subtitle", "PageNode#width");
+        both(declared, "IconNode#icon", "IconNode#ariaLabel");
 
         // STRUCTURAL: documented as not applicable to the static render (the javadoc is the reason, not this list)
         structural(declared, "documented structural difference of the static render, not a missing field: GridContainer.Cell#withColumnSpan javadoc. The static "
@@ -149,7 +150,7 @@ final class RendererFieldParityClassification
                  "BlockQuoteNode#footer", "BlockQuoteNode#texts", "DiagramViewerNode#height", "DiagramViewerNode#interactive",
                  "DiagramViewerNode#maxHeight", "DiagramViewerNode#svg", "DiagramViewerNode#width", "DraggableNode#dragId",
                  "DropTargetNode#dragIdFieldKey", "DropTargetNode#dropTarget", "DropTargetNode#relationFieldKey", "GridContainerNode#locator",
-                 "HeadingNode#level", "HeadingNode#text", "IconNode#icon", "IFrameContainerNode#allowFullScreen", "IFrameContainerNode#sourceLink",
+                 "HeadingNode#level", "HeadingNode#text", "IFrameContainerNode#allowFullScreen", "IFrameContainerNode#sourceLink",
                  "IFrameContainerNode#title", "ImageIndexNode.Entry#id", "ImageIndexNode.Entry#image", "ImageIndexNode.Entry#title",
                  "ImageNode#image", "ImageNode#name", "JumbotronNode#subTitle", "JumbotronNode#title",
                  "NativeHtmlNode#source", "OrderedListNode#startNumber", "PaddingContainerNode#horizontal", "PaddingContainerNode#vertical",

@@ -19,6 +19,7 @@ import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Handler;
 import org.omnaest.react4j.domain.raw.Node;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class ButtonNode extends AbstractNode implements Node
@@ -37,6 +38,22 @@ public class ButtonNode extends AbstractNode implements Node
 
     @JsonProperty
     private Handler       onClick;
+
+    /** The Font Awesome key of the icon shown before the text; absent from the JSON when no icon was set. */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String        icon;
+
+    public String getIcon()
+    {
+        return this.icon;
+    }
+
+    public ButtonNode setIcon(String icon)
+    {
+        this.icon = icon;
+        return this;
+    }
 
     @Override
     public String getType()

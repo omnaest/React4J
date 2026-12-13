@@ -6,6 +6,7 @@ import java.util.regex.Pattern;
 
 import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.table.Table.TableSize;
+import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 
 /**
@@ -306,6 +307,18 @@ final class RendererFieldParityCases
                            factory -> factory.newPage()
                                              .addContent(factory.newText()
                                                                 .addText("zqbody"))));
+
+        // --- plan-372 K6: Icon. Without an icon neither renderer writes an element, and a decorative icon carries no accessible name
+        cases.add(selector("IconNode#icon", "i.fa-dna", //
+                           factory -> factory.newIcon()
+                                             .from(StandardIcon.DNA),
+                           factory -> factory.newIcon()));
+        cases.add(selector("IconNode#ariaLabel", "i[aria-label=\"zqiconlabel\"]", //
+                           factory -> factory.newIcon()
+                                             .from(StandardIcon.DNA)
+                                             .withAriaLabel("zqiconlabel"),
+                           factory -> factory.newIcon()
+                                             .from(StandardIcon.DNA)));
 
         // --- the plan-320 S13 fields outside those three components
         cases.add(selector("JumbotronNode#fullWidth", "div.jumbotron-fluid", //

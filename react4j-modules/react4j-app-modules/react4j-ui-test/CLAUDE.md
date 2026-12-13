@@ -134,3 +134,14 @@ template. The showcase's duplicate-id check uses the variant that does not count
 `marker-rect` and `end-marker` in several cards; that exclusion is a stated blind spot of the showcase check alone (the template check has none), and
 kanban card 3e380ec8 removes it by giving those ids a per-card prefix. Against a `react4j-core-ui` jar that still has the defect the description checks (and the showcase's duplicate-id check,
 which reports `null_description`) are red; they go green with plan-372 R3-X, which is the red-first proof for it.
+
+## Icon slot fixture (plan-372 slice K6, kanban 710e54b2)
+
+`ComponentShowcaseUI` ends with a "Pictogram Slots" card: a `Button` with `withIcon(ADD)` and text, an icon-only `Button` (`DELETE`, aria label), a `Dropdown`
+whose toggle is icon-only (`MORE`, aria label) with one item, and a form button with `withIcon(CHECK)`. `PictogramSlotsChecks` (package `browser.theme`;
+four concrete ITs `ModernPictogramSlotsIT`, `ModernDarkPictogramSlotsIT`, `TablerPictogramSlotsIT`, `TablerDarkPictogramSlotsIT`) proves in real Chromium: each slot icon
+is a real Font Awesome glyph (`GlyphProbe`) and `aria-hidden`; the accessible names the browser computes (`getByRole(BUTTON, name, exact)`) are exactly the
+application's text or label; the icon-only dropdown opens unclipped; at 400px wide neither the page nor the card overflows horizontally; while the page renders
+no request goes to a non-loopback host (a request listener, with a denominator and the Font Awesome face as a positive control); the glyph of the icon-only button is centred in its content box (left inset equals right inset within 1px) and the glyph of the icon-only toggle sits no further from the caret than Bootstrap's own caret margin (derived from computed styles; corrective round, an icon-only control carries no `me-2`); and it saves screenshots of the
+card at 1280 and 400px to `React4J/docs/icons/<preset>-<light|dark>-<desktop|400>.png`. Avoid "Icon" in new showcase titles: the glyph card is located by "Icon Glyphs".
+The form sits in three untitled cards for the reason the slider fixture gives (a form's server-side context id derives from its card ancestors, kanban e71534a5).

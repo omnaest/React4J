@@ -21,6 +21,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import org.omnaest.react4j.component.form.upload.UploadChannel;
+import org.omnaest.react4j.domain.Icon;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.context.Context;
 import org.omnaest.react4j.domain.context.data.Data;
@@ -183,6 +184,17 @@ public interface Form extends UIComponent<Form>
         public ButtonFormElement attachTo(Document document);
 
         public ButtonFormElement withText(String text);
+
+        /**
+         * Shows an icon before the button's text. The icon is decorative ({@code aria-hidden}). A form button has no aria label, so an icon needs the
+         * visible text beside it: an icon with no text is rejected when the form renders ({@link IllegalStateException} naming
+         * {@code withText}).
+         *
+         * @param icon
+         *            the icon, or {@code null} for none
+         * @return this
+         */
+        public ButtonFormElement withIcon(Icon.StandardIcon icon);
 
         public ButtonFormElement withVariant(Variant variant);
 

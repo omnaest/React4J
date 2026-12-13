@@ -39,6 +39,19 @@ public interface Button extends UIComponent<Button>
      */
     public Button withAriaLabel(String ariaLabel);
 
+    /**
+     * Shows an icon before the button's text. The icon is decorative ({@code aria-hidden}) and rendered through the same single icon path as every
+     * other icon.
+     * <p>
+     * A button with an icon, <b>no visible text</b> and no {@link #withAriaLabel(String) aria label} is rejected when it renders
+     * ({@link IllegalStateException} naming {@code withAriaLabel}): an icon-only button must be named by the application.
+     *
+     * @param icon
+     *            the icon, or {@code null} for none
+     * @return this
+     */
+    public Button withIcon(Icon.StandardIcon icon);
+
     public Button onClick(EventHandler eventHandler);
 
     public static enum Style

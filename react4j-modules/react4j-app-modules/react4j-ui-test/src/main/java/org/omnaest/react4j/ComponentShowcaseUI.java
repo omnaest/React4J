@@ -30,6 +30,7 @@ import org.omnaest.react4j.component.form.upload.ByteArrayChannel;
 import org.omnaest.react4j.component.treetable.provider.TreeTableColumn;
 import org.omnaest.react4j.domain.Alert;
 import org.omnaest.react4j.domain.Badge;
+import org.omnaest.react4j.domain.Button;
 import org.omnaest.react4j.domain.Composite;
 import org.omnaest.react4j.domain.DropTarget;
 import org.omnaest.react4j.domain.DropTarget.DropEvent;
@@ -192,6 +193,17 @@ public class ComponentShowcaseUI
      * plan-372 R4-F: a progress bar whose minimum is not zero (10 to 20, at 15, so half full), kanban 998bb624
      */
     public static final String                  PROGRESS_RANGE_CARD_TITLE                    = "Progress Range";
+    /**
+     * plan-372 K6 (kanban 710e54b2): the icon slots of a Button (with text, and icon-only with an aria label), a Dropdown toggle (icon-only, MORE, with an aria
+     * label) and a form button, so that a browser test can check each icon is a real glyph, the accessible names, light and dark, and 400px. The title and the
+     * texts contain none of the substrings other browser tests locate by ("Icon", "Badge", "Button", "Alert", "Form", "Toggle", "Dropdown", "Table", ...).
+     */
+    public static final String                  PICTOGRAM_CARD_TITLE                         = "Pictogram Slots";
+    public static final String                  PICTOGRAM_TEXT_BUTTON_NAME                   = "Add entry";
+    public static final String                  PICTOGRAM_ICON_ONLY_LABEL                    = "Delete entry";
+    public static final String                  PICTOGRAM_MENU_LABEL                         = "Row actions";
+    public static final String                  PICTOGRAM_MENU_ITEM                          = "Rename row";
+    public static final String                  PICTOGRAM_FORM_BUTTON_NAME                   = "Save draft";
     /**
      * Hand-written literal SVGs (plan-265 S0 brief - preferred over pulling in a diagram renderer for a
      * measuring-instrument fixture). Each carries both a parseable {@code viewBox} AND its own
@@ -638,7 +650,49 @@ public class ComponentShowcaseUI
                                                                .withMinimum(10)
                                                                .withMaximum(20)
                                                                .withValue(15)
-                                                               .withRatioText()));
+                                                               .withRatioText()))
+                      // --- plan-372 K6: the icon slots of Button, Dropdown toggle and form button ---
+                      .addComponent(this.buildPictogramSlotsCard(factory));
+    }
+
+    private UIComponent<?> buildPictogramSlotsCard(UIComponentFactory factory)
+    {
+        // three untitled cards around the form: only a Card registers itself as a parent, so a form shares its server-side context id with every other form
+        // under the same number of cards (kanban e71534a5, NOT fixed); the validation card has one, the slider card two
+        // the three controls sit in one row (a horizontal stack, about 290px wide, so it fits a 400px phone); the form with its card wrappers is the row below
+        return factory.newCard()
+                      .withTitle(PICTOGRAM_CARD_TITLE)
+                      .withContent(factory.newStack()
+                                          .withDirection(Stack.Direction.VERTICAL)
+                                          .withGap(3)
+                                          .withContent(factory.newComposite()
+                                                              .addComponent(factory.newStack()
+                                                                                   .withDirection(Stack.Direction.HORIZONTAL)
+                                                                                   .withGap(2)
+                                                                                   .withContent(factory.newComposite()
+                                                                                                       .addComponent(factory.newButton()
+                                                                                                                            .withName(PICTOGRAM_TEXT_BUTTON_NAME)
+                                                                                                                            .withIcon(Icon.StandardIcon.ADD))
+                                                                                                       .addComponent(factory.newButton()
+                                                                                                                            .withStyle(Button.Style.DANGER)
+                                                                                                                            .withIcon(Icon.StandardIcon.DELETE)
+                                                                                                                            .withAriaLabel(PICTOGRAM_ICON_ONLY_LABEL))
+                                                                                                       .addComponent(factory.newDropdown()
+                                                                                                                            .withStyle(Dropdown.Style.SECONDARY)
+                                                                                                                            .withIcon(Icon.StandardIcon.MORE)
+                                                                                                                            .withAriaLabel(PICTOGRAM_MENU_LABEL)
+                                                                                                                            .addItem(item -> item.withText(PICTOGRAM_MENU_ITEM)))))
+                                                              .addComponent(factory.newCard()
+                                                                                   .withContent(factory.newCard()
+                                                                                                       .withContent(factory.newCard()
+                                                                                                                           .withContent(factory.newForm()
+                                                                                                                                               .withUIContext(this.createPictogramFormProvider())))))));
+    }
+
+    private UIContextAndDataConsumer<Form> createPictogramFormProvider()
+    {
+        return (form, uiContext, initialData) -> form.addButton(button -> button.withText(PICTOGRAM_FORM_BUTTON_NAME)
+                                                                                .withIcon(Icon.StandardIcon.CHECK));
     }
 
     private UIComponent<?> buildStatusLabelsCard(UIComponentFactory factory)

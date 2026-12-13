@@ -242,6 +242,29 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   omitting a child list from `getSubComponents` does NOT make a button test red; the walk matters for a child that registers only in `manageEventHandler`
   (a `DropTarget`), which is why that test has a drop target case beside the button one.
 
+- `Icon.withAriaLabel(String)`, `Button.withIcon(StandardIcon)`, `Dropdown.withIcon(StandardIcon)` / `Dropdown.withAriaLabel(String)`,
+  `Form.ButtonFormElement.withIcon(StandardIcon)` and thirty new `StandardIcon` constants (card `710e54b2`, plan-372 K6, section 20). All additive.
+  Criterion 2b: the new node fields (`IconNode.ariaLabel`, `ButtonNode.icon`, `DropdownNode.icon` / `ariaLabel`, `FormButtonNode.icon`) are
+  `@JsonInclude(NON_NULL)` and carry the Font Awesome key (the mapping lives only in `StandardIcon`), so the JSON of a component that does not use a slot
+  is byte-identical (pinned by `ButtonImplTest`, `DropdownImplTest`, `IconImplTest` and `ButtonFormElementImplTest`, which assert the field is absent).
+  Criterion 2a: only `Icon` has a static HTML renderer among these components (`Button`, `Dropdown` and the form register none), so the slots
+  reach exactly one renderer each, the client; the static markup of the standalone icon is written once, in `IconMarkup` (beside `IconImpl`; the slots have none, so it holds no slot helper), and the client's in
+  `renderIconElement` of `Icon.tsx`. Criterion 3: the vocabulary is total and injective (`StandardIconTest`, and the browser glyph guard
+  `ShowcaseCoverageChecks#testEveryStandardIconRendersARealGlyphFromTheFontAwesomeFace` over `StandardIcon.values()`). Criterion 4: no consumer-chosen
+  class or glyph name. **The icon-only rule** (the user's "icon-only buttons require an aria-label from the app"): a `Button` or `Dropdown` toggle with
+  an icon, no visible text and no aria label throws `IllegalStateException` at render naming `withAriaLabel` (`IconMarkup.requireNameWhenIconOnly`); a
+  form button has no aria label, so an icon there needs `withText`. **Also fixed:** `ButtonImpl` and `DropdownImpl` templating
+  (`asTemplateProvider`) used to drop the aria label; it now keeps it (a templated icon-only button would otherwise fail the rule).
+- **Accepted deviation from criterion 2a, plan-372 K6 (card `710e54b2`, user approval round 5 of the K plan): every icon is decorative by default
+  and the static icon follows the client.** Old output: client `<i class="fas fa-KEY">&nbsp;</i>`, static `<i class="fa fa-KEY"></i>` (and
+  `<i class="fa fa-"></i>` for an icon without a key). New output: client `<i class="fas fa-KEY" aria-hidden="true">&nbsp;</i>`; static
+  `<i class="fas fa-KEY" aria-hidden="true">&nbsp;</i>`, i.e. `fa` became `fas`, `aria-hidden="true"` was added, the client's `&nbsp;` was added, and an
+  icon without a key renders nothing, as on the client. An icon with `withAriaLabel("x")` renders `role="img" aria-label="x"` instead of
+  `aria-hidden` on both. It reaches every icon, because `Paragraph.addText(StandardIcon, ...)`, `UnsortedList.addText(StandardIcon, ...)` and the markdown
+  `[ICON:...]` directive all build an `Icon` through `newIcon()`. What callers see: nothing, the visible look is unchanged (`fas` is the style the client
+  always used and the `&nbsp;` only restores the space the client already showed); a screen reader no longer announces an icon that text already
+  describes. Pinned by `IconStaticRenderTest` (react4j-core, shown red against the old markup), `IconMarkupTest`, and `Icon.test.tsx` on the client.
+
 **Worked rejections** (fail at least one criterion, so each needed - and got - its own option evaluation):
 
 - `Modal.Size.FULLSCREEN` (a new enum member) - fails criterion 3: `toBootstrapToken()` would become

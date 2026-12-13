@@ -17,6 +17,7 @@ package org.omnaest.react4j.service.internal.nodes;
 
 import org.omnaest.react4j.domain.raw.Node;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class IconNode extends AbstractNode implements Node
@@ -26,6 +27,10 @@ public class IconNode extends AbstractNode implements Node
 
     @JsonProperty
     private String icon;
+
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String ariaLabel;
 
     @Override
     public String getType()
@@ -41,6 +46,17 @@ public class IconNode extends AbstractNode implements Node
     public IconNode setIcon(String icon)
     {
         this.icon = icon;
+        return this;
+    }
+
+    public String getAriaLabel()
+    {
+        return this.ariaLabel;
+    }
+
+    public IconNode setAriaLabel(String ariaLabel)
+    {
+        this.ariaLabel = ariaLabel;
         return this;
     }
 

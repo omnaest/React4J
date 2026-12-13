@@ -16,6 +16,7 @@ import org.omnaest.react4j.component.form.internal.renderer.node.element.validat
 import org.omnaest.react4j.component.form.internal.renderer.node.element.validation.ValidationMessageNode;
 import org.omnaest.react4j.domain.DataEventHandler;
 import org.omnaest.react4j.domain.DataEventHandler.MappedData;
+import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.context.Context;
 import org.omnaest.react4j.domain.context.data.Data;
@@ -27,6 +28,7 @@ import org.omnaest.react4j.domain.raw.Handler;
 import org.omnaest.react4j.domain.raw.Target;
 import org.omnaest.react4j.domain.rendering.components.HandlerEmitter;
 import org.omnaest.react4j.domain.rendering.components.RenderingProcessor;
+import org.omnaest.react4j.service.internal.component.IconMarkup;
 import org.omnaest.react4j.service.internal.handler.EventHandlerRegistry;
 import org.omnaest.react4j.service.internal.nodes.handler.ServerHandler;
 import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService;
@@ -39,6 +41,7 @@ import lombok.RequiredArgsConstructor;
 public class ButtonFormElementImpl extends AbstractFormElementImpl<ButtonFormElement> implements ButtonFormElement
 {
     private I18nText         text;
+    private StandardIcon     icon;
     private DataEventHandler eventHandler;
     private int              index;
     private boolean          outline  = false;
@@ -56,6 +59,8 @@ public class ButtonFormElementImpl extends AbstractFormElementImpl<ButtonFormEle
     @Override
     protected FormElementNode renderNode(RenderingProcessor renderingProcessor, FormElementNode node, Location location)
     {
+        IconMarkup.requireNameWhenIconOnly("Form button", this.icon != null, this.text != null ? this.text.getDefaultText() : null, null,
+                                           "withText(...) on this form button (it has no aria label)");
         Context dataContext = this.getEffectiveContext();
         Location buttonLocation = location.and("button[" + this.index + "]");
         Target target = Target.from(buttonLocation);
@@ -72,6 +77,7 @@ public class ButtonFormElementImpl extends AbstractFormElementImpl<ButtonFormEle
                                          .size(this.size)
                                          .variant(this.variant)
                                          .onClick(onClick)
+                                         .icon(this.icon != null ? this.icon.get() : null)
                                          .build())
                    .disabled(this.disabled)
                    .build();
@@ -81,6 +87,13 @@ public class ButtonFormElementImpl extends AbstractFormElementImpl<ButtonFormEle
     public ButtonFormElement withText(String text)
     {
         this.text = this.i18nTextMapper.apply(text);
+        return this;
+    }
+
+    @Override
+    public ButtonFormElement withIcon(StandardIcon icon)
+    {
+        this.icon = icon;
         return this;
     }
 

@@ -26,6 +26,26 @@ public interface Dropdown extends UIComponent<Dropdown>
 
     public Dropdown withStyle(Style style);
 
+    /**
+     * Shows an icon before the title on the toggle. The icon is decorative ({@code aria-hidden}). A toggle with an icon, <b>no title</b> and no
+     * {@link #withAriaLabel(String) aria label} is rejected when it renders ({@link IllegalStateException} naming {@code withAriaLabel}).
+     *
+     * @param icon
+     *            the icon, or {@code null} for none
+     * @return this
+     */
+    public Dropdown withIcon(Icon.StandardIcon icon);
+
+    /**
+     * An accessible name for the toggle, announced by a screen reader in place of its visible title. Needed for an icon-only toggle
+     * ({@code withIcon(MORE)} without a title).
+     *
+     * @param ariaLabel
+     *            the accessible name, or {@code null} to announce the title
+     * @return this
+     */
+    public Dropdown withAriaLabel(String ariaLabel);
+
     public Dropdown withPresentation(Presentation presentation);
 
     public Dropdown withDrop(Drop drop);

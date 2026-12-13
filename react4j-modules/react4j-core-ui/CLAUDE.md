@@ -48,7 +48,8 @@ static }` (equal to Bootstrap's default, needed because Tabler makes `.card-body
 
 ## Font Awesome Icon stylesheet (plan-277 section 8, kanban bcfd7e44)
 
-`Icon.tsx` emits `<i class="fas fa-<key>">`, which only renders with Font Awesome's own stylesheet. `public/css/fontawesome-free-all.min.css` is the file
+`Icon.tsx` emits `<i class="fas fa-<key>" aria-hidden="true">` (or `role="img" aria-label="..."` with a label; plan-372 K6), through the one function
+`renderIconElement` that the Button, Dropdown-toggle and form-button icon slots also call (`renderSlotIcon(key, textFollows)`: spaced by `me-2` only when visible text follows, so an icon-only control holds the bare glyph and it sits centred), and which only renders with Font Awesome's own stylesheet. `public/css/fontawesome-free-all.min.css` is the file
 `css/all.min.css` of `@fortawesome/fontawesome-free@5.13.0`, byte-identical (SHA-256 `876D023D...D84`, licence and hashes in the repository's
 `THIRD-PARTY-NOTICES.md`), linked from `public/index.html` ahead of `color.css`/`custom.css`. It sits directly in `public/css/` so that its
 `url(../webfonts/...)` resolves to the shipped `public/webfonts/` (a sub-directory would not resolve). It defines class selectors only (`.fa*`, `.sr-only`,
