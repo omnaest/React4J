@@ -127,6 +127,17 @@ no `aside` element, no `role="alert"`, unique ids, every `aria-labelledby` resol
 temporary test (not kept): 0 critical; serious only `document-title` (the test application serves an empty `<title>`); moderate `heading-order` on the tiles' `h3` (the
 untitled summary has no `h2` above them: a fixture artefact that K1's StatTile removes).
 
+### Structure lint dogfood (plan-372 slice K10d)
+
+`SectionFixtureLintChecks` (package `org.omnaest.react4j.sectionlint`, plain surefire, no browser; abstract, so surefire does not run it itself) fetches the real
+`GET /ui` of one `SectionWalkingSkeletonUI` profile through MockMvc over `MockApplication` (filters off) and asserts that `SectionStructureLint.findingsIn` returns
+exactly the findings the fixture was BUILT for, and that the served document holds sections (so an empty list means "clean", not "nothing read"). One concrete class
+per profile, each its own Spring context (the default root is created once per context): `SectionSetupScreenLintTest` (clean), `SectionLevelsFixtureLintTest`
+(clean), `SectionRolesFixtureLintTest` (clean), `SectionGapFixtureLintTest` (exactly one CARD_IN_SECTION: the section "Nested table" holds a Card directly, which that
+fixture needs in order to show a table inside a card keeps its look) and `SectionClampFixtureLintTest` (exactly DEEPER_THAN_LEVEL_3 at depths 4 and 5, which it is
+built to reach). A new Section fixture profile needs a class here; a fixture that is not clean on purpose states its findings, and one that was clean and starts
+reporting one is red.
+
 ## Skill staleness guard (plan-372 slice E1-G)
 
 `ReactUiSkillStalenessGuardTest` (package `org.omnaest.react4j.skill`, plain surefire, no browser) keeps the `/react4j-ui` skill

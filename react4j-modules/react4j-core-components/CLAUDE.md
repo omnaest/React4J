@@ -284,21 +284,6 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   (complete markup of level 2, level 3, the clamp, ids and labels at every level), the parity case `SectionNode#level` (now three deep: a `div.border-start`
   group on both renderers, one deep a card) and in `react4j-ui-test` `SectionLevelsChecks` / `SectionClampChecks` (computed padding, gap, surface, rule and
   heading sizes per level).
-- `Icon.withAriaLabel(String)`, `Button.withIcon(StandardIcon)`, `Dropdown.withIcon(StandardIcon)` / `Dropdown.withAriaLabel(String)`,
-  `Form.ButtonFormElement.withIcon(StandardIcon)` and thirty new `StandardIcon` constants (card `710e54b2`, plan-372 K6, section 20). All additive.
-  Criterion 2b: the new node fields (`IconNode.ariaLabel`, `ButtonNode.icon`, `DropdownNode.icon` / `ariaLabel`, `FormButtonNode.icon`) are
-  `@JsonInclude(NON_NULL)` and carry the Font Awesome key (the mapping lives only in `StandardIcon`), so the JSON of a component that does not use a slot
-  is byte-identical (pinned by `ButtonImplTest`, `DropdownImplTest`, `IconImplTest` and `ButtonFormElementImplTest`, which assert the field is absent).
-  Criterion 2a: only `Icon` has a static HTML renderer among these components (`Button`, `Dropdown` and the form register none), so the slots
-  reach exactly one renderer each, the client; the static markup of the standalone icon is written once, in `IconMarkup` (beside `IconImpl`; the slots have none, so it holds no slot helper), and the client's in
-  `renderIconElement` of `Icon.tsx`. Criterion 3: the vocabulary is total and injective (`StandardIconTest`, and the browser glyph guard
-  `ShowcaseCoverageChecks#testEveryStandardIconRendersARealGlyphFromTheFontAwesomeFace` over `StandardIcon.values()`). Criterion 4: no consumer-chosen
-  class or glyph name. **The icon-only rule** (the user's "icon-only buttons require an aria-label from the app"): a `Button` or `Dropdown` toggle with
-  an icon, no visible text and no aria label throws `IllegalStateException` at render naming `withAriaLabel` (`IconMarkup.requireNameWhenIconOnly`); a
-  form button has no aria label, so an icon there needs `withText`. **Also fixed:** `ButtonImpl` and `DropdownImpl` templating
-  (`asTemplateProvider`) used to drop the aria label; it now keeps it (a templated icon-only button would otherwise fail the rule).
-- **Accepted deviation from criterion 2a, plan-372 K6 (card `710e54b2`, user approval round 5 of the K plan): every icon is decorative by default
-  and the static icon follows the client.** Old output: client `<i class="fas fa-KEY">&nbsp;</i>`, static `<i class="fa fa-KEY"></i>` (and
 - `Section.withRole(Section.Role)` with `enum Role { GROUP, SUMMARY, DETAIL, ASIDE, WARNING, NOTE }` (plan-372 slice K10c, kanban `0cb23ff2`) - additive.
   Criterion 1: one method and one nested enum on `Section`, nothing existing changed. **Criterion 2a (on every renderer):** `Section` registers two render
   surfaces, the static HTML renderer (`SectionRenderer` + `section.html`) and `Section.tsx`; a section without a role, with `GROUP` and with `null` renders
@@ -323,6 +308,46 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   which needs the grid to know the role (a section cannot move itself inside a grid cell). Tests: `SectionLookTest`, `SectionImplTest`,
   `SectionRenderingTest` (complete markup per role at levels 1 to 3, unique ids and resolving labels with roles), and the browser sheet guards of
   `react4j-ui-test` (`SectionRolesChecks`).
+- `SectionStructureLint.findingsIn(String uiJson)` (public, with `SectionLintRule` and `SectionStructureFinding`, package `component.section.lint`) and the
+  render-time structure warning of `SectionRenderer` (plan-372 slice K10d, kanban `0cb23ff2`) - additive and advisory. Criterion 1: ONE new public helper type
+  with one static method, plus its two value types (the enum `SectionLintRule` with a one-line `remedy()`, the record `SectionStructureFinding(rule, path,
+  remedy)`), all in the feature sub-package `component.section.lint` (the section package root keeps its single entry point, P16; React4J has no
+  `PackageStructureTest`, so `/java-package-structure` was the authority); nothing was added to `Section`, `Page` or `UIComponentFactory`. **Criterion 2a and 2b:
+  no node field and no output changed**: the lint only reads. `SectionRenderer.render` now keeps the node it builds in a local, asks the lint, and returns that
+  same node; the warning is a log line, never an exception (the lint body is wrapped so that whatever fails in it is skipped at DEBUG). Pinned by
+  `SectionStructureLintOutputPinTest` in `react4j-core`: the node tree and the static markup of a tree that breaks every rule equal goldens
+  (`src/test/resources/section/lint/bad-tree.json|html`) captured from the renderer BEFORE the lint existed (regenerate only deliberately, with
+  `-Dsection.lint.capture=<dir>`); shown red by a mutation that changed one node field. **The three rules are written once**, as predicates over primitives in
+  `SectionStructureRules` (`component.section.internal`): `isCardInSection(childNodeType)`, `isSummaryNotFirst(roleName, indexInParentContent)` and
+  `isDeeperThanLevel3(level)`. Both walkers call them and nothing else decides: the render-time warning reads the level `levelOf` computed, its position from its
+  own location (the pair `content` / `component<N>` before its own `section` segment, `SectionRenderer.indexInParentContent`; a section in an `actions` list, a
+  card, a composite or alone has no position and is never "not first"; only Page and Section locate children under `content`) and the types of the nodes it
+  rendered, and the helper reads `level`, `role` and the `content` list from the JSON of `GET /ui` (the document root is `$`, a real body starts `$/root/body/
+  elements/0`). The card type string `CARD` is pinned against the real `CardNode` (`SectionStructureRulesTest`), the `SECTION` and `PAGE` strings the helper keys
+  on are read from the real node classes in `SectionStructureLintTest`. **Log line**: WARN, `Section structure <RULE> at <location joined by />: <remedy>`, from
+  `SectionStructureWarnings` (`internal.renderer`), once per (rule, location) per JVM through a memo of at most 1024 pairs (least recently used forgotten first, a
+  forgotten pair is merely logged once more; `forgetAll()` exists for tests). A card is reported at ITS OWN location (the section's `content/component<N>`), the
+  other two at the section. Criterion 3: the one new vocabulary, `SectionLintRule`, is a test-helper vocabulary with no mapping to markup. Criterion 4: no CSS, no
+  class. Tests: `SectionStructureRulesTest`, `SectionStructureLintTest` (each rule fires for its case and not for the near misses: a Text and a nested Section
+  child, SUMMARY at index 0 or in an `actions` list, level 3; malformed JSON throws `IllegalArgumentException`), `SectionStructureWarningsTest` (position and memo);
+  in `react4j-core` `SectionStructureLintRenderingTest` (a real log appender through the real pipeline: one WARN per finding, once across two renders, none for a
+  clean tree, and the lines agree with the helper's findings), `SectionStructureLintEndToEndTest` (the helper over the real `GET /ui` body, bad screen and
+  clean screen) and the shared trees `SectionLintTrees`; in `react4j-ui-test` the dogfood `SectionFixtureLintChecks` subclasses (see that module's CLAUDE.md).
+- `Icon.withAriaLabel(String)`, `Button.withIcon(StandardIcon)`, `Dropdown.withIcon(StandardIcon)` / `Dropdown.withAriaLabel(String)`,
+  `Form.ButtonFormElement.withIcon(StandardIcon)` and thirty new `StandardIcon` constants (card `710e54b2`, plan-372 K6, section 20). All additive.
+  Criterion 2b: the new node fields (`IconNode.ariaLabel`, `ButtonNode.icon`, `DropdownNode.icon` / `ariaLabel`, `FormButtonNode.icon`) are
+  `@JsonInclude(NON_NULL)` and carry the Font Awesome key (the mapping lives only in `StandardIcon`), so the JSON of a component that does not use a slot
+  is byte-identical (pinned by `ButtonImplTest`, `DropdownImplTest`, `IconImplTest` and `ButtonFormElementImplTest`, which assert the field is absent).
+  Criterion 2a: only `Icon` has a static HTML renderer among these components (`Button`, `Dropdown` and the form register none), so the slots
+  reach exactly one renderer each, the client; the static markup of the standalone icon is written once, in `IconMarkup` (beside `IconImpl`; the slots have none, so it holds no slot helper), and the client's in
+  `renderIconElement` of `Icon.tsx`. Criterion 3: the vocabulary is total and injective (`StandardIconTest`, and the browser glyph guard
+  `ShowcaseCoverageChecks#testEveryStandardIconRendersARealGlyphFromTheFontAwesomeFace` over `StandardIcon.values()`). Criterion 4: no consumer-chosen
+  class or glyph name. **The icon-only rule** (the user's "icon-only buttons require an aria-label from the app"): a `Button` or `Dropdown` toggle with
+  an icon, no visible text and no aria label throws `IllegalStateException` at render naming `withAriaLabel` (`IconMarkup.requireNameWhenIconOnly`); a
+  form button has no aria label, so an icon there needs `withText`. **Also fixed:** `ButtonImpl` and `DropdownImpl` templating
+  (`asTemplateProvider`) used to drop the aria label; it now keeps it (a templated icon-only button would otherwise fail the rule).
+- **Accepted deviation from criterion 2a, plan-372 K6 (card `710e54b2`, user approval round 5 of the K plan): every icon is decorative by default
+  and the static icon follows the client.** Old output: client `<i class="fas fa-KEY">&nbsp;</i>`, static `<i class="fa fa-KEY"></i>` (and
   `<i class="fa fa-"></i>` for an icon without a key). New output: client `<i class="fas fa-KEY" aria-hidden="true">&nbsp;</i>`; static
   `<i class="fas fa-KEY" aria-hidden="true">&nbsp;</i>`, i.e. `fa` became `fas`, `aria-hidden="true"` was added, the client's `&nbsp;` was added, and an
   icon without a key renders nothing, as on the client. An icon with `withAriaLabel("x")` renders `role="img" aria-label="x"` instead of

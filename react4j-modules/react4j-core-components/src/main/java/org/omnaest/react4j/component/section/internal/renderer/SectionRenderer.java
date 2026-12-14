@@ -4,11 +4,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.omnaest.react4j.component.section.Section;
+import org.omnaest.react4j.component.section.internal.SectionStructureRules;
 import org.omnaest.react4j.component.section.internal.renderer.node.SectionNode;
+import org.omnaest.react4j.component.section.lint.SectionLintRule;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.context.data.Data;
@@ -28,6 +32,9 @@ import org.omnaest.utils.MapperUtils;
 import org.omnaest.utils.functional.Provider;
 import org.omnaest.utils.template.TemplateUtils;
 import org.omnaest.utils.template.TemplateUtils.PreparableTemplateProcessor;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import lombok.RequiredArgsConstructor;
 
@@ -56,6 +63,13 @@ public class SectionRenderer implements UIComponentRenderer
     private static final String ACTIONS_SEGMENT = "actions";
     private static final String CONTENT_SEGMENT = "content";
     private static final String HEADING_PREFIX  = "react4j-section-heading-";
+
+    /**
+     * The segment {@code ChildLocationSupport#indexedChildLocation} gives a child: {@code component} and its index
+     */
+    private static final Pattern INDEXED_CHILD  = Pattern.compile("component(\\d+)");
+
+    private static final Logger  LOG            = LoggerFactory.getLogger(SectionRenderer.class);
 
     /**
      * What a section looks like: the ONE total mapping from (level, role) to markup of the static renderer ({@code Section.tsx} holds the same table, and both
@@ -264,13 +278,73 @@ public class SectionRenderer implements UIComponentRenderer
     @Override
     public Node render(RenderingProcessor renderingProcessor, Location location, Optional<Data> data)
     {
-        return new SectionNode().setLevel(levelOf(location))
-                                .setRole(this.role == null || this.role == Section.Role.GROUP ? null : this.role.name())
-                                .setHeadingId(this.title == null ? null : headingIdOf(location))
-                                .setTitle(this.resolve(this.title, location))
-                                .setSubtitle(this.resolve(this.subtitle, location))
-                                .setActions(this.actions.isEmpty() ? null : this.renderChildren(renderingProcessor, location, ACTIONS_SEGMENT, this.actions))
-                                .setContent(this.renderChildren(renderingProcessor, location, CONTENT_SEGMENT, this.content));
+        int level = levelOf(location);
+        SectionNode node = new SectionNode().setLevel(level)
+                                            .setRole(this.role == null || this.role == Section.Role.GROUP ? null : this.role.name())
+                                            .setHeadingId(this.title == null ? null : headingIdOf(location))
+                                            .setTitle(this.resolve(this.title, location))
+                                            .setSubtitle(this.resolve(this.subtitle, location))
+                                            .setActions(this.actions.isEmpty() ? null
+                                                    : this.renderChildren(renderingProcessor, location, ACTIONS_SEGMENT, this.actions))
+                                            .setContent(this.renderChildren(renderingProcessor, location, CONTENT_SEGMENT, this.content));
+        this.warnAboutStructure(location, level, node.getContent());
+        return node;
+    }
+
+    /**
+     * The render-time half of the structure lint (plan-372 K10d): logs one WARN per finding, once per JVM and location (see {@link SectionStructureWarnings}).
+     * It reads the level it was given, its own position (from its location) and the types of the nodes it rendered, and asks the predicates of
+     * {@link SectionStructureRules}, the ones the test helper {@code SectionStructureLint} asks of the JSON. Advisory: it never throws and it does not touch the
+     * node, so the output is the one the section has without the lint.
+     */
+    private void warnAboutStructure(Location location, int level, List<Node> renderedContent)
+    {
+        try
+        {
+            if (SectionStructureRules.isDeeperThanLevel3(level))
+            {
+                SectionStructureWarnings.warnOnce(SectionLintRule.DEEPER_THAN_LEVEL_3, location);
+            }
+            if (SectionStructureRules.isSummaryNotFirst(this.role == null ? null : this.role.name(), indexInParentContent(location)))
+            {
+                SectionStructureWarnings.warnOnce(SectionLintRule.SUMMARY_NOT_FIRST, location);
+            }
+            for (int index = 0; index < renderedContent.size(); index++)
+            {
+                Node child = renderedContent.get(index);
+                if (child != null && SectionStructureRules.isCardInSection(child.getType()))
+                {
+                    SectionStructureWarnings.warnOnce(SectionLintRule.CARD_IN_SECTION, childLocation(location, CONTENT_SEGMENT, index));
+                }
+            }
+        }
+        catch (RuntimeException e)
+        {
+            // the lint is advisory: whatever goes wrong in it must never fail a render
+            LOG.debug("the section structure lint failed and was skipped", e);
+        }
+    }
+
+    /**
+     * The position of the section in the {@code content} list of its parent, read from its location: the segments before its own are the pair
+     * {@code content} / {@code component<N>}. Only a page and a section locate their children under {@code content}, so the pair identifies a block of a page
+     * or a section; a section anywhere else (an {@code actions} list, a card, no pair at all) has no position, and so is never "not first".
+     */
+    static int indexInParentContent(Location location)
+    {
+        List<String> segments = Optional.ofNullable(location)
+                                        .map(Location::get)
+                                        .orElse(Collections.emptyList());
+        int size = segments.size();
+        if (size >= 3 && SEGMENT.equals(segments.get(size - 1)) && CONTENT_SEGMENT.equals(segments.get(size - 3)))
+        {
+            Matcher matcher = INDEXED_CHILD.matcher(segments.get(size - 2));
+            if (matcher.matches())
+            {
+                return Integer.parseInt(matcher.group(1));
+            }
+        }
+        return SectionStructureRules.NO_CONTENT_INDEX;
     }
 
     private I18nTextValue resolve(I18nText text, Location location)
