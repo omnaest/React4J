@@ -1682,6 +1682,195 @@
       }
     },
     {
+      "key" : "EmptyStateNode#icon",
+      "classification" : "BOTH",
+      "selector" : "span.react4j-empty-state-icon i.fa-plus[aria-hidden=\"true\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "EMPTYSTATE",
+                "icon" : "plus",
+                "title" : {
+                  "DEFAULT" : "zqtitle",
+                  "en-US" : "zqtitle"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "EMPTYSTATE",
+                "title" : {
+                  "DEFAULT" : "zqtitle",
+                  "en-US" : "zqtitle"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "EmptyStateNode#text",
+      "classification" : "BOTH",
+      "selector" : "p.react4j-empty-state-text.text-body-secondary",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "EMPTYSTATE",
+                "title" : {
+                  "DEFAULT" : "zqtitle",
+                  "en-US" : "zqtitle"
+                },
+                "text" : {
+                  "DEFAULT" : "zqtext",
+                  "en-US" : "zqtext"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "EMPTYSTATE",
+                "title" : {
+                  "DEFAULT" : "zqtitle",
+                  "en-US" : "zqtitle"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "EmptyStateNode#title",
+      "classification" : "BOTH",
+      "selector" : "p.react4j-empty-state-title",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "EMPTYSTATE",
+                "title" : {
+                  "DEFAULT" : "zqtitle",
+                  "en-US" : "zqtitle"
+                },
+                "text" : {
+                  "DEFAULT" : "zqtext",
+                  "en-US" : "zqtext"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "EMPTYSTATE",
+                "text" : {
+                  "DEFAULT" : "zqtext",
+                  "en-US" : "zqtext"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "key" : "GridContainerNode#unlimitedColumns",
       "classification" : "BOTH",
       "selector" : "div.unlimited-columns",

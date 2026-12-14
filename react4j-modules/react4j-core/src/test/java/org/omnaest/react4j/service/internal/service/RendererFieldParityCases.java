@@ -403,6 +403,26 @@ final class RendererFieldParityCases
                                              .withValue("zqvalue")
                                              .withCaption("zqcaption")));
 
+        // --- plan-372 K5: the three own fields of EmptyState (the action is STRUCTURAL: it holds a child node)
+        cases.add(selector("EmptyStateNode#icon", "span.react4j-empty-state-icon i.fa-plus[aria-hidden=\"true\"]", //
+                           factory -> factory.newEmptyState()
+                                             .withTitle("zqtitle")
+                                             .withIcon(StandardIcon.ADD),
+                           factory -> factory.newEmptyState()
+                                             .withTitle("zqtitle")));
+        cases.add(selector("EmptyStateNode#title", "p.react4j-empty-state-title", //
+                           factory -> factory.newEmptyState()
+                                             .withText("zqtext")
+                                             .withTitle("zqtitle"),
+                           factory -> factory.newEmptyState()
+                                             .withText("zqtext")));
+        cases.add(selector("EmptyStateNode#text", "p.react4j-empty-state-text.text-body-secondary", //
+                           factory -> factory.newEmptyState()
+                                             .withTitle("zqtitle")
+                                             .withText("zqtext"),
+                           factory -> factory.newEmptyState()
+                                             .withTitle("zqtitle")));
+
         // --- the plan-320 S13 fields outside those three components
         cases.add(selector("JumbotronNode#fullWidth", "div.jumbotron-fluid", //
                            factory -> factory.newJumboTron()

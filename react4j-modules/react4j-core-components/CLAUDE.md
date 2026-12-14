@@ -382,6 +382,26 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   controls for each property (shown red first on Tabler: ratio 1.0). A new member without an entry in its `INTENT` map fails. Pinned by `TextStaticRenderTest` and the parity case
   `TextNode#style` (LEAD, now BOTH instead of BASELINE).
 
+- `EmptyState` / `UIComponentFactory#newEmptyState()` (plan-372 slice K5, kanban `b01805a5`, section 26) - a new type plus one new factory method, so criterion 1
+  holds trivially and criterion 2 has no prior output. Package `component.emptystate` (public `EmptyState`), `...internal` (`EmptyStateImpl`) and
+  `...internal.renderer` (`EmptyStateRenderer`, node `EmptyStateNode`), the layout of `component.section`; the template is `empty_state.html` (line 1 is
+  literal text, the template trap). `withIcon(StandardIcon)`, `withTitle`, `withText` and `withAction(UIComponent)`: `null` unsets an icon or a text, a `null`
+  action is IGNORED (an action already set stays) and a second `withAction` replaces the first (an empty state offers one way out). Node `EMPTYSTATE`:
+  `{"type","icon","title","text","action"}`, every field but `type` `@JsonInclude(NON_NULL)` so ABSENT when unset, `icon` the Font Awesome key and `action` the
+  rendered child node; the node is the contract of `EmptyState.tsx`. Criterion 3 and 4 do not apply: no enum, no consumer class. Markup, written once in the
+  template and once in `EmptyState.tsx` and pinned on both (`EmptyStateRenderingTest`, `EmptyState.test.tsx`): root `div.react4j-empty-state.d-flex.flex-column.align-items-center.text-center.gap-2.py-4.px-3`
+  (no surface of its own: it sits in a Section or a Card), an optional `span.react4j-empty-state-icon.text-body-secondary.fs-2` around the decorative icon
+  (`i.fas.fa-<key>.react4j-empty-state-glyph[aria-hidden]`, written by `IconMarkup.decorated` and `renderIconElement(key, null, "react4j-empty-state-glyph")`; the glyph
+  class is an unstyled hook that exists only because `decorated` demands a class), `p.react4j-empty-state-title.fs-5.fw-semibold.m-0`,
+  `p.react4j-empty-state-text.text-body-secondary.m-0` and `div.react4j-empty-state-action.mt-2`. Each part is emitted only when set. **The action is the one
+  child and is located under `action/component0`** (`EmptyStateRenderer.actionLocation`, used identically by `render` and `getSubComponents`, the Page and
+  Section two-list precedent): pinned by the real `GET /ui` + `POST /ui/event` test `EmptyStateEventSeamEndToEndTest` (package `emptystateeventseam`, outside the
+  `@EnableReactUI` scan), in which the action button and a sibling button each fire their own handler. The same trap as for Page: a `Button` registers its handler
+  when it RENDERS, so omitting the action from `getSubComponents` would not turn that test red; the walk matters for an action that registers only in
+  `manageEventHandler`. The parity cases are `EmptyStateNode#icon|title|text` (BOTH) and `EmptyStateNode#action` is STRUCTURAL. The static render of an action whose
+  component registers no HTML renderer follows `NodeRenderingProcessor` (a `Button` has none), so a static empty state shows the action only for components that
+  have a static form. Tabler redefines `fs-N`, so `react4j-tabler.scss` sizes the icon and the title hooks (`EmptyStateChecks` in `react4j-ui-test`).
+
 **Worked rejections** (fail at least one criterion, so each needed - and got - its own option evaluation):
 
 - `Modal.Size.FULLSCREEN` (a new enum member) - fails criterion 3: `toBootstrapToken()` would become

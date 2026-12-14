@@ -145,6 +145,19 @@ and top-aligned items: 104.4 against 82.9px on TABLER). **Screenshots**: `Sectio
 and dark (stock dark too), at 1280 and 400, and over the tones fixture on MODERN light and TABLER dark, with a temporary test (not kept): 0 critical, and the only finding is the serious
 `document-title` (the test application serves an empty `<title>`); the K10c moderate `heading-order` on the tiles is gone. `StatTileTonesFixtureLintTest` is the K10d dogfood class for the tones fixture (clean).
 
+### Empty state: fixture and sheet guards (plan-372 slice K5, kanban b01805a5)
+
+A further additional profile of the same provider, **`emptyStateFixture`** (`SectionWalkingSkeletonUI#emptyStateFixture`), serves a WIDE Page "Monitoring" with the level 1 section "Pumps" whose content is an
+`EmptyState`: ADD icon, title "No pumps yet", text "Add a pump to start monitoring it." and a primary "Add pump" button as the action. `EmptyStateChecks`
+(`EmptyState{Modern,ModernDark,Tabler,TablerDark,Stock}IT`; stock checks its dark mode through `data-bs-theme` and writes no screenshots) is the sheet guard of the defect class "a Bootstrap utility
+class React4J maps must produce its intended effect on every served sheet", at 1280 and 400: **the icon is larger than the title and the title larger than the text, the title is at least 1.15x the body font,
+the muted text contrasts at least 4.5:1 with its surface, and the block and each of its parts are centred within 1px of the centre of their container**; the action is a real button with its name. Measured: see
+"EmptyState client" in `react4j-core-ui/CLAUDE.md` (MODERN and stock icon 32 / 24.8px, title 20px, text 16px; TABLER 24 / 20 / 14px; text contrast 5.28 light and 7.28 dark on MODERN, 6.84 and 7.28 on stock,
+4.96 and 7.32 on TABLER). Every limb has a negative control in the same class (an icon and a title at 0.5rem, a title and an icon at the body size, text in the surface colour, items aligned to the start, a block at half width).
+**The guard was first red on TABLER** (both ITs: title 12px, not larger than the 14px text and under 1.15x the body, with the two hook rules in `react4j-tabler.scss` neutralised) and green with them; MODERN and stock
+passed unchanged. Screenshots: `React4J/docs/emptystate/empty-<modern|tabler>-<light|dark>-<1280|400>.png`. `EmptyStateFixtureLintTest` is the K10d dogfood class for this fixture (clean). Axe-core 4.7.0 was
+run over the fixture on all presets, light and dark (stock dark too), at 1280 and 400 with a temporary test (not kept): 0 critical, and the only finding is the serious `document-title` (the test application serves an empty `<title>`).
+
 ### Structure lint dogfood (plan-372 slice K10d)
 
 `SectionFixtureLintChecks` (package `org.omnaest.react4j.sectionlint`, plain surefire, no browser; abstract, so surefire does not run it itself) fetches the real

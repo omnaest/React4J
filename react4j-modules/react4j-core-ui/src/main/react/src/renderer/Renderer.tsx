@@ -70,6 +70,7 @@ import { StreamingText, StreamingTextNode } from "./components/StreamingText";
 import { Page, PageNode } from "./components/Page";
 import { Section, SectionNode } from "./components/Section";
 import { StatTile, StatTileNode } from "./components/StatTile";
+import { EmptyState, EmptyStateNode } from "./components/EmptyState";
 
 export interface Node {
     target: Target;
@@ -376,6 +377,9 @@ export class Renderer {
             }
             else if (node.type === StatTile.TYPE) {
                 return <StatTile node={node as StatTileNode} />
+            }
+            else if (node.type === EmptyState.TYPE) {
+                return <EmptyState node={node as EmptyStateNode} />
             }
             else {
                 console.log("Invalid node " + node.type);

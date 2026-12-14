@@ -56,3 +56,15 @@
 .react4j-stat-tile-value {
   font-size: tabler.$h1-font-size !important;
 }
+// 7. The EmptyState (plan-372 K5) carries Bootstrap's 'fs-2' on the icon wrapper and 'fs-5' on the title (hook classes 'react4j-empty-state-icon' and
+//    'react4j-empty-state-title'). Tabler redefines the 'fs-N' scale (the same class of defect as items 2 and 6): its fs-2 is 1.25rem (17.5px) and its fs-5
+//    0.75rem (10.5px) against a 14px body, so the title would be SMALLER than the text under it and the icon would not out-size the title. Size the hooks from
+//    Tabler's own headings: the title from $h2 (20px, 1.43 times the body), the icon from $h1 (24px), so that icon > title > text holds on this sheet as it does
+//    on the others (guarded by EmptyStateChecks). '!important' only beats the '.fs-N' utilities, which carry it.
+.react4j-empty-state-icon {
+  font-size: tabler.$h1-font-size !important;
+}
+
+.react4j-empty-state-title {
+  font-size: tabler.$h2-font-size !important;
+}

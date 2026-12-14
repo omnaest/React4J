@@ -112,6 +112,7 @@ final class RendererFieldParityClassification
         both(declared, "IconNode#icon", "IconNode#ariaLabel");
         both(declared, "TextNode#style");
         both(declared, "StatTileNode#label", "StatTileNode#value", "StatTileNode#caption", "StatTileNode#icon", "StatTileNode#tone");
+        both(declared, "EmptyStateNode#icon", "EmptyStateNode#title", "EmptyStateNode#text");
 
         // STRUCTURAL: documented as not applicable to the static render (the javadoc is the reason, not this list)
         structural(declared, "documented structural difference of the static render, not a missing field: GridContainer.Cell#withColumnSpan javadoc. The static "
@@ -142,7 +143,7 @@ final class RendererFieldParityClassification
                    "OrderedListNode#elements", "PaddingContainerNode#content", "PaginationNode#entries", "ParagraphNode#elements", "PendingContentNode#content",
                    "RatioContainerNode#content", "ScrollbarContainerNode#content", "SizedContainerNode#content", "StackNode#content", "TableNode#rows",
                    "TableNode.CellNode#content", "TableNode.RowNode#cells", "UnsortedListNode#elements", "ListViewElementNode#content",
-                   "PushRerenderingContainerNode#content", "PageNode#actions", "PageNode#content", "SectionNode#actions", "SectionNode#content");
+                   "PushRerenderingContainerNode#content", "PageNode#actions", "PageNode#content", "SectionNode#actions", "SectionNode#content", "EmptyStateNode#action");
 
         // STRUCTURAL: a nested object. The object itself renders nothing; its own properties are inventoried (and classified) under the nested class
         structural(declared, "nested object: the property only holds TableNode.OptionsNode, whose own properties are inventoried and classified under that class", "TableNode#options");

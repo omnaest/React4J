@@ -19,6 +19,7 @@ import java.util.List;
 
 import org.omnaest.react4j.component.anker.Anker;
 import org.omnaest.react4j.component.ankerbutton.AnkerButton;
+import org.omnaest.react4j.component.emptystate.EmptyState;
 import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.listview.ListView;
 import org.omnaest.react4j.component.master.MasterDetails;
@@ -73,6 +74,14 @@ public interface UIComponentFactory
      * @return
      */
     public StatTile newStatTile();
+
+    /**
+     * An empty state: what a list, a table or a section shows when there is nothing to show yet. An optional icon, a title, a text and one action.
+     *
+     * @see EmptyState
+     * @return
+     */
+    public EmptyState newEmptyState();
 
     public Table newTable();
 
