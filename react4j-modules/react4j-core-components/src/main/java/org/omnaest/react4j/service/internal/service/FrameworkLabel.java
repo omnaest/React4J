@@ -69,7 +69,11 @@ public enum FrameworkLabel
     /** The ratio option that fits the diagram. */
     DIAGRAM_FIT("diagramFit", "Fit (100%)"),
     /** The ratio option shown while the zoom matches no fixed ratio. */
-    DIAGRAM_CUSTOM("diagramCustom", "Custom");
+    DIAGRAM_CUSTOM("diagramCustom", "Custom"),
+    /** The accessible name of a password input's visibility toggle while the password is hidden (pressing it shows the password). */
+    SHOW_PASSWORD("showPassword", "Show password"),
+    /** The accessible name of a password input's visibility toggle while the password is shown (pressing it hides the password). */
+    HIDE_PASSWORD("hidePassword", "Hide password");
 
     private static final UILocale SOURCE_LOCALE = UILocale.of(Locale.ENGLISH);
 

@@ -89,6 +89,16 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
     public static final String                 EMPTY_STATE_TEXT          = "Add a pump to start monitoring it.";
     public static final String                 EMPTY_STATE_ACTION        = "Add pump";
 
+    /**
+     * Together with {@link #PROFILE}: serve {@link #buttonRowFixture}, a narrow sign-in page whose form has two password inputs with a visibility toggle and a
+     * button row of two buttons, the second of which marks the first password invalid (plan-372 K4, {@code FormButtonRowChecks}).
+     */
+    public static final String                 BUTTON_ROW_PROFILE        = "formButtonRowFixture";
+    public static final String                 BUTTON_ROW_PAGE_TITLE     = "Sign in";
+    public static final String                 BUTTON_ROW_CANCEL         = "Cancel";
+    public static final String                 BUTTON_ROW_SUBMIT         = "Sign in";
+    public static final String                 BUTTON_ROW_INVALID_TEXT   = "The password is wrong";
+
     public static final int                    CLAMP_DEPTH               = 5;
     public static final String                 ROLES_PAGE_TITLE          = "Operations";
     public static final java.util.List<String> ROLES_TILE_LABELS         = java.util.List.of("Online", "Alerts", "Flow", "Uptime");
@@ -164,6 +174,10 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
         else if (this.environment.acceptsProfiles(Profiles.of(TONES_PROFILE)))
         {
             reactUI.addNewComponent(this::tonesFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(BUTTON_ROW_PROFILE)))
+        {
+            reactUI.addNewComponent(this::buttonRowFixture);
         }
         else if (this.environment.acceptsProfiles(Profiles.of(EMPTY_STATE_PROFILE)))
         {
@@ -394,6 +408,44 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
                                                                             .withTitle(ROLES_DETAIL_TITLE)
                                                                             .addContent(factory.newText()
                                                                                                .addText(ROLES_DETAIL_TEXT))));
+    }
+
+    /**
+     * A narrow sign-in page: one section holding a form with two password inputs (each with a visibility toggle, the first with a help text) and a button row of
+     * two buttons, "Cancel" then "Sign in". "Sign in" answers with a validation message on the first password, so the group's feedback can be looked at.
+     */
+    private Page buttonRowFixture(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.NARROW)
+                      .withTitle(BUTTON_ROW_PAGE_TITLE)
+                      .addSection(section -> section.addContent(factory.newForm()
+                                                                       .withButtonRow()
+                                                                       .withUIContext((form, uiContext, initialData) -> this.fillButtonRowForm(form, uiContext.getFirstDocument()))));
+    }
+
+    private void fillButtonRowForm(Form form, Document document)
+    {
+        Document.Field password = document.getField(PASSWORD_FIELD);
+        form.addInputField(input -> input.attachToField(password)
+                                         .withLabel(PASSWORD_LABEL)
+                                         .withDescription(PASSWORD_SUBTITLE)
+                                         .withType(Form.InputFormElement.InputType.PASSWORD)
+                                         .withVisibilityToggle());
+        form.addInputField(input -> input.attachToField(document.getField(CONFIRMATION_FIELD))
+                                         .withLabel(CONFIRMATION_LABEL)
+                                         .withType(Form.InputFormElement.InputType.PASSWORD)
+                                         .withVisibilityToggle());
+        form.addButton(button -> button.withText(BUTTON_ROW_CANCEL)
+                                       .withVariant(Form.ButtonFormElement.Variant.SECONDARY)
+                                       .onClick((data, context) -> data));
+        form.addButton(button -> button.withText(BUTTON_ROW_SUBMIT)
+                                       .withVariant(Form.ButtonFormElement.Variant.PRIMARY)
+                                       .onClick((data, messaging, context) ->
+                                       {
+                                           messaging.addValidationMessage(password, Form.ValidationMessageType.INVALID, BUTTON_ROW_INVALID_TEXT);
+                                           return data;
+                                       }));
     }
 
     /**

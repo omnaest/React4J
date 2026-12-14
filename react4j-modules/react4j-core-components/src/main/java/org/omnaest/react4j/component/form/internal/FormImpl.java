@@ -221,6 +221,13 @@ public class FormImpl extends AbstractUIComponent<Form> implements Form
     }
 
     @Override
+    public Form withButtonRow()
+    {
+        this.data.buttonRow(true);
+        return this;
+    }
+
+    @Override
     public Form withResponsiveness(boolean responsive)
     {
         this.data.responsive(responsive);

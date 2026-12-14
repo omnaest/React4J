@@ -117,6 +117,39 @@ public class FormRendererImplTest
         assertTrue(this.eventHandlerRegistry.handlers.isEmpty(), "and must register no handler for a target it never emits");
     }
 
+    private com.fasterxml.jackson.databind.JsonNode json(FormNode formNode) throws Exception
+    {
+        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper().disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS);
+        return mapper.readTree(mapper.writeValueAsString(formNode));
+    }
+
+    /** plan-372 K4 AC1: the node of a form that never asked for a button row has no {@code buttonRow} key at all, not even a false or null one. */
+    @Test
+    public void testAFormWithoutAButtonRowCarriesNoButtonRowKeyInItsJson() throws Exception
+    {
+        FormNode formNode = (FormNode) this.newRenderer(this.formDataWithoutOnChangeHandler()).render(null, Location.of("form"), Optional.empty());
+
+        assertNull(formNode.getButtonRow());
+        assertEquals(false, this.json(formNode)
+                                .has("buttonRow"));
+    }
+
+    /** plan-372 K4 AC1: a form that asked for a button row serializes {@code "buttonRow":true}. */
+    @Test
+    public void testAFormWithAButtonRowCarriesButtonRowTrueInItsJson() throws Exception
+    {
+        FormData formData = FormData.builder()
+                                    .document(new FakeDocument())
+                                    .buttonRow(true)
+                                    .build();
+
+        FormNode formNode = (FormNode) this.newRenderer(formData).render(null, Location.of("form"), Optional.empty());
+
+        assertEquals(true, this.json(formNode)
+                               .get("buttonRow")
+                               .booleanValue());
+    }
+
     /**
      * THE other direction, and the one that stops this becoming "onChange never works": a form that DID call
      * {@code Form.onChange(...)} must still emit a routable {@link ServerHandler}.

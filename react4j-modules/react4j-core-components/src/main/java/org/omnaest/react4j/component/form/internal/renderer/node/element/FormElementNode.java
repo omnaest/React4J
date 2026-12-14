@@ -3,6 +3,7 @@ package org.omnaest.react4j.component.form.internal.renderer.node.element;
 import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Handler;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.Builder;
@@ -74,6 +75,22 @@ public class FormElementNode
 
         @JsonProperty
         private Handler       submitOnEnter;
+
+        /** {@code true} for a password input with a show/hide toggle (InputFormElement#withVisibilityToggle); absent (not serialized) otherwise. */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private Boolean       visibilityToggle;
+
+        /** The accessible name of the toggle while the password is hidden (framework label SHOW_PASSWORD); absent without a toggle. */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private I18nTextValue showLabel;
+
+        /** The accessible name of the toggle while the password is shown (framework label HIDE_PASSWORD); absent without a toggle. */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private I18nTextValue hideLabel;
+
     }
 
     public String getType()

@@ -23,6 +23,8 @@ public class FormData
 
     private boolean                     inlineControls;
 
+    private boolean                     buttonRow;
+
     private Document                    document;
 
     private DataEventHandler            eventHandler;

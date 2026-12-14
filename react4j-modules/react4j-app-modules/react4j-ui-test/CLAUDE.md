@@ -158,6 +158,28 @@ the muted text contrasts at least 4.5:1 with its surface, and the block and each
 passed unchanged. Screenshots: `React4J/docs/emptystate/empty-<modern|tabler>-<light|dark>-<1280|400>.png`. `EmptyStateFixtureLintTest` is the K10d dogfood class for this fixture (clean). Axe-core 4.7.0 was
 run over the fixture on all presets, light and dark (stock dark too), at 1280 and 400 with a temporary test (not kept): 0 critical, and the only finding is the serious `document-title` (the test application serves an empty `<title>`).
 
+### Form button row and visibility toggle: fixture, checks and the login template (plan-372 slice K4, kanban 52b31e80)
+
+`LoginSetupTemplate` (the D1 template) now applies both: its form is wrapped in one level-1 `Section` (`Page#addSection`, untitled: the card is the surface of an auth
+screen), the form calls `withButtonRow()` and both password inputs call `withVisibilityToggle()`. Vertical centring is not built (a candidate for the user). Its checks were
+adapted, not loosened: `FormGeometryProbe` ignores the visibility toggle when it looks for "the first button", measures the input GROUP when an input has a toggle and
+reports the button's right offset and widths; `LoginSetupTemplateChecks#formViolations(phone)` now asks for a right-aligned natural-width button at 1280 and a button as wide as the
+input at 400, and a new test pins the Section, the two toggles and the button row. The negative control for the page rules also switches the Section's padding off, because the
+card now keeps the form off the window edge by itself (without that the probe correctly reported nothing).
+
+A further additional profile of the same provider, **`formButtonRowFixture`** (`SectionWalkingSkeletonUI#buttonRowFixture`, so the provider set is unchanged), serves a NARROW
+page "Sign in": one section, a form with two password inputs (each with a toggle, the first with a help text) and a button row "Cancel" then "Sign in"; "Sign in" answers with a
+validation message on the first password. `FormButtonRowChecks` (`FormButtonRow{Modern,ModernDark,Tabler,TablerDark,Stock}IT`; stock also checks dark through `data-bs-theme`) is the sheet
+guard of the defect class "a Bootstrap utility class React4J maps must produce its intended effect on every served sheet": at 1280 the two buttons are side by side, in declaration order, at
+their natural width (at most 0.6 of the input above) with the last one flush (within 1px) with the right edge of the input group; at 400 they are stacked with a gap and each as wide as that
+group, and the page does not scroll sideways. The toggle switches `type`, flips `aria-pressed` and its name, keeps the focus on itself and the typed value, and sends no `/ui/event`;
+two toggles are distinct and each `aria-controls` resolves to exactly one input (`DomIdProbe`, no duplicate id, no dangling reference); the validation feedback is the last child of its
+group and stays while the password is shown; the glyph contrasts at least 3:1 with its surface (WCAG 1.4.11). Negative controls in the same class: the probe, with the row forced to a
+stack at 1280 and to one line at 400, reports the violation. The served bundle is checked for the new class strings first (freshness). Axe-core 4.7.0 (from the core-ui
+`node_modules`) was run over the login-setup template on all presets, light and dark (stock dark through the attribute), at 1280 and 400, with the password hidden and shown, with a temporary test
+(not kept): 0 critical; the only finding is the serious `document-title` (the test application serves an empty `<title>`), the same as for every earlier fixture. The template screenshots
+under `React4J/docs/templates/login-setup/` were refreshed by `LoginSetupTemplate*IT`.
+
 ### Structure lint dogfood (plan-372 slice K10d)
 
 `SectionFixtureLintChecks` (package `org.omnaest.react4j.sectionlint`, plain surefire, no browser; abstract, so surefire does not run it itself) fetches the real

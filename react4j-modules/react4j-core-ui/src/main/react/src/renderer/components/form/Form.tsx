@@ -6,7 +6,7 @@ import { BusyScopeContext } from "../../support/BusyScopeContext";
 import { Handler, HandlerFactory } from "../../handler/Handler";
 import { I18nRenderer, I18nTextValue } from "../I18nText";
 import { renderSlotIcon } from "../Icon";
-import { Input, InputFormElement } from "./elements/Input";
+import { Input, InputFormElement, VISIBILITY_TOGGLE_CLASS } from "./elements/Input";
 import { ValidationMessageHelper } from "./helper/ValidationMessageHelper";
 import { FormDescriptionHelper } from "./helper/FormDescriptionHelper";
 import { DropDown, DropDownFormElement } from "./elements/DropDown";
@@ -23,6 +23,8 @@ export interface FormNode extends Node {
     elements: FormElement[];
     responsive: boolean;
     onChange?: Handler;
+    /** Present (true) only when the server asked for the buttons in one row (see Form.withButtonRow); absent renders every element as before. */
+    buttonRow?: boolean;
 }
 
 export interface FormElement {
@@ -116,7 +118,8 @@ export class Form extends React.Component<Props, State> {
      */
     private handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
         event.preventDefault();
-        const firstEnabledButton = event.currentTarget.querySelector<HTMLButtonElement>("button:not([disabled])");
+        // A password visibility toggle is a button too, and sits in front of the form's buttons: Enter must never press it.
+        const firstEnabledButton = event.currentTarget.querySelector<HTMLButtonElement>("button:not([disabled]):not(." + VISIBILITY_TOGGLE_CLASS + ")");
         firstEnabledButton?.click();
     };
 
@@ -188,7 +191,7 @@ export class Form extends React.Component<Props, State> {
                                                renderingSupport?.nodeContextAccessor);
     }
 
-    private renderElement(htmlId: string, element: FormElement, inline: boolean = false): React.ReactNode {
+    private renderElement(htmlId: string, element: FormElement, inline: boolean = false, inButtonRow: boolean = false): React.ReactNode {
         return RerenderingHelper.wrapIntoRerenderingContainer([element.contextId],
             (renderingSupport) => {
                 if (element) {
@@ -243,7 +246,8 @@ export class Form extends React.Component<Props, State> {
                         const buttonClassPrefix = buttonElement.outline ? " btn-outline-" : " btn-";
                         const buttonVariantClassName = buttonElement.variant ? buttonClassPrefix + buttonElement.variant : "";
                         const buttonSizeClassName = buttonElement.size ? " btn-" + buttonElement.size : "";
-                        const fullWidthClassName = element.colspan ? "w-100 " : "";
+                        // In a button row the row decides the width (full on a phone, natural from md): a column span must not pin w-100.
+                        const fullWidthClassName = element.colspan && !inButtonRow ? "w-100 " : "";
                         return (
                             <>
                                 {/* Inline mode emits ONLY the control. Bootstrap flattens the corners of every
@@ -302,6 +306,27 @@ export class Form extends React.Component<Props, State> {
         )
     }
 
+    /**
+     * Form.withButtonRow(): ALL button elements render together, in declaration order, at the position of the FIRST one
+     * (the later ones render nothing where they are declared). The block is Bootstrap's documented button row: stacked
+     * and full width on a phone, natural width and right-aligned from md. The framework never reorders the buttons.
+     */
+    private renderButtonRowAt(index: number, useLayout: boolean): React.ReactNode {
+        const elements = this.props.node.elements;
+        if (elements.findIndex((element) => element.type === "BUTTON") !== index) {
+            return null;
+        }
+        return (
+            <div className={useLayout ? "col-12" : undefined} key="react4j-form-buttons">
+                <div className="react4j-form-buttons d-grid gap-2 d-md-flex justify-content-md-end">
+                    {elements.map((element, buttonIndex) => element.type === "BUTTON"
+                        ? <React.Fragment key={buttonIndex}>{this.renderElement(element?.field, element, true, true)}</React.Fragment>
+                        : null)}
+                </div>
+            </div>
+        );
+    }
+
     public render(): JSX.Element {
         const useLayout = this.props.node.elements?.some((element) => !!element.colspan);
         const defaultColSpan = useLayout ? "col-12" : "";
@@ -332,7 +357,10 @@ export class Form extends React.Component<Props, State> {
                                 ))}
                             </div>
                         )
-                        : this.props.node.elements.map((element) => {
+                        : this.props.node.elements.map((element, index) => {
+                            if (this.props.node.buttonRow === true && element.type === "BUTTON") {
+                                return this.renderButtonRowAt(index, useLayout);
+                            }
                             const htmlId = element?.field;
                             const colSpan = element.colspan ? "col-" + responseSegment + element.colspan : defaultColSpan;
                             return (

@@ -8,6 +8,7 @@ import { FormDescriptionHelper } from "../helper/FormDescriptionHelper";
 import { FormLabelHelper } from "../helper/FormLabelHelper";
 import { Handler, HandlerFactory, ServerHandler } from "../../../handler/Handler";
 import { Form } from "react-bootstrap";
+import { renderSlotIcon } from "../../Icon";
 
 export interface InputFormElement extends FormElement {
     input: InputFormNode;
@@ -17,6 +18,11 @@ export interface InputFormNode {
     type: string;
     placeholder: I18nTextValue;
     submitOnEnter?: ServerHandler;
+    /** Present (true) only for a password input with a show/hide toggle (server: Form.InputFormElement#withVisibilityToggle); absent renders the input as before. */
+    visibilityToggle?: boolean;
+    /** The framework labels of the toggle (SHOW_PASSWORD / HIDE_PASSWORD); the English fallback applies when absent. */
+    showLabel?: I18nTextValue;
+    hideLabel?: I18nTextValue;
 }
 
 export interface Props {
@@ -29,8 +35,22 @@ export interface Props {
     inline?: boolean;
 }
 
-export class Input extends React.Component<Props> {
+interface State {
+    /** Whether the typed password is shown as text; browser-local, never sent to the server (plan-372 K4). */
+    revealed: boolean;
+}
+
+/** The English of the toggle's accessible names; the node's framework labels (SHOW_PASSWORD, HIDE_PASSWORD) win, this is the fallback of a server that predates them. */
+const SHOW_PASSWORD_ENGLISH = "Show password";
+const HIDE_PASSWORD_ENGLISH = "Hide password";
+
+/** The hook class of the visibility toggle; Form.tsx skips it when Enter activates "the first enabled button". */
+export const VISIBILITY_TOGGLE_CLASS = "react4j-visibility-toggle";
+
+export class Input extends React.Component<Props, State> {
     public static TYPE: string = "INPUT";
+
+    public state: State = { revealed: false };
 
     private handleInputChange(element: InputFormElement, value: string) {
         this.props.onUpdate(element, value);
@@ -48,21 +68,41 @@ export class Input extends React.Component<Props> {
         }
     }
 
+    /**
+     * The show/hide button of a password input (Form.InputFormElement#withVisibilityToggle). It toggles the control's
+     * type locally; the value is never touched and nothing is sent. The accessible name is the label of the action the
+     * press performs, so it flips with aria-pressed, as the K4 design asks.
+     */
+    private renderVisibilityToggle(htmlId: string): JSX.Element {
+        const input = this.props.element.input;
+        const revealed = this.state.revealed;
+        const label = revealed ? I18nRenderer.renderLabel(input.hideLabel, HIDE_PASSWORD_ENGLISH) : I18nRenderer.renderLabel(input.showLabel, SHOW_PASSWORD_ENGLISH);
+        return (
+            <button
+                type="button"
+                className={"btn btn-outline-secondary " + VISIBILITY_TOGGLE_CLASS}
+                aria-controls={htmlId}
+                aria-pressed={revealed}
+                aria-label={label}
+                disabled={this.props.element.disabled === true}
+                onClick={() => this.setState((previous) => ({ revealed: !previous.revealed }))}
+            >
+                {renderSlotIcon(revealed ? "eye-slash" : "eye", false)}
+            </button>
+        );
+    }
+
     public render(): JSX.Element {
         const element = this.props.element;
         const uiContext = this.props.renderingSupport?.uiContextAccessor?.getUIContextById(element.contextId);
         const htmlId = this.props.id;
         const ariaDescribedByValidation = ValidationMessageHelper.determineValidationFeedbackJoinedHtmlIds(htmlId, uiContext, element.field);
-        return (
+        const hasToggle = element.input?.visibilityToggle === true;
+        const control = (
             <>
-                {/* Inline mode emits ONLY the control. Bootstrap flattens the corners of every .input-group child
-                    that is not first or last, so a label before the input or a description after it makes the input
-                    neither - and the group renders square at both ends instead of rounded. The label's text becomes
-                    the accessible name below, so nothing is lost to a screen reader. */}
-                {!this.props.inline && FormLabelHelper.renderLabel(htmlId, element.label)}
                 <Form.Control
                     id={htmlId}
-                    type={element.input?.type || "text"}
+                    type={hasToggle && this.state.revealed ? "text" : element.input?.type || "text"}
                     name={element.field}
                     placeholder={I18nRenderer.render(element.input?.placeholder)}
                     value={DataContextManager.getFieldValue(element.contextId, element.field, this.props.renderingSupport?.uiContextAccessor)}
@@ -74,8 +114,41 @@ export class Input extends React.Component<Props> {
                     aria-describedby={FormDescriptionHelper.determineAriaDescribedBy(htmlId, element.description, !this.props.inline, ariaDescribedByValidation)}
                     aria-label={I18nRenderer.render(element.label) || I18nRenderer.render(element.input?.placeholder)}
                 />
-                {!this.props.inline && FormDescriptionHelper.renderDescription(htmlId, element.description)}
-                {ValidationMessageHelper.renderValidationFeedback(htmlId, uiContext, element.field)}
+            </>
+        );
+        const label = !this.props.inline && FormLabelHelper.renderLabel(htmlId, element.label);
+        const description = !this.props.inline && FormDescriptionHelper.renderDescription(htmlId, element.description);
+        const feedback = ValidationMessageHelper.renderValidationFeedback(htmlId, uiContext, element.field);
+
+        if (!hasToggle) {
+            return (
+                <>
+                    {/* Inline mode emits ONLY the control. Bootstrap flattens the corners of every .input-group child
+                        that is not first or last, so a label before the input or a description after it makes the input
+                        neither - and the group renders square at both ends instead of rounded. The label's text becomes
+                        the accessible name, so nothing is lost to a screen reader. */}
+                    {label}
+                    {control}
+                    {description}
+                    {feedback}
+                </>
+            );
+        }
+        if (this.props.inline) {
+            // Already inside the form's input group: the toggle joins it as one more child.
+            return (<>{control}{this.renderVisibilityToggle(htmlId)}{feedback}</>);
+        }
+        // Bootstrap's documented shape: the validation feedback is the LAST child of a .has-validation group, and the
+        // label and the description stay outside it.
+        return (
+            <>
+                {label}
+                <div className="input-group has-validation">
+                    {control}
+                    {this.renderVisibilityToggle(htmlId)}
+                    {feedback}
+                </div>
+                {description}
             </>
         );
     }

@@ -49,6 +49,7 @@ public class FormRendererImpl implements UIComponentRenderer
         }
         return new FormNode().setResponsive(this.formData.isResponsive())
                              .setInlineControls(this.formData.isInlineControls())
+                             .setButtonRow(this.formData.isButtonRow() ? Boolean.TRUE : null)
                              .setElements(this.formData.getElements()
                                                        .stream()
                                                        .map(element -> element.render(renderingProcessor, location))

@@ -20,6 +20,7 @@ import org.omnaest.react4j.domain.rendering.components.HandlerEmitter;
 import org.omnaest.react4j.domain.rendering.components.RenderingProcessor;
 import org.omnaest.react4j.service.internal.handler.EventHandlerRegistry;
 import org.omnaest.react4j.service.internal.nodes.handler.ServerHandler;
+import org.omnaest.react4j.service.internal.service.FrameworkLabel;
 import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService;
 
 import lombok.Builder;
@@ -59,6 +60,18 @@ public class InputFormElementImpl extends AbstractFormElementImpl<InputFormEleme
                                                                                           .toLowerCase())
                                                                            .placeholder(this.textResolver.apply(inputData.getPlaceholder(), location));
 
+        if (inputData.isVisibilityToggle())
+        {
+            if (inputData.getInputType() != InputType.PASSWORD)
+            {
+                throw new IllegalStateException("InputFormElement.withVisibilityToggle() needs an input of type PASSWORD (withType(InputType.PASSWORD)), but this input is of type "
+                                                + inputData.getInputType());
+            }
+            inputNodeBuilder.visibilityToggle(Boolean.TRUE)
+                            .showLabel(FrameworkLabel.SHOW_PASSWORD.resolve(this.textResolver))
+                            .hideLabel(FrameworkLabel.HIDE_PASSWORD.resolve(this.textResolver));
+        }
+
         if (this.eventHandler != null)
         {
             Context dataContext = this.getEffectiveContext();
@@ -97,6 +110,13 @@ public class InputFormElementImpl extends AbstractFormElementImpl<InputFormEleme
     }
 
     @Override
+    public InputFormElement withVisibilityToggle()
+    {
+        this.data.visibilityToggle(true);
+        return this;
+    }
+
+    @Override
     public InputFormElement withType(InputType inputType)
     {
         if (inputType != null)
@@ -114,6 +134,8 @@ public class InputFormElementImpl extends AbstractFormElementImpl<InputFormEleme
         private InputType inputType = InputType.TEXT;
 
         private I18nText  placeholder;
+
+        private boolean   visibilityToggle;
     }
 
     /**

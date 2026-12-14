@@ -402,6 +402,25 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   component registers no HTML renderer follows `NodeRenderingProcessor` (a `Button` has none), so a static empty state shows the action only for components that
   have a static form. Tabler redefines `fs-N`, so `react4j-tabler.scss` sizes the icon and the title hooks (`EmptyStateChecks` in `react4j-ui-test`).
 
+- `Form.withButtonRow()` and `Form.InputFormElement.withVisibilityToggle()` (plan-372 slice K4, kanban `52b31e80`, section 28). Both additive, no enum, no CSS
+  vocabulary on the API (criteria 1, 3 and 4 hold trivially). **`withButtonRow()`**: every button element renders together, in declaration order and with no
+  label of its own, at the position of the FIRST button, in `div.react4j-form-buttons.d-grid.gap-2.d-md-flex.justify-content-md-end` (stacked and full width on a
+  phone, natural width and right-aligned from md; under column layout the block takes `col-12` and a button's column span no longer pins `w-100`). The framework
+  never reorders a caller's buttons ("primary last" is a recipe rule). Inline controls ignore it (an input group is one line already). Criterion 2b: `FormNode`
+  gains `buttonRow`, a `Boolean` that is `@JsonInclude(NON_NULL)` and written only when set, so it is ABSENT otherwise (the `FormInputNode.rows` shape; a
+  primitive `true`/`false` like `inlineControls` would have changed every form's JSON). Criterion 2a: `Form` registers ONE render surface, the client
+  `Form.tsx` (no static HTML renderer), and the markup of a form without the call is pinned byte for byte by `Form.buttonRow.test.tsx` against two strings
+  captured from the HEAD `Form.tsx` before the change (plain, and under column layout with `w-100` buttons). **`withVisibilityToggle()`**: for a
+  `InputType.PASSWORD` input; the node's `FormInputNode` gains `visibilityToggle` (`true`), `showLabel` and `hideLabel` (`I18nTextValue`), each
+  `@JsonInclude(NON_NULL)`, so the input node of an input that never asked is byte-identical (`InputFormElementImplTest`, which also keeps the pre-existing
+  pin of the whole serialised input). The two labels are the `FrameworkLabel` members `SHOW_PASSWORD` ("Show password") and `HIDE_PASSWORD` ("Hide password"),
+  resolved in `InputFormElementImpl#renderNode` by `FrameworkLabel.resolve` (see "Framework labels"), so a `TranslationProvider` reaches them
+  (`FormButtonRowAndVisibilityToggleEndToEndTest` in `react4j-core`: German for `de`, English afterwards, no keys for an input that never asked). **A toggle on
+  a non-password input throws `IllegalStateException` at render, naming `withVisibilityToggle`** (the K6 icon-only-rule precedent: a call the framework cannot
+  honour is an error, not a silent no-op); the check is at render because the type may be set after the toggle. The toggle itself is client-only: it switches
+  the control's `type` in the browser, never calls the server and never touches the value (see "Form button row and visibility toggle" in
+  `react4j-core-ui/CLAUDE.md`). Renderer parity: `Form` has no static renderer, so no parity case applies.
+
 **Worked rejections** (fail at least one criterion, so each needed - and got - its own option evaluation):
 
 - `Modal.Size.FULLSCREEN` (a new enum member) - fails criterion 3: `toBootstrapToken()` would become
@@ -419,9 +438,9 @@ The strings the FRAMEWORK shows (as opposed to an application's texts) are local
 `LocalizedTextResolverService` because that is the package both `react4j-core` (the root frame) and the component renderers in this module already reach. Each member carries its exact English
 source text and a camel-case `key()`, and resolves through `LocalizedTextResolverService` against the fixed location `react4j/label/<MEMBER>` (so the translation key, `react4j.label.<MEMBER>.<hash>_...`,
 never depends on the screen), with English always the source locale. Members today: `SKIP_LINK`, `TOGGLE_NAVIGATION`, `BUSY` (root frame, resolved in `react4j-core`) and ten `DIAGRAM_*`
-(`DiagramViewerImpl`, resolved only for an interactive viewer into `DiagramViewerNode#labels`).
+(`DiagramViewerImpl`, resolved only for an interactive viewer into `DiagramViewerNode#labels`) and `SHOW_PASSWORD` / `HIDE_PASSWORD` (`InputFormElementImpl`, only for an input with a visibility toggle).
 
-**A future component adds a label like this** (K4 will add "Show password" and "Hide password"): (1) add a member to `FrameworkLabel` with the exact English text and a `key()`; (2) resolve it
+**A future component adds a label like this** (K4 did, with `SHOW_PASSWORD` and `HIDE_PASSWORD` in `InputFormElementImpl`, resolved one by one with `FrameworkLabel#resolve` into `showLabel` / `hideLabel`): (1) add a member to `FrameworkLabel` with the exact English text and a `key()`; (2) resolve it
 in the component's renderer, `FrameworkLabel.resolveAll(getTextResolver(), MEMBER, ...)` for a `labels` map on the node (null-safe: a hand-constructed test context has no resolver and yields no map),
 or `MEMBER.resolve(resolver)` for one value; (3) add the node field (`@JsonInclude(NON_NULL)`, so a node that never asks is unchanged) and classify it in the parity guard (STRUCTURAL where the
 static render has no such control); (4) read it on the client with `I18nRenderer.renderLabel(value, "<English>")` (see `react4j-core-ui/CLAUDE.md`); (5) extend `FrameworkLabelTest` (the pinned English)

@@ -51,7 +51,11 @@ public class FrameworkLabelTest
         assertEquals("Whole diagram", FrameworkLabel.DIAGRAM_WHOLE.sourceText());
         assertEquals("Fit (100%)", FrameworkLabel.DIAGRAM_FIT.sourceText());
         assertEquals("Custom", FrameworkLabel.DIAGRAM_CUSTOM.sourceText());
-        assertEquals(13, FrameworkLabel.values().length, "a new member needs its own pinned text above");
+        assertEquals("Show password", FrameworkLabel.SHOW_PASSWORD.sourceText());
+        assertEquals("Hide password", FrameworkLabel.HIDE_PASSWORD.sourceText());
+        assertEquals("showPassword", FrameworkLabel.SHOW_PASSWORD.key());
+        assertEquals("hidePassword", FrameworkLabel.HIDE_PASSWORD.key());
+        assertEquals(15, FrameworkLabel.values().length, "a new member needs its own pinned text above");
     }
 
     @Test

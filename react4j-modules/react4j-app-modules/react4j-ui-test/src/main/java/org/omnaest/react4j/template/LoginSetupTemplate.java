@@ -25,7 +25,9 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 /**
  * Screen template {@code login-setup}: the FIRST screen of an application that guards something behind a master password, shown once, before the
  * password exists. A narrow, centred {@link Page} with a title and a sentence of explanation, a form with the master password, a confirmation of it and a
- * help text on the first field, and one primary button. It is the starting point for the secure-vault case, where an input and a button glued to the
+ * help text on the first field, and one primary button, all in one level-1 {@code Section} (the card that bounds an auth screen). Both password inputs carry a
+ * show/hide toggle ({@code withVisibilityToggle()}) and the buttons sit in a button row ({@code withButtonRow()}: full width on a phone, right-aligned from the
+ * medium breakpoint). It is the starting point for the secure-vault case, where an input and a button glued to the
  * top left corner of an empty window were what an unstyled page gave.
  * <p>
  * <b>How to use it.</b> Copy this one file into your application and change the package. Everything it needs is the React4J API: there is no Spring
@@ -66,8 +68,9 @@ public class LoginSetupTemplate implements UIComponentFactoryFunction
                       .withWidth(Page.Width.NARROW)
                       .withTitle(TITLE)
                       .withSubtitle(SUBTITLE)
-                      .addContent(factory.newForm()
-                                         .withUIContext((form, uiContext, initialData) -> this.fillForm(form, uiContext.getFirstDocument())));
+                      .addSection(section -> section.addContent(factory.newForm()
+                                                                       .withButtonRow()
+                                                                       .withUIContext((form, uiContext, initialData) -> this.fillForm(form, uiContext.getFirstDocument()))));
     }
 
     private void fillForm(Form form, Document document)
@@ -75,10 +78,12 @@ public class LoginSetupTemplate implements UIComponentFactoryFunction
         form.addInputField(input -> input.attachToField(document.getField(PASSWORD_FIELD))
                                          .withLabel(PASSWORD_LABEL)
                                          .withDescription(HELP_TEXT)
-                                         .withType(Form.InputFormElement.InputType.PASSWORD));
+                                         .withType(Form.InputFormElement.InputType.PASSWORD)
+                                         .withVisibilityToggle());
         form.addInputField(input -> input.attachToField(document.getField(CONFIRMATION_FIELD))
                                          .withLabel(CONFIRMATION_LABEL)
-                                         .withType(Form.InputFormElement.InputType.PASSWORD));
+                                         .withType(Form.InputFormElement.InputType.PASSWORD)
+                                         .withVisibilityToggle());
         form.addButton(button -> button.withText(SUBMIT_LABEL)
                                        .withVariant(Form.ButtonFormElement.Variant.PRIMARY)
                                        .onClick((data, context) -> data));

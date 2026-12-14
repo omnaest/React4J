@@ -23,6 +23,7 @@ import org.omnaest.react4j.domain.raw.Handler;
 import org.omnaest.react4j.domain.raw.Node;
 import org.omnaest.react4j.service.internal.nodes.AbstractNode;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.Getter;
@@ -44,6 +45,11 @@ public class FormNode extends AbstractNode implements Node
 
     @JsonProperty
     private Handler               onChange;
+
+    /** {@code true} when the form asked for its buttons in one row (Form#withButtonRow); ABSENT (not serialized) otherwise. */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean               buttonRow;
 
     @Override
     public String getType()
@@ -71,6 +77,12 @@ public class FormNode extends AbstractNode implements Node
     public FormNode setResponsive(boolean responsive)
     {
         this.responsive = responsive;
+        return this;
+    }
+
+    public FormNode setButtonRow(Boolean buttonRow)
+    {
+        this.buttonRow = buttonRow;
         return this;
     }
 

@@ -55,6 +55,17 @@ public interface Form extends UIComponent<Form>
      */
     public Form withInlineControls(boolean inlineControls);
 
+    /**
+     * Renders every button element of this form together, in ONE row, at the position of the first button: stacked and full width on a phone, side by
+     * side at their natural width and right-aligned from the medium breakpoint (Bootstrap's documented {@code d-grid gap-2 d-md-flex} pattern). The buttons
+     * keep the order they were added in and carry no label of their own; the framework never reorders them, so the order a caller declares is the order the
+     * user sees (put the primary action last to have it at the right edge). A form without buttons, and a form that never calls this method, render exactly
+     * as before.
+     *
+     * @return this
+     */
+    public Form withButtonRow();
+
     public Form withDisabledResponsiveness();
 
     public Form add(Function<FormElementFactory, FormElement<?>> formElementFactoryConsumer);
@@ -111,6 +122,17 @@ public interface Form extends UIComponent<Form>
         public InputFormElement withPlaceholder(String placeholder);
 
         public InputFormElement withType(InputType inputType);
+
+        /**
+         * Adds a button beside this input that shows and hides the typed password, for an input of type {@link InputType#PASSWORD}. The toggle is a button
+         * with an icon whose accessible name is a framework label ("Show password" / "Hide password", translated like every framework text); pressing it
+         * switches the input between password and text display in the browser only, so nothing is sent to the server by it.
+         *
+         * @return this
+         * @throws IllegalStateException
+         *             when the form is rendered and this input is not of type {@link InputType#PASSWORD}
+         */
+        public InputFormElement withVisibilityToggle();
 
         /**
          * Optional handler invoked (via the normal {@code /ui/event} round-trip) when the user presses Enter while focused on this input. Registered

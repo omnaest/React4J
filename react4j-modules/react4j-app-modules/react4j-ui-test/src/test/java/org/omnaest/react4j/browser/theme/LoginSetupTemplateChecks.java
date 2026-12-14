@@ -16,6 +16,7 @@ import org.omnaest.react4j.template.LoginSetupTemplate;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.ReducedMotion;
 import com.microsoft.playwright.options.ScreenshotAnimations;
 import com.microsoft.playwright.options.ScreenshotCaret;
@@ -47,6 +48,11 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
 
     private static final String NO_MOTION_STYLE            = "*, *::before, *::after { animation: none !important; transition: none !important;"
                                                              + " caret-color: transparent !important; scroll-behavior: auto !important; }";
+    /**
+     * Since plan-372 K4 the form sits in a Section card, whose own padding keeps the form off the window edge; the negative control for the page rules switches
+     * it off too, so that the probe is shown able to report the edge.
+     */
+    private static final String SECTION_PADDING_OFF        = " .react4j-section-body { padding: 0 !important; }";
     private static final String SETTLED_JS                 = "document.querySelector('.App')?.getAttribute('data-inflight-count') === '0'";
     private static final Path   SCREENSHOT_DIRECTORY       = Paths.get("..", "..", "..", "docs", "templates", "login-setup");
 
@@ -219,6 +225,26 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
         assertEquals(List.of(inputId + "_description"), this.duplicateIdsInMain(), "the duplicated id must be reported");
     }
 
+    /**
+     * Plan-372 K4: the form sits in one level-1 Section (the card of an auth screen), its two password inputs each have a visibility toggle and its button
+     * is in a button row.
+     */
+    @Test
+    public void testTheFormIsInOneSectionHasTwoVisibilityTogglesAndItsButtonIsInAButtonRow()
+    {
+        this.openAt(DESKTOP_WIDTH);
+
+        assertEquals(1, this.page.locator("main .react4j-page-content section.card[data-level='1'] form")
+                                 .count(),
+                     "the form is inside one level-1 section");
+        assertEquals(2, this.page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Show password")
+                                                                                        .setExact(true))
+                                 .count(),
+                     "one show/hide toggle per password input");
+        assertEquals(List.of(LoginSetupTemplate.SUBMIT_LABEL), this.page.locator("main .react4j-form-buttons button")
+                                                                        .allInnerTexts());
+    }
+
     @Test
     public void testTheDesktopPageIsCentredNarrowAndTheFormKeepsItsDistanceFromTheWindowEdge() throws IOException
     {
@@ -248,7 +274,7 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
         {
             this.openAt(width);
 
-            assertEquals(List.of(), this.formViolations(), "at width " + width);
+            assertEquals(List.of(), this.formViolations(width == PHONE_WIDTH), "at width " + width);
         }
     }
 
@@ -260,7 +286,7 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
     public void testTheProbesReportTheViolationsWhenThePageRulesAreNeutralised()
     {
         this.openAt(DESKTOP_WIDTH);
-        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(PageLayoutProbe.NEUTRALISE_PAGE_RULES));
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(PageLayoutProbe.NEUTRALISE_PAGE_RULES + SECTION_PADDING_OFF));
         List<String> desktop = PageLayoutProbe.desktopViolations(PageLayoutProbe.measure(this.page));
         assertTrue(desktop.stream()
                           .anyMatch(violation -> violation.startsWith("page width")),
@@ -270,7 +296,7 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
                    "a page without its padding must be reported touching the window edge: " + desktop);
 
         this.openAt(PHONE_WIDTH);
-        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(PageLayoutProbe.NEUTRALISE_PAGE_RULES));
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(PageLayoutProbe.NEUTRALISE_PAGE_RULES + SECTION_PADDING_OFF));
         List<String> phone = PageLayoutProbe.phoneViolations(PageLayoutProbe.measure(this.page));
         assertTrue(phone.stream()
                         .anyMatch(violation -> violation.startsWith("form left")),
@@ -290,7 +316,7 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
         this.openAt(DESKTOP_WIDTH);
         this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(PageLayoutProbe.REVERT_SPACING_RULES));
 
-        List<String> form = this.formViolations();
+        List<String> form = this.formViolations(false);
         assertTrue(form.stream()
                        .anyMatch(violation -> violation.startsWith("input to button gap")),
                    "a button glued to the input must be reported: " + form);
@@ -325,7 +351,7 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
         return DomIdProbe.duplicateIdsInMain(this.page);
     }
 
-    private List<String> formViolations()
+    private List<String> formViolations(boolean phone)
     {
         Locator forms = this.page.locator(".react4j-page-content form");
         assertEquals(1, forms.count(), "the template's page content holds its one form");
@@ -338,10 +364,20 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
         {
             violations.add("input to button gap " + probe.inputToButtonGap() + "px is below " + MIN_ROW_GAP + "px in " + probe);
         }
-        if (Math.abs(probe.buttonLeftOffset()) > BUTTON_ALIGNMENT_TOLERANCE)
+        if (phone)
         {
-            violations.add("button left offset " + probe.buttonLeftOffset() + "px differs from the input's left edge by more than " + BUTTON_ALIGNMENT_TOLERANCE
-                           + "px in " + probe);
+            // The button row (plan-372 K4): a phone stacks the buttons at the full width of the input above.
+            if (Math.abs(probe.buttonLeftOffset()) > BUTTON_ALIGNMENT_TOLERANCE || Math.abs(probe.buttonWidth() - probe.inputWidth()) > BUTTON_ALIGNMENT_TOLERANCE)
+            {
+                violations.add("phone button is not as wide as the input: left offset " + probe.buttonLeftOffset() + "px, widths " + probe.buttonWidth() + " and " + probe.inputWidth()
+                               + " in " + probe);
+            }
+        }
+        else if (Math.abs(probe.buttonRightOffset()) > BUTTON_ALIGNMENT_TOLERANCE || probe.buttonWidth() >= probe.inputWidth())
+        {
+            // From md the row right-aligns the button at its natural width.
+            violations.add("desktop button is not right-aligned at its natural width: right offset " + probe.buttonRightOffset() + "px, widths " + probe.buttonWidth() + " and "
+                           + probe.inputWidth() + " in " + probe);
         }
         for (Number rowGap : probe.rowGaps())
         {

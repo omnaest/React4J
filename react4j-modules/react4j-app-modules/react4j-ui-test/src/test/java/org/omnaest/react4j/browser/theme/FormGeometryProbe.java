@@ -20,12 +20,13 @@ final class FormGeometryProbe
     private static final String       MEASURE_FORM_JS = "form => {"
                                                         + " const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);"
                                                         + " const inputs = form.querySelectorAll('input.form-control'); const input = inputs[inputs.length - 1];"
-                                                        + " const button = form.querySelector('button.btn');"
-                                                        + " const i = input.getBoundingClientRect(); const b = button.getBoundingClientRect();"
+                                                        + " const control = input.closest('.input-group.has-validation') || input;"
+                                                        + " const button = form.querySelector('button.btn:not(.react4j-visibility-toggle)');"
+                                                        + " const i = control.getBoundingClientRect(); const b = button.getBoundingClientRect();"
                                                         + " const rows = Array.from(form.querySelector('fieldset').children).map(row => row.getBoundingClientRect());"
                                                         + " const rowGaps = []; for (let k = 1; k < rows.length; k++) { rowGaps.push(rows[k].top - rows[k - 1].bottom); }"
                                                         + " return { rem: rem, inputBottom: i.bottom, buttonTop: b.top, inputLeft: i.left, buttonLeft: b.left,"
-                                                        + " gap: b.top - i.bottom, offset: b.left - i.left, rowGaps: rowGaps }; }";
+                                                        + " gap: b.top - i.bottom, offset: b.left - i.left, rightOffset: b.right - i.right, buttonWidth: b.width, inputWidth: i.width, rowGaps: rowGaps }; }";
 
     private final Map<String, Object> boxes;
 
@@ -62,6 +63,31 @@ final class FormGeometryProbe
     double buttonLeftOffset()
     {
         return this.number("offset");
+    }
+
+    /**
+     * Horizontal distance from the right edge of the last input (its input group, when it has a visibility toggle) to the right edge of the first button
+     * (plan-372 K4: a button row right-aligns the buttons from the medium breakpoint)
+     */
+    double buttonRightOffset()
+    {
+        return this.number("rightOffset");
+    }
+
+    /**
+     * Width of the first button
+     */
+    double buttonWidth()
+    {
+        return this.number("buttonWidth");
+    }
+
+    /**
+     * Width of the last input (its input group, when it has a visibility toggle)
+     */
+    double inputWidth()
+    {
+        return this.number("inputWidth");
     }
 
     /**
