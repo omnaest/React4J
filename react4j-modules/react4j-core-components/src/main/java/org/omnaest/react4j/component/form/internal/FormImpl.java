@@ -49,6 +49,7 @@ import org.omnaest.utils.element.cached.CachedElement;
 public class FormImpl extends AbstractUIComponent<Form> implements Form
 {
     private FormData.FormDataBuilder data;
+    private String                   contextKey;
 
     public FormImpl(ComponentContext context)
     {
@@ -209,8 +210,28 @@ public class FormImpl extends AbstractUIComponent<Form> implements Form
     @Override
     public UIComponentProvider<Form> asTemplateProvider()
     {
-        return () -> new FormImpl(this.context, this.data.build()
-                                                         .toBuilder());
+        return () ->
+        {
+            FormImpl template = new FormImpl(this.context, this.data.build()
+                                                                    .toBuilder());
+            return this.contextKey != null ? template.withContextKey(this.contextKey) : template;
+        };
+    }
+
+    @Override
+    public Form withContextKey(String key)
+    {
+        if (key == null || key.isBlank())
+        {
+            throw new IllegalArgumentException("Form.withContextKey requires a non-blank key, but got: " + (key == null ? "null" : "a blank text"));
+        }
+        this.contextKey = key;
+        // the UI context carries the initial data and the ids of fields attached to a document; the data context gives every other element its id
+        this.uiContextManager.getOrCreateUIContext()
+                             .withId(key);
+        this.dataContextProvider.get()
+                                .withId(key);
+        return this;
     }
 
     @Override

@@ -54,6 +54,18 @@ without it has none of them, and rendering a `StreamingText` / `PushRerenderingC
   `ServerPushControllerWithoutPushTest`, `PushComponentsStaticRenderTest`. The real-HTTP and authenticated tests are plan-363 S3
   (`react4j-ui-test`; no embedded container here).
 
+## Shared UI context id (plan-372 e71534a5, user approval Q11: O2 + O3 + O4)
+
+Two forms under one parent path share a server-derived UI context id (`cardimpl.formimpl`: only a `Card` registers itself as a parent), and the browser keeps one context per id. Three
+parts, all additive: **O2**, the client merges the keys of a second node with a known id and never overwrites a held key (`react4j-core-ui/CLAUDE.md`); **O3**, `Form.withContextKey(key)` names the
+id (`react4j-core-components/CLAUDE.md`, "Standing policy"); **O4**, detection. In this module `ReactUIServiceImpl#asNodeHierarchy` hands the node hierarchy it just built to
+`ContextIdConflictWarnings.warnAboutHierarchy` (`react4j-core-components`, `component.form.internal`), which serialises it with a plain `ObjectMapper` (`findAndRegisterModules`, because a node holds an
+`Optional<UIContextDataNode>`) and logs ONE WARN per conflicting context id per JVM (a conflict is the same data key with different values on one id; distinct keys and equal values are none;
+the memo is bounded to 1024 ids). It returns the same hierarchy: advisory, never an exception, never a changed `/ui` body. The cost is one more serialisation of the response per `GET /ui`.
+Tests: `FormContextKeyEndToEndTest` (real `GET /ui` and `POST /ui/event`: the ids, independence through a submit with the same field name in two contexts, a key switch, the derived id of a form without a key,
+the lint over the real body) and `ContextIdConflictWarningEndToEndTest` (a real log appender: once across repeated renders, none for equal data or distinct keys), both in package
+`formcontextkey`, outside the `@EnableReactUI` scan. AutonomyCore shape (all forms `formimpl`, equal data): no merge change, no finding.
+
 ## Theme: server-selected Bootstrap stylesheet (plan-274)
 
 Bootstrap CSS is no longer part of the `react4j-core-ui` JS bundle. `IndexHtmlController` links it into

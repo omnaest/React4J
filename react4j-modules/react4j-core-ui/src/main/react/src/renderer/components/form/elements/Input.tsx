@@ -80,7 +80,9 @@ export class Input extends React.Component<Props, State> {
         return (
             <button
                 type="button"
-                className={"btn btn-outline-secondary " + VISIBILITY_TOGGLE_CLASS}
+                // Bootstrap's own addon class: its border is the input's border colour on every preset and colour mode (btn-outline-secondary's was clearly darker, and the
+                // `border` utility is translucent on Tabler). Reboot keeps the button's pointer cursor and the browser's focus ring.
+                className={"input-group-text " + VISIBILITY_TOGGLE_CLASS}
                 aria-controls={htmlId}
                 aria-pressed={revealed}
                 aria-label={label}

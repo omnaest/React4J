@@ -62,6 +62,20 @@ export class RenderingSupportHelper {
         };
     }
 
+    /** Copies the own top-level keys of `source` that `target` does not hold, in place; true when one was added. */
+    private static addAbsentKeys(target: { [key: string]: any } | undefined, source: { [key: string]: any } | undefined): boolean {
+        let added = false;
+        if (target && source) {
+            Object.keys(source).forEach((key) => {
+                if (!Object.prototype.hasOwnProperty.call(target, key)) {
+                    target[key] = source[key];
+                    added = true;
+                }
+            });
+        }
+        return added;
+    }
+
     private static newUIContextAccessor(uiContextsState: UIContextsState, updateUIContextAction: UpdateUIContextActions): UIContextAccessor {
         const updateUIContext = (uiContext: UIContext) => {
             if (uiContext) {
@@ -84,7 +98,18 @@ export class RenderingSupportHelper {
         return {
             updateUIContext: updateUIContext,
             initializeUIContext: (uiContextNode?) => {
-                if (uiContextNode?.contextId && !uiContextsState.uiContexts[uiContextNode?.contextId]) {
+                const heldUIContext = uiContextNode?.contextId ? uiContextsState.uiContexts[uiContextNode.contextId] : undefined;
+                if (uiContextNode?.contextId && heldUIContext) {
+                    // plan-372 e71534a5 (O2): a second node with a known id (two Card>Form pairs share "cardimpl.formimpl",
+                    // or getUIContextById pre-created an empty entry) only adds the top-level keys the context does not hold.
+                    // A held key is never overwritten, so user input survives a re-render; dispatch only when a key was added.
+                    const addedData = RenderingSupportHelper.addAbsentKeys(heldUIContext.data, uiContextNode.data);
+                    const addedInternalData = RenderingSupportHelper.addAbsentKeys(heldUIContext.internalData, uiContextNode.internalData);
+                    if (addedData || addedInternalData) {
+                        updateUIContext(heldUIContext);
+                    }
+                }
+                else if (uiContextNode?.contextId) {
                     const uiContext = {
                         ...uiContextNode,
                         updateCounter: 0

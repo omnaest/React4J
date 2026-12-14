@@ -278,9 +278,10 @@ li {
 }
 /*
  * plan-372 slice K2 (kanban a64b59c7): a Table inside a Section takes the surface of the Section. Bootstrap paints every table cell with --bs-table-bg
- * (the body colour), which sits as a lighter slab on the inset surface of a level 2 panel (MODERN) and as a header strip on TABLER; no utility class
- * reaches that custom property, so one rule sets it transparent and the cells show what lies behind them. Scope: Sections only (a Table anywhere else
- * keeps Bootstrap's own look). The header row, the row rules and the hover and stripe tints are not touched: they are drawn from other properties.
+ * (the body colour), which sits as a lighter slab on the inset surface of a level 2 panel on MODERN and stock Bootstrap; no utility class reaches that
+ * custom property, so one rule sets it transparent and the cells show what lies behind them. TABLER needs none of this: its body cells are already
+ * transparent, and the tinted band over its header row (`thead th`) is Tabler's own. Scope: Sections only (a Table anywhere else keeps Bootstrap's own
+ * look). The header row, the row rules and the hover and stripe tints are not touched: they are drawn from other properties.
  */
 .react4j-section .table {
 	--bs-table-bg: transparent;

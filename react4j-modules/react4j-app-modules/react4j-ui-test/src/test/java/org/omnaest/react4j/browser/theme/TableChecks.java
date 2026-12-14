@@ -122,7 +122,7 @@ abstract class TableChecks extends ThemeBrowserSupport
         String script = this.page.request()
                                  .get(this.baseUrl() + bundle.group(1))
                                  .text();
-        for (String token : List.of("table-sm", "table-hover", "table-striped", "dropdown-menu", "btn-outline-secondary"))
+        for (String token : List.of("table-sm", "table-hover", "table-striped", "dropdown-menu", "outline-secondary"))
         {
             assertTrue(script.contains(token), "freshness: the served bundle " + bundle.group(1) + " lacks '" + token + "', a stale bundle was served");
         }

@@ -638,7 +638,9 @@ public class ComponentShowcaseUI
                       .addComponent(factory.newCard()
                                            .withTitle(SLIDER_CARD_TITLE)
                                            // the inner untitled Card gives this form the context id "cardimpl.cardimpl.formimpl": only a Card registers itself as a parent, so
-                                           // two Card>Form pairs would share "cardimpl.formimpl" and the second one's initial data is dropped (kanban card e71534a5, NOT fixed)
+                                           // two Card>Form pairs would share "cardimpl.formimpl". Kept on purpose after kanban e71534a5 (fixed: the client merges the keys of a
+                                           // shared id, and Form#withContextKey gives a form an explicit id, which a new screen should use instead of this workaround); the
+                                           // derived id of this form and the ids the other showcase ITs rely on stay exactly as they are
                                            .withContent(factory.newCard()
                                                                .withContent(factory.newForm()
                                                                                    .withUIContext(this.createSliderFormProvider()))))
@@ -658,7 +660,8 @@ public class ComponentShowcaseUI
     private UIComponent<?> buildPictogramSlotsCard(UIComponentFactory factory)
     {
         // three untitled cards around the form: only a Card registers itself as a parent, so a form shares its server-side context id with every other form
-        // under the same number of cards (kanban e71534a5, NOT fixed); the validation card has one, the slider card two
+        // under the same number of cards (kanban e71534a5, fixed since: the client merges the keys of a shared id and Form#withContextKey names an id; the
+        // cards are kept so that this fixture's ids stay as they were); the validation card has one, the slider card two
         // the three controls sit in one row (a horizontal stack, about 290px wide, so it fits a 400px phone); the form with its card wrappers is the row below
         return factory.newCard()
                       .withTitle(PICTOGRAM_CARD_TITLE)

@@ -23,6 +23,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.omnaest.react4j.component.form.internal.ContextIdConflictWarnings;
 import org.omnaest.react4j.domain.DataEventHandler;
 import org.omnaest.react4j.domain.EventHandler;
 import org.omnaest.react4j.domain.Location;
@@ -261,12 +262,15 @@ public class ReactUIServiceImpl implements ReactUIService, RootNodeResolverServi
                 List<Node> elements = this.components.stream()
                                                      .map(component -> renderingProcessor.process(component, Location.empty(), Optional.empty()))
                                                      .collect(Collectors.toList());
-                return new NodeHierarchy(new HomePageNode().setNavigation(Optional.ofNullable(this.navigationBar)
+                NodeHierarchy nodeHierarchy = new NodeHierarchy(new HomePageNode().setNavigation(Optional.ofNullable(this.navigationBar)
                                                                                   .map(nb -> renderingProcessor.process(nb, Location.empty(), Optional.empty()))
                                                                                   .orElse(null))
                                                            .setBody(new CompositeNode().setElements(elements))
                                                            .setLabels(FrameworkLabel.resolveAll(ReactUIServiceImpl.this.textResolver, FrameworkLabel.SKIP_LINK,
                                                                                                 FrameworkLabel.TOGGLE_NAVIGATION, FrameworkLabel.BUSY)));
+                // plan-372 e71534a5 (O4): advisory only, never changes the hierarchy
+                ContextIdConflictWarnings.warnAboutHierarchy(nodeHierarchy);
+                return nodeHierarchy;
             }
 
             @Override

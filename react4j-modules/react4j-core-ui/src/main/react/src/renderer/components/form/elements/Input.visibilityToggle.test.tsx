@@ -71,8 +71,10 @@ describe("with the toggle", () => {
         expect(container.querySelector("label")!.parentElement).toBe(container);
         const toggle = buttons[0];
         expect(toggle.getAttribute("type")).toBe("button");
-        expect(toggle.classList.contains("btn")).toBe(true);
-        expect(toggle.classList.contains("btn-outline-secondary")).toBe(true);
+        // plan-372 e71534a5 (K4 carried item): Bootstrap's addon class gives the toggle the input's border colour on every sheet (btn-outline-secondary's border was
+        // clearly darker); the computed equality is FormButtonRowChecks'
+        expect(toggle.classList.contains("input-group-text")).toBe(true);
+        expect(toggle.classList.contains("btn-outline-secondary")).toBe(false);
         expect(toggle.getAttribute("aria-controls")).toBe("pw");
         expect(toggle.getAttribute("aria-pressed")).toBe("false");
         expect(toggle.getAttribute("aria-label")).toBe("Show password");

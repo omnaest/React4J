@@ -23,6 +23,7 @@ import org.omnaest.react4j.component.stattile.StatTile;
 import org.omnaest.react4j.domain.Button;
 import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.ReactUI;
+import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.UIComponentFactory;
 import org.omnaest.react4j.domain.context.document.Document;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -113,6 +114,22 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
     public static final String                 BUTTON_ROW_SUBMIT         = "Sign in";
     public static final String                 BUTTON_ROW_INVALID_TEXT   = "The password is wrong";
 
+    /**
+     * Together with {@link #PROFILE}: serve {@link #sharedContextFixture} (plan-372 e71534a5): four {@code Card>Form} pairs under one page. The first two (the
+     * RecycleWater shape) have no context key, so they share the derived id {@code cardimpl.formimpl} and hold DISTINCT field keys; the last two call
+     * {@code Form#withContextKey} and hold the SAME field name with different values.
+     */
+    public static final String                 SHARED_CONTEXT_PROFILE    = "sharedContextFixture";
+    public static final String                 SHARED_CONTEXT_PAGE_TITLE = "Recycling cycles";
+    public static final String                 SHARED_FIRST_LABEL        = "Alpha cycle";
+    public static final String                 SHARED_FIRST_VALUE        = "Alpha initial";
+    public static final String                 SHARED_SECOND_LABEL       = "Beta cycle";
+    public static final String                 SHARED_SECOND_VALUE       = "Beta initial";
+    public static final String                 KEYED_FIRST_LABEL         = "First record name";
+    public static final String                 KEYED_FIRST_VALUE         = "First record";
+    public static final String                 KEYED_SECOND_LABEL        = "Second record name";
+    public static final String                 KEYED_SECOND_VALUE        = "Second record";
+
     public static final int                    CLAMP_DEPTH               = 5;
     public static final String                 ROLES_PAGE_TITLE          = "Operations";
     public static final java.util.List<String> ROLES_TILE_LABELS         = java.util.List.of("Online", "Alerts", "Flow", "Uptime");
@@ -200,6 +217,10 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
         else if (this.environment.acceptsProfiles(Profiles.of(TABLE_PROFILE)))
         {
             reactUI.addNewComponent(this::tableFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(SHARED_CONTEXT_PROFILE)))
+        {
+            reactUI.addNewComponent(this::sharedContextFixture);
         }
         else
         {
@@ -464,6 +485,38 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
                                            messaging.addValidationMessage(password, Form.ValidationMessageType.INVALID, BUTTON_ROW_INVALID_TEXT);
                                            return data;
                                        }));
+    }
+
+    /**
+     * Four cards under one page, each holding one form with one text input. The first two forms have no context key (so both are {@code cardimpl.formimpl})
+     * and use DIFFERENT field names with their own initial values: the client has to keep both. The last two use {@code withContextKey} and the SAME field
+     * name with different values: only distinct ids keep them apart.
+     */
+    private Page sharedContextFixture(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle(SHARED_CONTEXT_PAGE_TITLE)
+                      .addContent(this.recordCard(factory, "Cycle A", null, "alphaCycle", SHARED_FIRST_LABEL, SHARED_FIRST_VALUE))
+                      .addContent(this.recordCard(factory, "Cycle B", null, "betaCycle", SHARED_SECOND_LABEL, SHARED_SECOND_VALUE))
+                      .addContent(this.recordCard(factory, "Record one", "record-1", "recordName", KEYED_FIRST_LABEL, KEYED_FIRST_VALUE))
+                      .addContent(this.recordCard(factory, "Record two", "record-2", "recordName", KEYED_SECOND_LABEL, KEYED_SECOND_VALUE));
+    }
+
+    private UIComponent<?> recordCard(UIComponentFactory factory, String title, String contextKey, String fieldName, String label, String initialValue)
+    {
+        Form form = factory.newForm()
+                           .withUIContext((f, uiContext, initialData) ->
+                           {
+                               Document.Field field = uiContext.getFirstDocument()
+                                                               .getField(fieldName);
+                               initialData.setFieldValue(field, initialValue);
+                               f.addInputField(input -> input.attachToField(field)
+                                                             .withLabel(label));
+                           });
+        return factory.newCard()
+                      .withTitle(title)
+                      .withContent(contextKey != null ? form.withContextKey(contextKey) : form);
     }
 
     /**

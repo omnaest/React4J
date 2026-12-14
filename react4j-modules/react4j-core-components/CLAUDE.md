@@ -437,6 +437,23 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   `getSubComponents` alike); `TableRowActionsEventSeamEndToEndTest` in `react4j-core` clicks an item through the real `GET /ui` + `POST /ui/event`. Parity cases
   `TableNode.OptionsNode#density|hover|striped`, `TableNode.RowNode#actions` and `TableNode#rowActionsLabel`, all BOTH.
 
+- `Form.withContextKey(String)` and `ContextIdConflictLint` (public, package `component.form.lint`, with the record `ContextIdConflict`) (plan-372 e71534a5, user approval Q11: O2 + O3 + O4).
+  **`withContextKey`**: additive. The server derives a form's UI context id from the parent chain, and only a `Card` registers itself as a parent, so two forms under one
+  parent share an id (`cardimpl.formimpl`, `formimpl`) and the browser keeps one context per id. `withContextKey(key)` sets the id of BOTH the form's `UIContext` (the id of
+  `uiContextData`, of fields attached to its `Document`, of the initial data) and its data context (the id of every element that has no document of its own, buttons
+  included) to exactly `key`, in either call order relative to `withUIContext`; a template copy (`asTemplateProvider`) keeps the key; a null or blank key throws
+  `IllegalArgumentException` naming `Form.withContextKey`. It replaces the documented `withUIContext(.. ctx.withId(..))` plus `attachTo(Document)` workaround. Criterion 2a and
+  2b: no node field is added and a form that never calls it renders byte-identically (its ids stay `formimpl` / `cardimpl.formimpl`, which AutonomyCore's
+  `DraftingSectionUiTest` asserts; the golden `UnchangedOutputPinTest` in `react4j-core` is unchanged); only the id VALUES of a keyed form differ. Criteria 3 and 4: no enum, no CSS vocabulary.
+  **Key rule for callers:** a key is stable for the record and unique on the screen (`"customer-" + id`); the same key twice shares one context, and a record switch is
+  a new key, so the browser shows the new record's initial data. **`ContextIdConflictLint.findingsIn(String uiJson)`** is the test helper (the `SectionStructureLint`
+  layout: feature sub-package, so the `component.form` root keeps its one entry point `Form`, design principle P16): it reports every context id that two or more
+  nodes share while their `uiContextData.data` holds the same key with DIFFERENT values, the one case the client cannot merge (first node wins). Distinct keys and equal
+  values are no finding (the client merges the first; the second is the AutonomyCore shape, all forms `formimpl` with the same data). The render-time half is
+  `form.internal.ContextIdConflictWarnings` (one WARN per context id per JVM, bounded memo, called from `ReactUIServiceImpl#asNodeHierarchy`, never changes the output).
+  Tests: `ContextIdConflictLintTest`, `FormImplTest#testWithContextKeyRefusesANullOrBlankKeyNamingTheMethod` here; `FormContextKeyEndToEndTest` and
+  `ContextIdConflictWarningEndToEndTest` in `react4j-core` (real `GET /ui` and `POST /ui/event`); `SharedContextIdIT` in `react4j-ui-test`.
+
 **Worked rejections** (fail at least one criterion, so each needed - and got - its own option evaluation):
 
 - `Modal.Size.FULLSCREEN` (a new enum member) - fails criterion 3: `toBootstrapToken()` would become

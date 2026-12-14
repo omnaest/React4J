@@ -83,6 +83,24 @@ public class FormImplTest
         assertSame(form, form.add(factory -> factory.newInputField()));
     }
 
+    /**
+     * plan-372 e71534a5 (O3): a null or blank key is refused before anything else happens, naming the method
+     */
+    @Test
+    public void testWithContextKeyRefusesANullOrBlankKeyNamingTheMethod()
+    {
+        FormImpl form = this.newForm();
+
+        for (String invalid : new String[] {null, "", "   "})
+        {
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> form.withContextKey(invalid));
+
+            assertTrue(exception.getMessage()
+                                .contains("Form.withContextKey"),
+                       "the message names the method: " + exception.getMessage());
+        }
+    }
+
     private FormElement<?> remember(AtomicReference<FormElement<?>> created, FormElement<?> element)
     {
         created.set(element);

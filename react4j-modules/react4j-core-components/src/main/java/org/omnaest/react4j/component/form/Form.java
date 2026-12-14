@@ -94,6 +94,25 @@ public interface Form extends UIComponent<Form>
 
     Form attachTo(Document document);
 
+    /**
+     * Gives this form an explicit identity: its UI context id is exactly {@code key}, and the form's data (its elements' values, the data a button handler
+     * receives) lives in that context.
+     * <p>
+     * Without this call the id is derived from the component's parent chain, and only a {@code Card} registers itself as a parent, so two forms under one
+     * parent path share one id. Two forms with distinct keys are independent even under the same parent. A form rebuilt for another record with another key
+     * shows that record's initial data, because the browser holds one context per id. Use a key that is stable for the record and unique on the screen, for
+     * example {@code "customer-" + id}; two forms with the same key share one context, and the same field name with different initial values in them is what
+     * {@code ContextIdConflictLint} reports. This replaces {@code withUIContext(.. ctx.withId(key))} combined with {@code attachTo(Document)}. A form that
+     * never calls this method renders exactly as before.
+     *
+     * @param key
+     *            the context id; not null and not blank
+     * @return this
+     * @throws IllegalArgumentException
+     *             if the key is null or blank
+     */
+    public Form withContextKey(String key);
+
     Form onChange(FormOnChangeEventHandler eventHandler);
 
     public static interface FormElement<FE extends FormElement<?>>

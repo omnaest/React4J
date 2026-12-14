@@ -36,7 +36,9 @@ import com.microsoft.playwright.options.AriaRole;
  * Why this fixture: a Form with a slider belongs in no template and not in the page walking skeleton (their geometry contracts), and the one provider the
  * showcase screenshot tests already rely on is {@link ComponentShowcaseUI} under the {@code showcase-screenshot-isolated} profile, which gives these tests a
  * Spring context of their own. The fixture's form sits in an inner Card on purpose: two {@code Card>Form} pairs get the same server-side context id
- * ({@code cardimpl.formimpl}) and the client then drops the second form's initial data; that framework defect (kanban card e71534a5) is NOT fixed, the fixture avoids it. That profile does not pick the provider; the default path is claimed by {@link ComponentShowcaseUI} alone (the mock provider
+ * ({@code cardimpl.formimpl}) and the client used to drop the second form's initial data. That framework defect (kanban card e71534a5) is fixed (the client
+ * merges the keys of a shared id; {@code Form#withContextKey} names an id; see {@code SharedContextIdIT}), and the inner Card is kept so that this fixture's ids and the
+ * other showcase ITs stay as they were. That profile does not pick the provider; the default path is claimed by {@link ComponentShowcaseUI} alone (the mock provider
  * is opt-in, see {@code PageProviderProfileExclusivityTest}), and every test still starts by asserting that the slider card is on the page.
  */
 @Tag("browser")

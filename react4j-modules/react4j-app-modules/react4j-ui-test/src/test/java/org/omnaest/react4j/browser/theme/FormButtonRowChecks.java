@@ -84,6 +84,20 @@ abstract class FormButtonRowChecks extends ThemeBrowserSupport
               return { contrast: contrast(over(glyph, surface), surface), glyph: glyph.map(Math.round), surface: surface.map(Math.round) }; }
             """;
 
+    /**
+     * The top border of the toggle and of the control its {@code aria-controls} names, as RGBA through a 1px canvas (so that Tabler's {@code oklch()} and
+     * {@code color-mix()} results compare as the sRGB the screen shows), and their widths
+     */
+    private static final String BORDER_JS             = """
+            (toggle) => {
+              const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+              const rgba = c => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1);
+                const d = ctx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+              const input = document.getElementById(toggle.getAttribute('aria-controls'));
+              const t = getComputedStyle(toggle); const i = getComputedStyle(input);
+              return { toggle: rgba(t.borderTopColor), input: rgba(i.borderTopColor), toggleWidth: parseFloat(t.borderTopWidth), inputWidth: parseFloat(i.borderTopWidth) }; }
+            """;
+
     protected abstract String expectedThemeSheet();
 
     /**
@@ -275,6 +289,106 @@ abstract class FormButtonRowChecks extends ThemeBrowserSupport
             assertTrue(((Number) measured.get("contrast")).doubleValue() >= MIN_NON_TEXT_CONTRAST,
                        "the toggle glyph needs " + MIN_NON_TEXT_CONTRAST + ":1 with its surface in mode " + mode + ", measured " + measured);
         }
+    }
+
+    /**
+     * Plan-372 K4 review observation (carried by e71534a5): on MODERN the toggle's {@code btn-outline-secondary} border was clearly darker than the pale
+     * {@code form-control} border beside it. The toggle now takes the input's border colour on every preset, light and dark.
+     */
+    @Test
+    public void testTheToggleBorderIsTheSameColourAndWidthAsTheBorderOfTheInputBesideIt()
+    {
+        for (String mode : this.colorModes())
+        {
+            this.openAt(DESKTOP_WIDTH);
+            this.applyColorMode(mode);
+
+            List<String> violations = this.borderViolations();
+
+            assertEquals(List.of(), violations, "mode " + mode);
+        }
+    }
+
+    /**
+     * Negative control (testing P13): the probe, with the toggle given a darker border, reports it
+     */
+    @Test
+    public void testTheBorderProbeReportsAToggleWhoseBorderDiffersFromTheInput()
+    {
+        this.openAt(DESKTOP_WIDTH);
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(".react4j-visibility-toggle { border-color: rgb(10, 10, 10) !important; }"));
+
+        List<String> violations = this.borderViolations();
+
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.startsWith("the toggle border colour")),
+                   "a darker toggle border must be reported: " + violations);
+    }
+
+    /**
+     * The toggle keeps a visible focus indicator when it is reached by the keyboard (WCAG 2.4.7), in every colour mode
+     */
+    @Test
+    public void testTheToggleShowsAFocusRingWhenReachedByTheKeyboard()
+    {
+        for (String mode : this.colorModes())
+        {
+            this.openAt(DESKTOP_WIDTH);
+            this.applyColorMode(mode);
+
+            assertEquals(Boolean.TRUE, this.focusRingOfTheKeyboardFocusedToggle(), "mode " + mode + ": the toggle needs a focus ring when focused by the keyboard");
+        }
+    }
+
+    @Test
+    public void testTheFocusRingProbeReportsAToggleWithoutOne()
+    {
+        this.openAt(DESKTOP_WIDTH);
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(".react4j-visibility-toggle:focus-visible { box-shadow: none !important; outline: none !important; }"));
+
+        assertEquals(Boolean.FALSE, this.focusRingOfTheKeyboardFocusedToggle(), "a toggle without a ring must be reported");
+    }
+
+    private Boolean focusRingOfTheKeyboardFocusedToggle()
+    {
+        Locator first = this.page.getByLabel(SectionWalkingSkeletonUI.PASSWORD_LABEL, new Page.GetByLabelOptions().setExact(true));
+        first.focus();
+        this.page.keyboard()
+                 .press("Tab");
+        Locator toggle = this.page.locator("[aria-controls='" + first.getAttribute("id") + "']");
+        assertEquals(Boolean.TRUE, toggle.evaluate("e => e === document.activeElement"), "Tab from the input reaches its toggle");
+        return (Boolean) toggle.evaluate("e => { const s = getComputedStyle(e); return (s.boxShadow !== 'none' && s.boxShadow !== '') || (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0); }");
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<String> borderViolations()
+    {
+        Map<String, Object> measured = (Map<String, Object>) this.page.locator("main button[aria-controls]")
+                                                                      .first()
+                                                                      .evaluate(BORDER_JS);
+        List<String> violations = new ArrayList<>();
+        List<Number> toggleColour = (List<Number>) measured.get("toggle");
+        List<Number> inputColour = (List<Number>) measured.get("input");
+        for (int channel = 0; channel < 4; channel++)
+        {
+            if (Math.abs(toggleColour.get(channel)
+                                     .doubleValue()
+                         - inputColour.get(channel)
+                                      .doubleValue()) > (channel == 3 ? 0.01 : 1.0))
+            {
+                violations.add("the toggle border colour " + toggleColour + " differs from the input border colour " + inputColour);
+                break;
+            }
+        }
+        if (Math.abs(((Number) measured.get("toggleWidth")).doubleValue() - ((Number) measured.get("inputWidth")).doubleValue()) > 0.01)
+        {
+            violations.add("the toggle border width " + measured.get("toggleWidth") + " differs from the input border width " + measured.get("inputWidth"));
+        }
+        if (((Number) inputColour.get(3)).doubleValue() < 0.05)
+        {
+            violations.add("the input border is invisible, so the comparison would prove nothing: " + inputColour);
+        }
+        return violations;
     }
 
     // ---- the probes

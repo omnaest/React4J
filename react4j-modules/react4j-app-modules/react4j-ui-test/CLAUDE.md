@@ -174,7 +174,9 @@ guard of the defect class "a Bootstrap utility class React4J maps must produce i
 their natural width (at most 0.6 of the input above) with the last one flush (within 1px) with the right edge of the input group; at 400 they are stacked with a gap and each as wide as that
 group, and the page does not scroll sideways. The toggle switches `type`, flips `aria-pressed` and its name, keeps the focus on itself and the typed value, and sends no `/ui/event`;
 two toggles are distinct and each `aria-controls` resolves to exactly one input (`DomIdProbe`, no duplicate id, no dangling reference); the validation feedback is the last child of its
-group and stays while the password is shown; the glyph contrasts at least 3:1 with its surface (WCAG 1.4.11). Negative controls in the same class: the probe, with the row forced to a
+group and stays while the password is shown; the glyph contrasts at least 3:1 with its surface (WCAG 1.4.11); **the toggle's border colour and width equal the border of the input beside it
+in every colour mode** (computed through a 1px canvas, so Tabler's `oklch()` compares as sRGB; shown red first on MODERN: toggle 108,117,125 against input 228,231,236, fixed by Bootstrap's `input-group-text` class in `Input.tsx` (the `border` utility measured wrong on Tabler: translucent, 34,34,34 at 0.12 against 229,229,229))
+and the toggle shows a focus ring (a box-shadow or an outline) when Tab reaches it from the input. Each of the two has a negative control (a darker toggle border; the ring switched off). Negative controls in the same class: the probe, with the row forced to a
 stack at 1280 and to one line at 400, reports the violation. The served bundle is checked for the new class strings first (freshness). Axe-core 4.7.0 (from the core-ui
 `node_modules`) was run over the login-setup template on all presets, light and dark (stock dark through the attribute), at 1280 and 400, with the password hidden and shown, with a temporary test
 (not kept): 0 critical; the only finding is the serious `document-title` (the test application serves an empty `<title>`), the same as for every earlier fixture. The template screenshots
@@ -247,8 +249,9 @@ profile is active (`MockUI` is opt-in, see `PageProviderProfileExclusivityTest`)
 green once it is fixed (plan-372 R3-X). The two round trip tests read the value the slider shows before moving it, so they are green either way.
 
 The slider's form sits in an inner, untitled Card (context id `cardimpl.cardimpl.formimpl`) because the framework gives two `Card>Form` pairs the same
-server-side context id `cardimpl.formimpl` and the client keeps only the first one's initial data (kanban card e71534a5, NOT fixed; only a `Card` registers
-itself as a parent, so a `Stack`, `Composite` or `Tabs` in between still yields `formimpl`, which the validation card already holds). The fixture avoids it.
+server-side context id `cardimpl.formimpl` and the client used to keep only the first one's initial data (kanban card e71534a5, FIXED since: the client merges the keys of a
+shared id and `Form#withContextKey` names an id; see "Shared context id fixture" below; only a `Card` registers itself as a parent, so a `Stack`, `Composite` or `Tabs` in
+between still yields `formimpl`, which the validation card already holds). The fixture keeps the inner Card on purpose, so that its ids and the other showcase ITs stay as they were.
 
 ## Badge contrast and progress range fixtures (plan-372 slice R4-F)
 
@@ -280,4 +283,14 @@ is a real Font Awesome glyph (`GlyphProbe`) and `aria-hidden`; the accessible na
 application's text or label; the icon-only dropdown opens unclipped; at 400px wide neither the page nor the card overflows horizontally; while the page renders
 no request goes to a non-loopback host (a request listener, with a denominator and the Font Awesome face as a positive control); the glyph of the icon-only button is centred in its content box (left inset equals right inset within 1px) and the glyph of the icon-only toggle sits no further from the caret than Bootstrap's own caret margin (derived from computed styles; corrective round, an icon-only control carries no `me-2`); and it saves screenshots of the
 card at 1280 and 400px to `React4J/docs/icons/<preset>-<light|dark>-<desktop|400>.png`. Avoid "Icon" in new showcase titles: the glyph card is located by "Icon Glyphs".
-The form sits in three untitled cards for the reason the slider fixture gives (a form's server-side context id derives from its card ancestors, kanban e71534a5).
+The form sits in three untitled cards for the reason the slider fixture gives (a form's server-side context id derives from its card ancestors, kanban e71534a5, fixed since; the cards are kept so that the ids stay as they were).
+
+## Shared context id fixture (plan-372 e71534a5: O2 + O3 + O4)
+
+A further additional profile of `SectionWalkingSkeletonUI`, **`sharedContextFixture`** (`#sharedContextFixture`, provider set unchanged), serves a WIDE page "Recycling cycles" with four `Card>Form`
+pairs, each form one text input with an initial value the server put into its UI context. The first two (cards "Cycle A" and "Cycle B", the RecycleWater shape) have no context key, so both carry the derived
+id `cardimpl.formimpl`, and hold DISTINCT field keys; the last two ("Record one" and "Record two") call `Form#withContextKey("record-1" / "record-2")` and hold the SAME field name with different values.
+`SharedContextIdIT` (package `browser.theme`, MODERN, light) reads each value from the input the browser draws: both forms of the shared-id pair show their initial value, both keyed forms show their own,
+and typing into one keyed form leaves the other untouched. **Red first** against the old client guard: `the second form's initial data must not be dropped ==> expected: <Beta initial> but was: <>`
+(the keyed pair passed already, as it has distinct ids). `SharedContextFixtureLintTest` (package `sectionlint`, plain surefire, MockMvc over the same profile) is the dogfood check of `ContextIdConflictLint`:
+the fixture carries the shared id and both keyed ids and reports nothing, because distinct keys are merged and distinct ids never meet. Avoid "Cycle" and "Record" in other fixtures' card titles.
