@@ -171,6 +171,16 @@ number of evaluated cases equals the golden's (and is non-zero). The golden is i
 
 ## Known defect classes
 
+**Roles (plan-372 K10c).** The node carries `role` (the enum name; absent for GROUP) and `lookOf(level, role)` is the ONE total mapping from (level, role) to the look
+(`SECTION_ROLES` lists the names; an unknown name from a newer server renders as GROUP). A role modifies the level look and never replaces the root element, and every role
+but GROUP writes `data-role`: SUMMARY flows the content as `row row-cols-2 row-cols-md-4 g-3` with each child in `div.col.react4j-section-item` (at level 1 no `card` and no body
+padding); ASIDE adds `text-body-secondary small` to the content; DETAIL only marks the root; WARNING / NOTE swap the boundary for `alert alert-warning|alert-info mb-0` and the
+heading for `p.react4j-section-lead.fw-bold.m-0` (no `react4j-section-title`, so Tabler's heading hook does not size it; no `role="alert"`). **One Tabler rule**
+(`react4j-tabler.scss`, item 4, scoped to the hook class `.react4j-section.alert`): Tabler draws an alert's text in the variant's accent on a barely tinted surface
+(2.03:1 warning and 2.83:1 info in light, 4.47:1 info in dark, measured), so the callout text takes the body colour there; MODERN and stock needed nothing (7.2:1 and
+more). Pinned by `Section.test.tsx` (complete markup per role, totality over every role and level -2..12, the clamp per role, GROUP = none = unknown) and the parity case
+`SectionNode#role`.
+
 Recorded by the orchestrator, keyed by the property that was violated, not the symptom (full-stack-engineer step 13c). Look up a new
 defect here by its property before diagnosing it.
 

@@ -1,4 +1,4 @@
-<${element} class="${rootClasses}" data-level="${level}"<#if group> role="group"</#if><#if headingId??> aria-labelledby="${headingId}"</#if>>
+<${element} class="${rootClasses}" data-level="${level}"<#if dataRole??> data-role="${dataRole}"</#if><#if group> role="group"</#if><#if headingId??> aria-labelledby="${headingId}"</#if>>
 	<div class="${bodyClasses}">
 <#if hasHeader>
 		<header class="react4j-section-header d-flex flex-wrap align-items-start justify-content-between gap-2 ${headerSpacing}">
@@ -15,6 +15,6 @@
 </#if>
 		</header>
 </#if>
-		<div class="react4j-section-content vstack ${contentGap}"><#list content as block><div class="react4j-section-item">${block}</div></#list></div>
+		<div class="${contentClasses}"><#list content as block><div class="${itemClasses}">${block}</div></#list></div>
 	</div>
 </${element}>

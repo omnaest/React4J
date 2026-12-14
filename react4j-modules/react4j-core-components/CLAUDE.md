@@ -299,6 +299,30 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   (`asTemplateProvider`) used to drop the aria label; it now keeps it (a templated icon-only button would otherwise fail the rule).
 - **Accepted deviation from criterion 2a, plan-372 K6 (card `710e54b2`, user approval round 5 of the K plan): every icon is decorative by default
   and the static icon follows the client.** Old output: client `<i class="fas fa-KEY">&nbsp;</i>`, static `<i class="fa fa-KEY"></i>` (and
+- `Section.withRole(Section.Role)` with `enum Role { GROUP, SUMMARY, DETAIL, ASIDE, WARNING, NOTE }` (plan-372 slice K10c, kanban `0cb23ff2`) - additive.
+  Criterion 1: one method and one nested enum on `Section`, nothing existing changed. **Criterion 2a (on every renderer):** `Section` registers two render
+  surfaces, the static HTML renderer (`SectionRenderer` + `section.html`) and `Section.tsx`; a section without a role, with `GROUP` and with `null` renders
+  byte-identically to before on BOTH at every level (pinned BEFORE the change: the complete markup of levels 1, 2, 3 by the K10a/K10b tests and of depth 4 by
+  `SectionRenderingTest#testAGroupSectionAtDepthFourRendersTheCompleteLevelThreeLookAsBeforeRoles` and `Section.test.tsx` "depth 4 renders the complete
+  level 3 markup"; `testASectionWithTheRoleGroupOrNoRoleRendersTheSameMarkup` and the client twin pin GROUP = none). **Criterion 2b:** `SectionNode.role`
+  is the enum name, `@JsonInclude(NON_NULL)`, so it is ABSENT for GROUP (like `FormInputNode.rows`, and unlike `ModalNode.fullscreen`): the node of a section
+  that never asked is byte-identical (`SectionImplTest#testASectionWithoutARoleAndOneWithTheRoleGroupHaveNoRoleOnTheNodeAndNoKeyInTheJson`). **Criterion 3,
+  the one that applies:** every member maps through ONE total function per renderer, `SectionRenderer.Look.of(level, role)` and `lookOf(level, role)` in
+  `Section.tsx`. The table is built once from the level looks by an exhaustive `switch` over the enum (Java: a switch expression, so a new member does not
+  compile until it has a look; the client: a `switch` over the `SectionRole` union), pinned over `Role.values()` x levels -2..12 on both
+  (`SectionLookTest`, `Section.test.tsx`), plus the clamp per role and that every role keeps the element its level decides. Criterion 4: the public enum
+  carries no CSS; the classes are Bootstrap utilities and unstyled `react4j-section*` hooks written once in `Look` and once in `Section.tsx`. Looks: GROUP and
+  DETAIL the level look (DETAIL adds `data-role="detail"`, the hook of K3's master-detail); SUMMARY content `row row-cols-2 row-cols-md-4 g-3` with each child
+  in `div.col.react4j-section-item`, and at level 1 no `card` and no body padding (the tiles are the surfaces and line up with the sections around); ASIDE the
+  level look with the CONTENT `text-body-secondary small` (the heading keeps its level look; not an `aside` element, which would nest a complementary landmark);
+  WARNING / NOTE the boundary replaced by `alert alert-warning` / `alert alert-info` + `mb-0` at every level (the root element of the level stays) with the
+  title as ONE `p.react4j-section-lead.fw-bold.m-0` that carries the heading id and labels the root, never `react4j-section-title` (the Tabler hook would size
+  it as an h2), no `role="alert"`, no icon. Every role but GROUP writes `data-role="<lower-case name>"` on the root. The parity case is `SectionNode#role`
+  (BOTH; selector `[data-role="warning"].alert-warning`), the golden was regenerated. Template trap respected: `section.html` line 1 still starts with literal
+  text; the new variables are `contentClasses`, `itemClasses` and `dataRole`. **Not done, handed to K3:** an aside moving after the main content below md,
+  which needs the grid to know the role (a section cannot move itself inside a grid cell). Tests: `SectionLookTest`, `SectionImplTest`,
+  `SectionRenderingTest` (complete markup per role at levels 1 to 3, unique ids and resolving labels with roles), and the browser sheet guards of
+  `react4j-ui-test` (`SectionRolesChecks`).
   `<i class="fa fa-"></i>` for an icon without a key). New output: client `<i class="fas fa-KEY" aria-hidden="true">&nbsp;</i>`; static
   `<i class="fas fa-KEY" aria-hidden="true">&nbsp;</i>`, i.e. `fa` became `fas`, `aria-hidden="true"` was added, the client's `&nbsp;` was added, and an
   icon without a key renders nothing, as on the client. An icon with `withAriaLabel("x")` renders `role="img" aria-label="x"` instead of

@@ -41,7 +41,7 @@ import org.springframework.stereotype.Service;
  * Under the additional profile {@value #FIXTURE_PROFILE} the same provider serves a fixture instead: one section per kind of content block (texts,
  * paragraphs, forms, tables), so that a browser test can measure the gap the section leaves between consecutive blocks of each kind
  * ({@code SectionLayoutChecks}). Under {@value #LEVELS_PROFILE} the same provider serves a dashboard-like screen of three nested levels ({@link #levelsFixture},
- * {@code SectionLevelsChecks}, plan-372 K10b), and under {@value #CLAMP_PROFILE} sections nested five deep ({@link #clampFixture}, {@code SectionClampChecks}). The
+ * {@code SectionLevelsChecks}, plan-372 K10b), under {@value #CLAMP_PROFILE} sections nested five deep ({@link #clampFixture}, {@code SectionClampChecks}) and under {@value #ROLES_PROFILE} the dashboard of the roles ({@link #rolesFixture}, {@code SectionRolesChecks}, plan-372 K10c). The
  * fixtures are not further providers, so the exclusivity of providers is untouched.
  */
 @Service
@@ -62,7 +62,25 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
      */
     public static final String                 CLAMP_PROFILE         = "sectionClampFixture";
 
+    /**
+     * Together with {@link #PROFILE}: serve {@link #rolesFixture}, the dashboard of the section 17 roles (plan-372 K10c): a summary strip, a warning, a note
+     * and a section holding an aside and a detail.
+     */
+    public static final String                 ROLES_PROFILE         = "sectionRolesFixture";
+
     public static final int                    CLAMP_DEPTH           = 5;
+    public static final String                 ROLES_PAGE_TITLE      = "Operations";
+    public static final java.util.List<String> ROLES_TILE_LABELS     = java.util.List.of("Online", "Alerts", "Flow", "Uptime");
+    public static final java.util.List<String> ROLES_TILE_VALUES     = java.util.List.of("8", "2", "4.2 m3/h", "99.8 %");
+    public static final String                 ROLES_WARNING_LEAD    = "2 pumps report low pressure.";
+    public static final String                 ROLES_WARNING_DETAIL  = "Pump 3 and pump 7 are below 2.1 bar. Check the supply valves.";
+    public static final String                 ROLES_NOTE_LEAD       = "Maintenance window on Sunday.";
+    public static final String                 ROLES_NOTE_DETAIL     = "All pumps stop between 02:00 and 04:00.";
+    public static final String                 ROLES_PUMPS_TITLE     = "Pumps";
+    public static final String                 ROLES_ASIDE_TITLE     = "About pressure";
+    public static final String                 ROLES_ASIDE_TEXT      = "Pressure is measured at the outlet of each pump.";
+    public static final String                 ROLES_DETAIL_TITLE    = "Pump 3";
+    public static final String                 ROLES_DETAIL_TEXT     = "Pressure 1.9 bar, serviced 2 November 2026.";
     public static final String                 LEVELS_PAGE_TITLE     = "Pump operations";
     public static final String                 LEVEL_1_TITLE         = "Pumps";
     public static final String                 LEVEL_2_TITLE         = "Pump 3 history";
@@ -116,6 +134,10 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
         else if (this.environment.acceptsProfiles(Profiles.of(CLAMP_PROFILE)))
         {
             reactUI.addNewComponent(this::clampFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(ROLES_PROFILE)))
+        {
+            reactUI.addNewComponent(this::rolesFixture);
         }
         else
         {
@@ -269,6 +291,47 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
             section.addSection(next -> this.fillClampLevel(factory, next, depth + 1));
         }
     }
+
+    /**
+     * The dashboard of the roles (plan-372 section 17, K10c), stated as structure only: a SUMMARY section of four tiles (until K1's StatTile exists each tile is a
+     * nested section with a short label and a value), a WARNING with a lead sentence and a detail text, a NOTE, and the section "Pumps" holding an ASIDE and a
+     * DETAIL.
+     */
+    private Page rolesFixture(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle(ROLES_PAGE_TITLE)
+                      .addSection(summary ->
+                      {
+                          summary.withRole(Section.Role.SUMMARY);
+                          for (int index = 0; index < ROLES_TILE_LABELS.size(); index++)
+                          {
+                              int tileIndex = index;
+                              summary.addSection(tile -> tile.withTitle(ROLES_TILE_LABELS.get(tileIndex))
+                                                             .addContent(factory.newText()
+                                                                                .addText(ROLES_TILE_VALUES.get(tileIndex))));
+                          }
+                      })
+                      .addSection(warning -> warning.withRole(Section.Role.WARNING)
+                                                    .withTitle(ROLES_WARNING_LEAD)
+                                                    .addContent(factory.newText()
+                                                                       .addText(ROLES_WARNING_DETAIL)))
+                      .addSection(note -> note.withRole(Section.Role.NOTE)
+                                              .withTitle(ROLES_NOTE_LEAD)
+                                              .addContent(factory.newText()
+                                                                 .addText(ROLES_NOTE_DETAIL)))
+                      .addSection(pumps -> pumps.withTitle(ROLES_PUMPS_TITLE)
+                                                .addSection(aside -> aside.withRole(Section.Role.ASIDE)
+                                                                          .withTitle(ROLES_ASIDE_TITLE)
+                                                                          .addContent(factory.newText()
+                                                                                             .addText(ROLES_ASIDE_TEXT)))
+                                                .addSection(detail -> detail.withRole(Section.Role.DETAIL)
+                                                                            .withTitle(ROLES_DETAIL_TITLE)
+                                                                            .addContent(factory.newText()
+                                                                                               .addText(ROLES_DETAIL_TEXT))));
+    }
+
     private org.omnaest.react4j.component.table.Table table(UIComponentFactory factory)
     {
         return factory.newTable()

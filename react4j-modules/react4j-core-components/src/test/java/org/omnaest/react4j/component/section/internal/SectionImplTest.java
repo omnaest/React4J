@@ -3,6 +3,7 @@ package org.omnaest.react4j.component.section.internal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -476,7 +477,91 @@ public class SectionImplTest
         List<Integer> levels = this.levelsInRenderOrder(chain[0]);
 
         assertEquals(List.of(1, 2, 3, 4, 5), levels, "the node keeps the true depth");
-        assertEquals(SectionRenderer.Look.DETAIL_GROUP, SectionRenderer.Look.of(5), "the clamp lives in the look, not in the level");
+        assertSame(SectionRenderer.Look.of(3, null), SectionRenderer.Look.of(5, null), "the clamp lives in the look, not in the level");
+    }
+
+    // ---- plan-372 K10c: roles
+    /**
+     * Writes an {@code Optional} as its content or null, as the production mapper does (the jdk8 module is not on this module's test classpath).
+     */
+    @SuppressWarnings("rawtypes")
+    private static String json(SectionNode node) throws Exception
+    {
+        com.fasterxml.jackson.databind.module.SimpleModule module = new com.fasterxml.jackson.databind.module.SimpleModule();
+        module.addSerializer(Optional.class, new com.fasterxml.jackson.databind.JsonSerializer<Optional>() {
+            @Override
+            public void serialize(Optional value, com.fasterxml.jackson.core.JsonGenerator generator, com.fasterxml.jackson.databind.SerializerProvider serializers) throws java.io.IOException
+            {
+                if (value.isPresent())
+                {
+                    generator.writeObject(value.get());
+                }
+                else
+                {
+                    generator.writeNull();
+                }
+            }
+        });
+        return new com.fasterxml.jackson.databind.ObjectMapper().registerModule(module)
+                                                                .writeValueAsString(node);
+    }
+
+    @Test
+    public void testASectionWithoutARoleAndOneWithTheRoleGroupHaveNoRoleOnTheNodeAndNoKeyInTheJson() throws Exception
+    {
+        SectionNode withoutRole = this.render(this.section());
+        SectionNode asGroup = this.render((SectionImpl) this.section()
+                                                            .withRole(Section.Role.GROUP));
+        SectionNode asNull = this.render((SectionImpl) this.section()
+                                                           .withRole(Section.Role.WARNING)
+                                                           .withRole(null));
+
+        for (SectionNode node : List.of(withoutRole, asGroup, asNull))
+        {
+            assertNull(node.getRole());
+            assertFalse(json(node)
+                                  .contains("\"role\""),
+                        "the key is absent, not null: a section that never asked for a role serialises as it always did");
+        }
+    }
+
+    @Test
+    public void testEveryOtherRoleIsOnTheNodeAsItsEnumNameAndWithRoleIsRepeatable() throws Exception
+    {
+        for (Section.Role role : Section.Role.values())
+        {
+            if (role == Section.Role.GROUP)
+            {
+                continue;
+            }
+            SectionNode node = this.render((SectionImpl) this.section()
+                                                             .withRole(Section.Role.NOTE)
+                                                             .withRole(role));
+
+            assertEquals(role.name(), node.getRole());
+            assertTrue(json(node)
+                                 .contains("\"role\":\"" + role.name() + "\""),
+                       role.name());
+        }
+    }
+
+    @Test
+    public void testTheRoleSurvivesTemplatingAndANestedSectionHasItsOwnRole()
+    {
+        SectionImpl template = (SectionImpl) this.section()
+                                                 .withRole(Section.Role.ASIDE);
+
+        SectionNode fromTemplate = this.render((SectionImpl) template.asTemplateProvider()
+                                                                     .get());
+        SectionImpl outer = this.section();
+        outer.addContent(this.section()
+                             .withRole(Section.Role.WARNING));
+        SectionNode outerNode = this.render(outer);
+
+        assertEquals("ASIDE", fromTemplate.getRole());
+        assertNull(outerNode.getRole(), "a role is not inherited downwards");
+        assertEquals("WARNING", ((SectionNode) outerNode.getContent()
+                                                        .get(0)).getRole());
     }
 
     @Test

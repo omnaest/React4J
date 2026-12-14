@@ -2,6 +2,7 @@ package org.omnaest.react4j.component.section.internal.renderer;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -37,7 +38,7 @@ import lombok.RequiredArgsConstructor;
  * <b>The level comes from the location.</b> The location a renderer is given is the location of its parent plus the id of the component
  * ({@code LocationSupport#createLocation}), so it names every ancestor, and a section always uses {@link #SEGMENT} as its id. The level is therefore the
  * number of {@link #SEGMENT} segments in the location of the section (its own included), however many other components lie between two sections. The
- * level selects the look through {@link Look#of}, the one total mapping from level to markup (nesting deeper than level 3 clamps to the level 3 look).
+ * level and the role select the look through {@link Look#of}, the one total mapping from (level, role) to markup (nesting deeper than level 3 clamps to the level 3 look).
  * {@link #levelOf} is the only place that counts, and {@link #headingIdOf} is the only place that derives the heading id from the same location, so the id
  * is unique per section.
  * <p>
@@ -57,44 +58,74 @@ public class SectionRenderer implements UIComponentRenderer
     private static final String HEADING_PREFIX  = "react4j-section-heading-";
 
     /**
-     * What a section looks like at a level: the ONE total mapping from level to markup of the static renderer ({@code Section.tsx} holds the same table, and
-     * both are pinned). Everything the look consists of is a field here, so the template contains no level logic and no level is a special case in it.
+     * What a section looks like: the ONE total mapping from (level, role) to markup of the static renderer ({@code Section.tsx} holds the same table, and both
+     * are pinned). Everything the look consists of is a field here, so the template contains no level or role logic and no combination is a special case in it.
      * <p>
-     * Three looks exist, one per information level (see the table of plan-372 section 17); {@link #of} clamps every level above the last to it, so a section
-     * nested deeper than level 3 renders the level 3 look with the level 3 heading, and no level has no look. The heading element is the outline level
-     * (h2, h3, h4: a real outline), while its size comes from the utility class (Bootstrap's {@code fs-N}) or, on the Tabler sheet, from the hook class
-     * {@code react4j-section-title-level-N} (Tabler redefines the {@code fs-N} scale; {@code react4j-tabler.scss}).
+     * <b>Levels.</b> Three level looks exist, one per information level (see the table of plan-372 section 17); {@link #of} clamps every level above the last
+     * to it, so a section nested deeper than level 3 renders the level 3 look with the level 3 heading, and no level has no look. The heading element is the
+     * outline level (h2, h3, h4: a real outline), while its size comes from the utility class (Bootstrap's {@code fs-N}) or, on the Tabler sheet, from the
+     * hook class {@code react4j-section-title-level-N} (Tabler redefines the {@code fs-N} scale; {@code react4j-tabler.scss}).
+     * <p>
+     * <b>Roles</b> (plan-372 K10c) modify the level look and never replace the element it stands on, so the root element stays the level's own:
+     * <ul>
+     * <li>GROUP and DETAIL: the level look as it is (DETAIL only marks the root);</li>
+     * <li>SUMMARY: the content flows as a grid of tiles ({@code row row-cols-2 row-cols-md-4 g-3}, each child in a {@code col}); at level 1 there is no outer
+     * surface and no body padding, so the tiles line up with the sections around it;</li>
+     * <li>ASIDE: the content is muted and small;</li>
+     * <li>WARNING and NOTE: the boundary of the level is replaced by an {@code alert} and the title becomes one bold lead sentence in a {@code p}, which
+     * labels the root; it must not carry {@code react4j-section-title}, whose Tabler hook sizes it as a heading.</li>
+     * </ul>
+     * Every role but GROUP adds {@code data-role} to the root.
      */
-    public enum Look
+    public static final class Look
     {
         /**
          * Level 1: the card.
          */
-        CARD("section", false, "react4j-section card", "react4j-section-body card-body p-3 p-md-4", "mb-3", "gap-3", "h2",
-                "react4j-section-title fs-5 fw-semibold m-0 p-0"),
+        private static final Look     CARD         = new Look("section", false, "react4j-section card", "react4j-section-body card-body p-3 p-md-4", "mb-3", "gap-3", "h2",
+                                                              "react4j-section-title fs-5 fw-semibold m-0 p-0");
 
         /**
          * Level 2: the panel, an inset surface (no second border inside the border of the card above).
          */
-        PANEL("section", false, "react4j-section bg-body-tertiary rounded", "react4j-section-body p-3", "mb-2", "gap-2", "h3",
-                "react4j-section-title react4j-section-title-level-2 fs-6 fw-semibold m-0 p-0"),
+        private static final Look     PANEL        = new Look("section", false, "react4j-section bg-body-tertiary rounded", "react4j-section-body p-3", "mb-2", "gap-2", "h3",
+                                                              "react4j-section-title react4j-section-title-level-2 fs-6 fw-semibold m-0 p-0");
 
         /**
          * Level 3 and deeper: the detail group, a rule on the start side.
          */
-        DETAIL_GROUP("div", true, "react4j-section border-start border-2 ps-3", "react4j-section-body", "mb-1", "gap-1", "h4",
-                "react4j-section-title react4j-section-title-level-3 fs-6 text-body-secondary m-0 p-0");
+        private static final Look     DETAIL_GROUP = new Look("div", true, "react4j-section border-start border-2 ps-3", "react4j-section-body", "mb-1", "gap-1", "h4",
+                                                              "react4j-section-title react4j-section-title-level-3 fs-6 text-body-secondary m-0 p-0");
 
-        private final String  element;
-        private final boolean group;
-        private final String  rootClasses;
-        private final String  bodyClasses;
-        private final String  headerSpacing;
-        private final String  contentGap;
-        private final String  headingElement;
-        private final String  headingClasses;
+        private static final Look[]   LEVEL_LOOKS  = {CARD, PANEL, DETAIL_GROUP};
+
+        /**
+         * every (role, level) pair, derived once, so that the same pair is always the same look
+         */
+        private static final Look[][] LOOKS        = allLooks();
+
+        final String                  element;
+        final boolean                 group;
+        final String                  rootClasses;
+        final String                  bodyClasses;
+        final String                  headerSpacing;
+        final String                  contentGap;
+        final String                  headingElement;
+        final String                  headingClasses;
+        final String                  contentClasses;
+        final String                  itemClasses;
+        /**
+         * The value of {@code data-role} of the root, or null for the role GROUP (no attribute)
+         */
+        final String                  dataRole;
 
         private Look(String element, boolean group, String rootClasses, String bodyClasses, String headerSpacing, String contentGap, String headingElement, String headingClasses)
+        {
+            this(element, group, rootClasses, bodyClasses, headerSpacing, contentGap, headingElement, headingClasses, "react4j-section-content vstack " + contentGap,
+                 "react4j-section-item", null);
+        }
+
+        private Look(String element, boolean group, String rootClasses, String bodyClasses, String headerSpacing, String contentGap, String headingElement, String headingClasses, String contentClasses, String itemClasses, String dataRole)
         {
             this.element = element;
             this.group = group;
@@ -104,24 +135,86 @@ public class SectionRenderer implements UIComponentRenderer
             this.contentGap = contentGap;
             this.headingElement = headingElement;
             this.headingClasses = headingClasses;
+            this.contentClasses = contentClasses;
+            this.itemClasses = itemClasses;
+            this.dataRole = dataRole;
         }
 
         /**
-         * The look of a level: level 1 and below the card, level 2 the panel, level 3 and every deeper level the detail group.
+         * The look of a section: the look of its level (level 1 and below the card, level 2 the panel, level 3 and every deeper level the detail group)
+         * modified by its role. Total over every level and every role; a {@code null} role is {@link Section.Role#GROUP}.
          *
          * @param level
+         * @param role
          * @return
          */
-        public static Look of(int level)
+        public static Look of(int level, Section.Role role)
         {
-            Look[] looks = values();
-            return looks[Math.min(Math.max(level, 1), looks.length) - 1];
+            int levelIndex = Math.min(Math.max(level, 1), LEVEL_LOOKS.length) - 1;
+            return LOOKS[(role == null ? Section.Role.GROUP : role).ordinal()][levelIndex];
+        }
+
+        private static Look[][] allLooks()
+        {
+            Look[][] looks = new Look[Section.Role.values().length][LEVEL_LOOKS.length];
+            for (Section.Role role : Section.Role.values())
+            {
+                for (int levelIndex = 0; levelIndex < LEVEL_LOOKS.length; levelIndex++)
+                {
+                    looks[role.ordinal()][levelIndex] = derive(LEVEL_LOOKS[levelIndex], role);
+                }
+            }
+            return looks;
+        }
+
+        /**
+         * The one place a role is mapped; the switch is exhaustive over the enum, so a new role does not compile until it has a look here.
+         */
+        private static Look derive(Look base, Section.Role role)
+        {
+            String dataRole = role.name()
+                                  .toLowerCase(Locale.ROOT);
+            return switch (role)
+            {
+                case GROUP -> base;
+                case DETAIL -> base.with(base.rootClasses, base.bodyClasses, base.contentClasses, base.itemClasses, base.headingElement, base.headingClasses, dataRole);
+                case ASIDE -> base.with(base.rootClasses, base.bodyClasses, base.contentClasses + " text-body-secondary small", base.itemClasses, base.headingElement,
+                                        base.headingClasses, dataRole);
+                case SUMMARY -> base.summary(dataRole);
+                case WARNING -> base.callout("alert-warning", dataRole);
+                case NOTE -> base.callout("alert-info", dataRole);
+            };
+        }
+        /**
+         * The tiles flow in a grid. At level 1 there is no outer surface and no body padding: the tiles are the surfaces and must line up with the sections around.
+         */
+        private Look summary(String dataRole)
+        {
+            boolean card = this == CARD;
+            return this.with(card ? "react4j-section" : this.rootClasses, card ? "react4j-section-body" : this.bodyClasses,
+                             "react4j-section-content row row-cols-2 row-cols-md-4 g-3", "col react4j-section-item", this.headingElement, this.headingClasses, dataRole);
+        }
+
+        /**
+         * The boundary of the level is replaced by an alert (which brings its own padding), the content keeps the gap of the level, and the title is one bold
+         * lead sentence in a {@code p}.
+         */
+        private Look callout(String alertClass, String dataRole)
+        {
+            return this.with("react4j-section alert " + alertClass + " mb-0", "react4j-section-body", this.contentClasses, this.itemClasses, "p",
+                             "react4j-section-lead fw-bold m-0", dataRole);
+        }
+
+        private Look with(String rootClasses, String bodyClasses, String contentClasses, String itemClasses, String headingElement, String headingClasses, String dataRole)
+        {
+            return new Look(this.element, this.group, rootClasses, bodyClasses, this.headerSpacing, this.contentGap, headingElement, headingClasses, contentClasses,
+                            itemClasses, dataRole);
         }
     }
-
     private final LocalizedTextResolverService textResolver;
     private final I18nText                     title;
     private final I18nText                     subtitle;
+    private final Section.Role                 role;
     private final List<UIComponent<?>>         actions;
     private final List<UIComponent<?>>         content;
     private final Provider<String>             idProvider;
@@ -172,6 +265,7 @@ public class SectionRenderer implements UIComponentRenderer
     public Node render(RenderingProcessor renderingProcessor, Location location, Optional<Data> data)
     {
         return new SectionNode().setLevel(levelOf(location))
+                                .setRole(this.role == null || this.role == Section.Role.GROUP ? null : this.role.name())
                                 .setHeadingId(this.title == null ? null : headingIdOf(location))
                                 .setTitle(this.resolve(this.title, location))
                                 .setSubtitle(this.resolve(this.subtitle, location))
@@ -212,7 +306,7 @@ public class SectionRenderer implements UIComponentRenderer
                 List<String> content = this.renderAll(node.getContent(), nodeRenderingProcessor);
                 boolean hasActions = !actions.isEmpty();
                 boolean hasHeader = node.getTitle() != null || node.getSubtitle() != null || hasActions;
-                Look look = Look.of(node.getLevel());
+                Look look = Look.of(node.getLevel(), node.getRole() == null ? null : Section.Role.valueOf(node.getRole()));
 
                 PreparableTemplateProcessor template = TemplateUtils.builder()
                                                                     .useTemplateClassResource(this.getClass(), "/render/templates/html/section.html")
@@ -223,6 +317,8 @@ public class SectionRenderer implements UIComponentRenderer
                                                                     .add("bodyClasses", look.bodyClasses)
                                                                     .add("headerSpacing", look.headerSpacing)
                                                                     .add("contentGap", look.contentGap)
+                                                                    .add("contentClasses", look.contentClasses)
+                                                                    .add("itemClasses", look.itemClasses)
                                                                     .add("headingElement", look.headingElement)
                                                                     .add("headingClasses", look.headingClasses)
                                                                     .add("hasHeader", hasHeader)
@@ -237,6 +333,10 @@ public class SectionRenderer implements UIComponentRenderer
                 if (node.getSubtitle() != null)
                 {
                     template.add("subtitle", nodeRenderingProcessor.render(node.getSubtitle()));
+                }
+                if (look.dataRole != null)
+                {
+                    template.add("dataRole", look.dataRole);
                 }
                 if (node.getHeadingId() != null)
                 {

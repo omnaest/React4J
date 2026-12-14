@@ -57,6 +57,58 @@ import org.omnaest.react4j.domain.UIComponent;
 public interface Section extends UIComponent<Section>
 {
     /**
+     * What a section is for, as the caller sees it. The caller states the role; the framework decides how each role looks at each level, so the enum
+     * carries no styling. A section without a role is a {@link #GROUP}.
+     */
+    public static enum Role
+    {
+        /**
+         * A group of related information; the default. Draws the boundary of its level and nothing else.
+         */
+        GROUP,
+
+        /**
+         * A strip of key figures (the stat tiles): its content blocks flow side by side, four per row on a wide window and two per row on a narrow one,
+         * instead of one under the other. As a level 1 section it draws no surface of its own, so that the tiles are the surfaces and line up with the
+         * sections around it. Meant to be the first block of its page or parent.
+         */
+        SUMMARY,
+
+        /**
+         * The details of one selected record (the pane next to a list); its title carries the record's name. Looks like its level, and is marked as a detail
+         * so that a master-detail arrangement can find it.
+         */
+        DETAIL,
+
+        /**
+         * Secondary information beside the main content: its content is smaller and muted. It is no landmark of its own (no {@code aside} element), because
+         * a complementary landmark inside another region is not valid.
+         */
+        ASIDE,
+
+        /**
+         * Something the reader must act on or be careful about: a coloured warning callout in place of the boundary of its level. The title is ONE bold
+         * lead sentence (not a heading), the content follows. It is static: it is not announced as a live alert.
+         */
+        WARNING,
+
+        /**
+         * Something the reader should know, with no action owed: an informational callout, drawn like {@link #WARNING} in its own colour. The title is
+         * ONE bold lead sentence (not a heading).
+         */
+        NOTE
+    }
+
+    /**
+     * The role of the section: what it is for, from which the framework derives how it looks at its level. {@code null} means {@link Role#GROUP}, the
+     * default.
+     *
+     * @param role
+     * @return this
+     */
+    public Section withRole(Role role);
+
+    /**
      * The title of the section, shown as its heading. The text is translated like the other texts. {@code null} unsets it.
      *
      * @param title

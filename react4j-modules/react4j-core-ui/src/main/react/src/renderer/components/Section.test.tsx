@@ -1,7 +1,7 @@
 import React from "react";
 import { render } from "@testing-library/react";
 import { Renderer, Node } from "../Renderer";
-import { lookOf } from "./Section";
+import { lookOf, SECTION_ROLES } from "./Section";
 
 // Explicit factory mock, same reason as in Page.test.tsx (axios ESM build is not transformable).
 jest.mock("../../backend/Backend", () => ({
@@ -135,6 +135,19 @@ test("depth 4 and deeper render the level 3 look with an h4, while data-level ke
     }
 });
 
+// plan-372 K10c, criterion 2a: pinned BEFORE roles existed, the complete markup of the clamp
+test("depth 4 renders the complete level 3 markup, with the true data-level", () => {
+    expect(html(renderNode(sectionNode({ level: 4, headingId: "deep", subtitle: null, actions: null, content: [textNode("x")] })))).toBe(
+        "<div class=\"react4j-section border-start border-2 ps-3\" data-level=\"4\" role=\"group\" aria-labelledby=\"deep\">"
+        + "<div class=\"react4j-section-body\">"
+        + "<header class=\"" + HEADER_CLASSES + "mb-1\">"
+        + "<div class=\"react4j-section-heading\">"
+        + "<h4 id=\"deep\" class=\"react4j-section-title react4j-section-title-level-3 fs-6 text-body-secondary m-0 p-0\">Master password</h4>"
+        + "</div></header>"
+        + "<div class=\"react4j-section-content vstack gap-1\"><div class=\"react4j-section-item\"><span>x</span></div></div>"
+        + "</div></div>");
+});
+
 test("lookOf is one total mapping: every level has a look, levels 1 to 3 are the three looks and the clamp lives in the look", () => {
     const levels = [-3, 0, 1, 2, 3, 4, 7, 100];
     for (const level of levels) {
@@ -147,6 +160,124 @@ test("lookOf is one total mapping: every level has a look, levels 1 to 3 are the
     expect(lookOf(4)).toBe(lookOf(3));
     expect(lookOf(100)).toBe(lookOf(3));
     expect(new Set([lookOf(1), lookOf(2), lookOf(3)]).size).toBe(3);
+});
+
+// ---- plan-372 K10c: roles
+
+const HEADER_OPEN = "<header class=\"" + HEADER_CLASSES;
+
+function headerOf(spacing: string, heading: string): string
+{
+    return HEADER_OPEN + spacing + "\"><div class=\"react4j-section-heading\">" + heading + "</div></header>";
+}
+
+const ONE = "<div class=\"react4j-section-item\"><span>x</span></div>";
+
+function roleNode(role: string, level: number, overrides: Record<string, unknown> = {}): Node
+{
+    return sectionNode({ level, role, headingId: "rid", subtitle: null, actions: null, title: { DEFAULT: "Lead" }, content: [textNode("x")], ...overrides });
+}
+
+test("lookOf is one total mapping over every role and every level, null and an unknown name are GROUP", () => {
+    for (const role of SECTION_ROLES) {
+        for (let level = -2; level <= 12; level++) {
+            const look = lookOf(level, role);
+            expect(look).toBeDefined();
+            expect(look.contentClasses).toBeTruthy();
+            expect(look.itemClasses).toBeTruthy();
+            expect(look.headingElement).toBeTruthy();
+        }
+        // the clamp
+        expect(lookOf(4, role)).toBe(lookOf(3, role));
+        expect(lookOf(100, role)).toBe(lookOf(3, role));
+        expect(lookOf(0, role)).toBe(lookOf(1, role));
+    }
+    for (let level = -2; level <= 12; level++) {
+        expect(lookOf(level, null)).toBe(lookOf(level, "GROUP"));
+        expect(lookOf(level, undefined)).toBe(lookOf(level));
+        expect(lookOf(level, "NO_SUCH_ROLE")).toBe(lookOf(level, "GROUP"));
+    }
+    expect(SECTION_ROLES).toEqual(["GROUP", "SUMMARY", "DETAIL", "ASIDE", "WARNING", "NOTE"]);
+});
+
+test("every role keeps the element of its level and only a role but GROUP marks the root", () => {
+    for (const role of SECTION_ROLES) {
+        for (const level of [1, 2, 3]) {
+            expect(lookOf(level, role).element).toBe(lookOf(level, "GROUP").element);
+            expect(lookOf(level, role).group).toBe(lookOf(level, "GROUP").group);
+            expect(lookOf(level, role).dataRole).toBe(role === "GROUP" ? undefined : role.toLowerCase());
+        }
+    }
+});
+
+test("a summary section at level 1 has no surface and no body padding and flows its children as tiles", () => {
+    expect(html(renderNode(sectionNode({ level: 1, role: "SUMMARY", title: null, subtitle: null, actions: null, headingId: null, content: [textNode("a"), textNode("b")] })))).toBe(
+        "<section class=\"react4j-section\" data-level=\"1\" data-role=\"summary\"><div class=\"react4j-section-body\">"
+        + "<div class=\"react4j-section-content row row-cols-2 row-cols-md-4 g-3\">"
+        + "<div class=\"col react4j-section-item\"><span>a</span></div><div class=\"col react4j-section-item\"><span>b</span></div>"
+        + "</div></div></section>");
+});
+
+test("a summary section at level 2 and 3 keeps its boundary and flows its children as tiles", () => {
+    const two = html(renderNode(roleNode("SUMMARY", 2, { title: null, headingId: null })));
+    expect(two).toBe("<section class=\"react4j-section bg-body-tertiary rounded\" data-level=\"2\" data-role=\"summary\"><div class=\"react4j-section-body p-3\">"
+        + "<div class=\"react4j-section-content row row-cols-2 row-cols-md-4 g-3\"><div class=\"col react4j-section-item\"><span>x</span></div></div></div></section>");
+    const three = html(renderNode(roleNode("SUMMARY", 3, { title: null, headingId: null })));
+    expect(three).toBe("<div class=\"react4j-section border-start border-2 ps-3\" data-level=\"3\" data-role=\"summary\" role=\"group\"><div class=\"react4j-section-body\">"
+        + "<div class=\"react4j-section-content row row-cols-2 row-cols-md-4 g-3\"><div class=\"col react4j-section-item\"><span>x</span></div></div></div></div>");
+});
+
+test("a detail section is the level look marked as a detail", () => {
+    expect(html(renderNode(roleNode("DETAIL", 1, { title: { DEFAULT: "Pump 3" } })))).toBe(
+        "<section class=\"react4j-section card\" data-level=\"1\" data-role=\"detail\" aria-labelledby=\"rid\">"
+        + "<div class=\"react4j-section-body card-body p-3 p-md-4\">"
+        + headerOf("mb-3", "<h2 id=\"rid\" class=\"react4j-section-title fs-5 fw-semibold m-0 p-0\">Pump 3</h2>")
+        + "<div class=\"react4j-section-content vstack gap-3\">" + ONE + "</div></div></section>");
+});
+
+test("an aside section is the level look with muted small content and no aside element", () => {
+    const output = html(renderNode(roleNode("ASIDE", 1, { title: { DEFAULT: "Notes" } })));
+    expect(output).toBe(
+        "<section class=\"react4j-section card\" data-level=\"1\" data-role=\"aside\" aria-labelledby=\"rid\">"
+        + "<div class=\"react4j-section-body card-body p-3 p-md-4\">"
+        + headerOf("mb-3", "<h2 id=\"rid\" class=\"react4j-section-title fs-5 fw-semibold m-0 p-0\">Notes</h2>")
+        + "<div class=\"react4j-section-content vstack gap-3 text-body-secondary small\">" + ONE + "</div></div></section>");
+    expect(output).not.toContain("<aside");
+});
+
+test("a warning and a note at level 1 are an alert with one bold lead paragraph, no heading, no live region", () => {
+    for (const [role, alertClass, dataRole] of [["WARNING", "alert-warning", "warning"], ["NOTE", "alert-info", "note"]]) {
+        const output = html(renderNode(roleNode(role, 1, { title: { DEFAULT: "2 pumps report low pressure." } })));
+        expect(output).toBe(
+            "<section class=\"react4j-section alert " + alertClass + " mb-0\" data-level=\"1\" data-role=\"" + dataRole + "\" aria-labelledby=\"rid\">"
+            + "<div class=\"react4j-section-body\">"
+            + headerOf("mb-3", "<p id=\"rid\" class=\"react4j-section-lead fw-bold m-0\">2 pumps report low pressure.</p>")
+            + "<div class=\"react4j-section-content vstack gap-3\">" + ONE + "</div></div></section>");
+        expect(output).not.toContain("role=\"alert\"");
+        expect(output).not.toContain("react4j-section-title");
+        expect(output).not.toContain("<h2");
+    }
+});
+
+test("a warning at level 2 and a note at level 3 keep the element of their level and replace the boundary", () => {
+    expect(html(renderNode(roleNode("WARNING", 2)))).toBe(
+        "<section class=\"react4j-section alert alert-warning mb-0\" data-level=\"2\" data-role=\"warning\" aria-labelledby=\"rid\">"
+        + "<div class=\"react4j-section-body\">"
+        + headerOf("mb-2", "<p id=\"rid\" class=\"react4j-section-lead fw-bold m-0\">Lead</p>")
+        + "<div class=\"react4j-section-content vstack gap-2\">" + ONE + "</div></div></section>");
+    expect(html(renderNode(roleNode("NOTE", 3)))).toBe(
+        "<div class=\"react4j-section alert alert-info mb-0\" data-level=\"3\" data-role=\"note\" role=\"group\" aria-labelledby=\"rid\">"
+        + "<div class=\"react4j-section-body\">"
+        + headerOf("mb-1", "<p id=\"rid\" class=\"react4j-section-lead fw-bold m-0\">Lead</p>")
+        + "<div class=\"react4j-section-content vstack gap-1\">" + ONE + "</div></div></div>");
+});
+
+test("a node with the role GROUP, with no role and with an unknown role render the same markup and carry no data-role", () => {
+    const none = html(renderNode(sectionNode()));
+    expect(html(renderNode(sectionNode({ role: "GROUP" })))).toBe(none);
+    expect(html(renderNode(sectionNode({ role: null })))).toBe(none);
+    expect(html(renderNode(sectionNode({ role: "FUTURE_ROLE" })))).toBe(none);
+    expect(none).not.toContain("data-role");
 });
 
 test("a node without a level is rendered as level 1", () => {

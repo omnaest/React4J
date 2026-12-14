@@ -2997,6 +2997,107 @@
       }
     },
     {
+      "key" : "SectionNode#role",
+      "classification" : "BOTH",
+      "selector" : "[data-role=\"warning\"].alert-warning",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "SECTION",
+                "level" : 1,
+                "headingId" : "react4j-section-heading-section",
+                "role" : "WARNING",
+                "title" : {
+                  "DEFAULT" : "zqsectiontitle",
+                  "en-US" : "zqsectiontitle"
+                },
+                "subtitle" : null,
+                "actions" : null,
+                "content" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "TEXT",
+                    "texts" : [
+                      {
+                        "DEFAULT" : "zqbody",
+                        "en-US" : "zqbody"
+                      }
+                    ],
+                    "style" : null,
+                    "emphasis" : null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "SECTION",
+                "level" : 1,
+                "headingId" : "react4j-section-heading-section",
+                "title" : {
+                  "DEFAULT" : "zqsectiontitle",
+                  "en-US" : "zqsectiontitle"
+                },
+                "subtitle" : null,
+                "actions" : null,
+                "content" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "TEXT",
+                    "texts" : [
+                      {
+                        "DEFAULT" : "zqbody",
+                        "en-US" : "zqbody"
+                      }
+                    ],
+                    "style" : null,
+                    "emphasis" : null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "key" : "SectionNode#subtitle",
       "classification" : "BOTH",
       "selector" : "p.react4j-section-subtitle",

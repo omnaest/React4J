@@ -21,6 +21,7 @@ public class SectionImpl extends AbstractUIComponent<Section> implements Section
 {
     private I18nText             title;
     private I18nText             subtitle;
+    private Role                 role;
     private List<UIComponent<?>> actions = new ArrayList<>();
     private List<UIComponent<?>> content = new ArrayList<>();
 
@@ -34,6 +35,7 @@ public class SectionImpl extends AbstractUIComponent<Section> implements Section
         super(context);
         this.title = template.title;
         this.subtitle = template.subtitle;
+        this.role = template.role;
         this.actions = new ArrayList<>(template.actions);
         this.content = new ArrayList<>(template.content);
     }
@@ -50,7 +52,14 @@ public class SectionImpl extends AbstractUIComponent<Section> implements Section
     @Override
     public UIComponentRenderer asRenderer()
     {
-        return new SectionRenderer(this.getTextResolver(), this.title, this.subtitle, this.actions, this.content, this::getId);
+        return new SectionRenderer(this.getTextResolver(), this.title, this.subtitle, this.role, this.actions, this.content, this::getId);
+    }
+
+    @Override
+    public Section withRole(Role role)
+    {
+        this.role = role;
+        return this;
     }
 
     @Override

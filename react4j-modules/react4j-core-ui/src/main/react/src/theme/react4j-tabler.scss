@@ -32,3 +32,12 @@
 .react4j-section-title.react4j-section-title-level-3 {
   font-size: tabler.$h4-font-size !important;
 }
+
+// 4. The Section roles WARNING and NOTE (plan-372 K10c) are drawn as 'alert alert-warning' / 'alert alert-info' with the hook class 'react4j-section'.
+//    Tabler colours the TEXT of an alert with the accent of its variant (warning orange, info blue) on a barely tinted surface, which measured 2.03:1
+//    (warning) and 2.83:1 (info) in light mode and 4.47:1 (info) in dark mode, under WCAG AA's 4.5:1 for text (SectionRolesChecks, kanban 0cb23ff2). Bootstrap's
+//    own alert text (the '-text-emphasis' shade) measured 7.2:1 and above on the modern and the stock sheet, so only this sheet needs the rule. The alert keeps
+//    its tinted surface, which is what marks it; its text takes the body colour. Scoped to the hook class, so a plain '.alert' of an application keeps Tabler's look.
+.react4j-section.alert {
+  color: var(--bs-body-color);
+}

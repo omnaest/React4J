@@ -109,6 +109,24 @@ and over the clamp fixture on MODERN light and TABLER dark, at 1280 and 400, wit
 `document-title` (the test application serves an empty `<title>`) and, on the clamp fixture on MODERN light only, `scrollable-region-focusable` on the
 page frame's own `#react4j-main-content` (that fixture holds nothing focusable: no button, link or field), neither from Section markup.
 
+### Roles fixture and sheet guards (plan-372 slice K10c)
+
+The same provider, a further additional profile (`sectionRolesFixture`, so the provider set is unchanged), serves the dashboard of the section 17 roles: a level 1
+SUMMARY of four tiles (until K1's StatTile exists each tile is a nested Section with a label and a value text, so it is a level 2 panel with an `h3`), a WARNING
+"2 pumps report low pressure." with a detail text, a NOTE, and the section "Pumps" holding an ASIDE and a DETAIL. `SectionRolesChecks`
+(`SectionRoles{Modern,ModernDark,Tabler,TablerDark,Stock}IT`; stock checks its dark mode too, by setting `data-bs-theme="dark"` on the root, see `extraColorModes()`) is the
+sheet guard of the defect class "a Bootstrap utility class React4J maps must produce its intended effect on every served sheet", per role, computed in the browser at 1280
+and 400: SUMMARY four tiles per row at 1280 and two at 400, gutters 16px within 1px, and at level 1 no border, no body padding, no background other than the page's, no shadow
+and the tiles' outer edges within 1px of a sibling level 1 section; ASIDE text colour equal to the colour a `text-body-secondary` probe computes, contrast at least 4.5:1 with
+its surface, and a font below the body's and below a detail section's; WARNING and NOTE a surface at least 8 (of 255) apart in one channel from the page and from the card, text
+and lead contrast at least 4.5:1, lead weight at least 600, padding at least 12px on every side and no text closer than 8px to the edge of the surface. Colours are read through
+a 1px canvas (Tabler's `oklch()` / `color-mix()`). Every limb has a negative control in the same class. **The guard was red on TABLER** (callout text 2.03:1 warning and
+2.83:1 info in light, 4.47:1 info in dark) and the one `react4j-tabler.scss` rule makes it green (9.6:1 and more); MODERN and stock passed unchanged. Also checked: each role once,
+no `aside` element, no `role="alert"`, unique ids, every `aria-labelledby` resolving (`DomIdProbe`), no sideways scroll at 400. Screenshots:
+`React4J/docs/sections/roles-<modern|tabler>-<light|dark>-<1280|400>.png`. Axe-core 4.7.0 was run over the fixture on all presets, light and dark, at 1280 and 400 with a
+temporary test (not kept): 0 critical; serious only `document-title` (the test application serves an empty `<title>`); moderate `heading-order` on the tiles' `h3` (the
+untitled summary has no `h2` above them: a fixture artefact that K1's StatTile removes).
+
 ## Skill staleness guard (plan-372 slice E1-G)
 
 `ReactUiSkillStalenessGuardTest` (package `org.omnaest.react4j.skill`, plain surefire, no browser) keeps the `/react4j-ui` skill

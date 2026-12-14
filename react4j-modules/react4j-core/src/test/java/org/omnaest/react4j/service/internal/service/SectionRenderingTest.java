@@ -418,6 +418,208 @@ public class SectionRenderingTest
                    output);
     }
 
+    /**
+     * Plan-372 K10c, criterion 2a: pinned BEFORE roles existed. A section without a role renders as it always did at the clamp too: the complete markup of
+     * depth four (the levels one to three are pinned above by their own complete-markup tests).
+     */
+    @Test
+    public void testAGroupSectionAtDepthFourRendersTheCompleteLevelThreeLookAsBeforeRoles()
+    {
+        String id = idOf("section", "content", "component0", "section", "content", "component0", "section", "content", "component0", "section");
+
+        String output = this.renderStatic(f -> f.newSection()
+                                                .addSection(two -> two.addSection(three -> three.addSection(four -> four.withTitle("four")
+                                                                                                                        .addContent(f.newText()
+                                                                                                                                     .addText("x"))))));
+
+        String expected = "<div class=\"react4j-section border-start border-2 ps-3\" data-level=\"4\" role=\"group\" aria-labelledby=\"" + id + "\">" //
+                          + "<div class=\"react4j-section-body\">" //
+                          + "<header class=\"react4j-section-header d-flex flex-wrap align-items-start justify-content-between gap-2 mb-1\">" //
+                          + "<div class=\"react4j-section-heading\">" //
+                          + "<h4 id=\"" + id + "\" class=\"react4j-section-title react4j-section-title-level-3 fs-6 text-body-secondary m-0 p-0\">four</h4>" //
+                          + "</div></header>" //
+                          + "<div class=\"react4j-section-content vstack gap-1\"><div class=\"react4j-section-item\"><span>x</span></div></div>" //
+                          + "</div></div>";
+        assertTrue(output.contains(expected), output);
+    }
+
+    // ---- plan-372 K10c: the roles, complete markup per role and level
+
+    private static final String HEADER_OPEN = "<header class=\"react4j-section-header d-flex flex-wrap align-items-start justify-content-between gap-2 ";
+
+    private static String headerOf(String spacing, String heading)
+    {
+        return HEADER_OPEN + spacing + "\"><div class=\"react4j-section-heading\">" + heading + "</div></header>";
+    }
+
+    private static final String ONE = "<div class=\"react4j-section-item\"><span>x</span></div>";
+
+    @Test
+    public void testASummarySectionAtLevelOneHasNoSurfaceNoBodyPaddingAndFlowsItsChildrenAsTiles()
+    {
+        String output = this.renderStatic(f -> f.newSection()
+                                                .withRole(org.omnaest.react4j.component.section.Section.Role.SUMMARY)
+                                                .addContent(f.newText()
+                                                             .addText("a"))
+                                                .addContent(f.newText()
+                                                             .addText("b")));
+
+        assertEquals("<section class=\"react4j-section\" data-level=\"1\" data-role=\"summary\"><div class=\"react4j-section-body\">" //
+                     + "<div class=\"react4j-section-content row row-cols-2 row-cols-md-4 g-3\">" //
+                     + "<div class=\"col react4j-section-item\"><span>a</span></div><div class=\"col react4j-section-item\"><span>b</span></div>" //
+                     + "</div></div></section>", output);
+    }
+
+    @Test
+    public void testASummarySectionAtLevelTwoAndThreeKeepsItsBoundaryAndFlowsItsChildrenAsTiles()
+    {
+        String output = this.renderStatic(f -> f.newSection()
+                                                .addSection(two -> two.withRole(org.omnaest.react4j.component.section.Section.Role.SUMMARY)
+                                                                      .addContent(f.newText()
+                                                                                   .addText("x"))
+                                                                      .addSection(three -> three.withRole(org.omnaest.react4j.component.section.Section.Role.SUMMARY)
+                                                                                                .addContent(f.newText()
+                                                                                                             .addText("x")))));
+
+        String tiles = "<div class=\"react4j-section-content row row-cols-2 row-cols-md-4 g-3\">";
+        assertTrue(output.contains("<section class=\"react4j-section bg-body-tertiary rounded\" data-level=\"2\" data-role=\"summary\"><div class=\"react4j-section-body p-3\">" + tiles
+                                   + "<div class=\"col react4j-section-item\"><span>x</span></div>"),
+                   output);
+        assertTrue(output.contains("<div class=\"react4j-section border-start border-2 ps-3\" data-level=\"3\" data-role=\"summary\" role=\"group\"><div class=\"react4j-section-body\">"
+                                   + tiles + "<div class=\"col react4j-section-item\"><span>x</span></div>"),
+                   output);
+    }
+
+    @Test
+    public void testADetailSectionIsTheLevelLookMarkedAsADetail()
+    {
+        String id = idOf("section");
+
+        String output = this.renderStatic(f -> f.newSection()
+                                                .withRole(org.omnaest.react4j.component.section.Section.Role.DETAIL)
+                                                .withTitle("Pump 3")
+                                                .addContent(f.newText()
+                                                             .addText("x")));
+
+        assertEquals("<section class=\"react4j-section card\" data-level=\"1\" data-role=\"detail\" aria-labelledby=\"" + id + "\">" //
+                     + "<div class=\"react4j-section-body card-body p-3 p-md-4\">" //
+                     + headerOf("mb-3", "<h2 id=\"" + id + "\" class=\"react4j-section-title fs-5 fw-semibold m-0 p-0\">Pump 3</h2>") //
+                     + "<div class=\"react4j-section-content vstack gap-3\">" + ONE + "</div></div></section>", output);
+    }
+
+    @Test
+    public void testAnAsideSectionIsTheLevelLookWithMutedSmallContentAndIsNoAsideElement()
+    {
+        String id = idOf("section");
+
+        String output = this.renderStatic(f -> f.newSection()
+                                                .withRole(org.omnaest.react4j.component.section.Section.Role.ASIDE)
+                                                .withTitle("Notes")
+                                                .addContent(f.newText()
+                                                             .addText("x")));
+
+        assertEquals("<section class=\"react4j-section card\" data-level=\"1\" data-role=\"aside\" aria-labelledby=\"" + id + "\">" //
+                     + "<div class=\"react4j-section-body card-body p-3 p-md-4\">" //
+                     + headerOf("mb-3", "<h2 id=\"" + id + "\" class=\"react4j-section-title fs-5 fw-semibold m-0 p-0\">Notes</h2>") //
+                     + "<div class=\"react4j-section-content vstack gap-3 text-body-secondary small\">" + ONE + "</div></div></section>", output);
+        assertFalse(output.contains("<aside"), output);
+    }
+
+    @Test
+    public void testAWarningAndANoteAtLevelOneReplaceTheCardByAnAlertAndTheTitleByAOneBoldLeadParagraphThatLabelsTheRoot()
+    {
+        String id = idOf("section");
+
+        for (String[] roleAndClass : new String[][] {{"WARNING", "alert-warning", "warning"}, {"NOTE", "alert-info", "note"}})
+        {
+            String output = this.renderStatic(f -> f.newSection()
+                                                    .withRole(org.omnaest.react4j.component.section.Section.Role.valueOf(roleAndClass[0]))
+                                                    .withTitle("2 pumps report low pressure.")
+                                                    .addContent(f.newText()
+                                                                 .addText("x")));
+
+            assertEquals("<section class=\"react4j-section alert " + roleAndClass[1] + " mb-0\" data-level=\"1\" data-role=\"" + roleAndClass[2] + "\" aria-labelledby=\"" + id + "\">" //
+                         + "<div class=\"react4j-section-body\">" //
+                         + headerOf("mb-3", "<p id=\"" + id + "\" class=\"react4j-section-lead fw-bold m-0\">2 pumps report low pressure.</p>") //
+                         + "<div class=\"react4j-section-content vstack gap-3\">" + ONE + "</div></div></section>", output);
+            assertFalse(output.contains("role=\"alert\""), "a static callout is not a live region: " + output);
+            assertFalse(output.contains("react4j-section-title"), "the lead must not carry the heading hook: " + output);
+            assertFalse(output.contains("<h2"), output);
+        }
+    }
+
+    @Test
+    public void testAWarningAtLevelTwoAndThreeKeepsTheElementOfItsLevelAndReplacesTheBoundary()
+    {
+        String idTwo = idOf("section", "content", "component0", "section");
+        String idThree = idOf("section", "content", "component0", "section", "content", "component0", "section");
+
+        String output = this.renderStatic(f -> f.newSection()
+                                                .addSection(two -> two.withRole(org.omnaest.react4j.component.section.Section.Role.WARNING)
+                                                                      .withTitle("two")
+                                                                      .addSection(three -> three.withRole(org.omnaest.react4j.component.section.Section.Role.NOTE)
+                                                                                                .withTitle("three")
+                                                                                                .addContent(f.newText()
+                                                                                                             .addText("x")))));
+
+        assertTrue(output.contains("<section class=\"react4j-section alert alert-warning mb-0\" data-level=\"2\" data-role=\"warning\" aria-labelledby=\"" + idTwo + "\">"
+                                   + "<div class=\"react4j-section-body\">" //
+                                   + headerOf("mb-2", "<p id=\"" + idTwo + "\" class=\"react4j-section-lead fw-bold m-0\">two</p>") //
+                                   + "<div class=\"react4j-section-content vstack gap-2\">"),
+                   output);
+        assertTrue(output.contains("<div class=\"react4j-section alert alert-info mb-0\" data-level=\"3\" data-role=\"note\" role=\"group\" aria-labelledby=\"" + idThree + "\">"
+                                   + "<div class=\"react4j-section-body\">" //
+                                   + headerOf("mb-1", "<p id=\"" + idThree + "\" class=\"react4j-section-lead fw-bold m-0\">three</p>") //
+                                   + "<div class=\"react4j-section-content vstack gap-1\">" + ONE + "</div></div></div>"),
+                   output);
+    }
+
+    @Test
+    public void testASectionWithTheRoleGroupOrNoRoleRendersTheSameMarkup()
+    {
+        String none = this.renderStatic(f -> f.newSection()
+                                              .withTitle("t")
+                                              .addContent(f.newText()
+                                                           .addText("x")));
+        String group = this.renderStatic(f -> f.newSection()
+                                               .withRole(org.omnaest.react4j.component.section.Section.Role.GROUP)
+                                               .withTitle("t")
+                                               .addContent(f.newText()
+                                                            .addText("x")));
+
+        assertEquals(none, group);
+        assertFalse(none.contains("data-role"), none);
+    }
+
+    @Test
+    public void testIdsStayUniqueAndEveryLabelResolvesAtEveryLevelAndRole()
+    {
+        String html = this.renderStatic(f -> f.newPage()
+                                              .addSection(s -> s.withRole(org.omnaest.react4j.component.section.Section.Role.WARNING)
+                                                                .withTitle("w")
+                                                                .addSection(p -> p.withRole(org.omnaest.react4j.component.section.Section.Role.NOTE)
+                                                                                  .withTitle("n")
+                                                                                  .addSection(g -> g.withRole(org.omnaest.react4j.component.section.Section.Role.WARNING)
+                                                                                                    .withTitle("w3"))))
+                                              .addSection(s -> s.withRole(org.omnaest.react4j.component.section.Section.Role.ASIDE)
+                                                                .withTitle("a"))
+                                              .addSection(s -> s.withRole(org.omnaest.react4j.component.section.Section.Role.DETAIL)
+                                                                .withTitle("d")));
+
+        org.jsoup.nodes.Document document = org.jsoup.Jsoup.parse(html);
+        List<String> labelledBy = document.select("[data-level][aria-labelledby]")
+                                          .eachAttr("aria-labelledby");
+        List<String> headingIds = document.select(".react4j-section-title, .react4j-section-lead")
+                                          .eachAttr("id");
+        assertEquals(5, headingIds.size(), html);
+        assertEquals(5, new HashSet<>(headingIds).size(), "unique: " + headingIds);
+        assertEquals(new HashSet<>(headingIds), new HashSet<>(labelledBy));
+        assertEquals(document.select("[id]")
+                             .size(),
+                     new HashSet<>(document.select("[id]")
+                                           .eachAttr("id")).size());
+    }
+
     @Test
     public void testNestingThroughAddSectionAndThroughAddContentGivesTheSameMarkup()
     {

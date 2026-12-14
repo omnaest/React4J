@@ -21,6 +21,7 @@ import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Node;
 import org.omnaest.react4j.service.internal.nodes.AbstractNode;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
@@ -47,6 +48,14 @@ public class SectionNode extends AbstractNode implements Node
      */
     @JsonProperty
     private String        headingId;
+
+    /**
+     * The name of the {@code Section.Role}; absent (not serialized) for the default role GROUP, so the node of a section that never asked for a role is
+     * unchanged.
+     */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String        role;
 
     @JsonProperty
     private I18nTextValue title;
@@ -91,6 +100,17 @@ public class SectionNode extends AbstractNode implements Node
     public SectionNode setHeadingId(String headingId)
     {
         this.headingId = headingId;
+        return this;
+    }
+
+    public String getRole()
+    {
+        return this.role;
+    }
+
+    public SectionNode setRole(String role)
+    {
+        this.role = role;
         return this;
     }
 

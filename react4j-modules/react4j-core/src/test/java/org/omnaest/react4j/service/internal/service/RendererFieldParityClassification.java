@@ -108,7 +108,7 @@ final class RendererFieldParityClassification
              "ScrollbarContainerNode#announcedUpdates", "TableNode.OptionsNode#size", "TableNode.OptionsNode#responsive", "AnkerNode#title");
         both(declared, "StreamingTextNode#text");
         both(declared, "PageNode#title", "PageNode#subtitle", "PageNode#width");
-        both(declared, "SectionNode#title", "SectionNode#subtitle", "SectionNode#headingId", "SectionNode#level");
+        both(declared, "SectionNode#title", "SectionNode#subtitle", "SectionNode#headingId", "SectionNode#level", "SectionNode#role");
         both(declared, "IconNode#icon", "IconNode#ariaLabel");
 
         // STRUCTURAL: documented as not applicable to the static render (the javadoc is the reason, not this list)

@@ -340,6 +340,17 @@ final class RendererFieldParityCases
                            factory -> factory.newSection()
                                              .addContent(factory.newText()
                                                                 .addText("zqbody"))));
+        // plan-372 K10c: the role selects the look on both renderers (a warning is an alert, and marks its root), where a section without a role is a card
+        cases.add(selector("SectionNode#role", "[data-role=\"warning\"].alert-warning", //
+                           factory -> factory.newSection()
+                                             .withRole(org.omnaest.react4j.component.section.Section.Role.WARNING)
+                                             .withTitle("zqsectiontitle")
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody")),
+                           factory -> factory.newSection()
+                                             .withTitle("zqsectiontitle")
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody"))));
         // --- plan-372 K6: Icon. Without an icon neither renderer writes an element, and a decorative icon carries no accessible name
         cases.add(selector("IconNode#icon", "i.fa-dna", //
                            factory -> factory.newIcon()
