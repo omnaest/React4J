@@ -262,7 +262,8 @@ public class MasterDetailTemplate implements UIComponentFactoryFunction
             String key = "partner-" + partner.id + "-r" + partner.revision;
             // The browser sends the data of every context it holds with each event, and the server merges it by FIELD NAME into the form it renders next. A field named
             // the same for every partner would therefore carry the previous partner's typed values into the next form (and into a Cancel that starts again), so the field
-            // names carry the form key too: one record revision, one set of fields.
+            // names carry the form key too: one record revision, one set of fields. This is a workaround for kanban ab00fd37 (parked: a form with an explicit context
+            // key should be excluded from that merge); drop the suffix when that card is fixed.
             String suffix = "-" + key;
             return factory.newForm()
                           .withContextKey(key)
@@ -298,7 +299,7 @@ public class MasterDetailTemplate implements UIComponentFactoryFunction
                                                                        }
                                                                    }));
                               form.addButton(button -> button.withText(CANCEL_LABEL)
-                                                             .withVariant(Form.ButtonFormElement.Variant.SECONDARY)
+                                                             .withVariant(Form.ButtonFormElement.Variant.LINK)
                                                              .onClick((data, messaging, context) ->
                                                              {
                                                                  partner.revision++;

@@ -3,9 +3,13 @@ package org.omnaest.react4j.browser.theme;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.TemplateGalleryUI;
+import org.omnaest.react4j.template.CrudListTemplate;
 import org.omnaest.react4j.template.LoginSetupTemplate;
+import org.omnaest.react4j.template.MasterDetailTemplate;
 import org.omnaest.react4j.template.Template;
 
 import com.microsoft.playwright.Locator;
@@ -26,7 +30,7 @@ abstract class TemplateIndexChecks extends ThemeBrowserSupport
     protected abstract String unknownTemplateName();
 
     @Test
-    public void testTheIndexListsTheLoginSetupTemplateWithItsIntent()
+    public void testTheIndexListsEveryTemplateWithItsIntent()
     {
         this.open();
 
@@ -35,12 +39,20 @@ abstract class TemplateIndexChecks extends ThemeBrowserSupport
         assertEquals(1, this.page.locator("main")
                                  .count(),
                      "exactly one main landmark");
-        Template template = LoginSetupTemplate.class.getAnnotation(Template.class);
-        Locator entry = this.page.locator("main li", new Page.LocatorOptions().setHasText(template.name()));
-        assertEquals(1, entry.count(), "the list has exactly one entry naming " + template.name());
-        assertTrue(entry.innerText()
-                        .contains(template.intent()),
-                   "the entry for " + template.name() + " carries its intent, but reads: " + entry.innerText());
+        // the three templates written down by name, not read from the registry, so that a template left out of the registry is red (plan-372 K7a1)
+        List<Class<?>> templates = List.of(LoginSetupTemplate.class, MasterDetailTemplate.class, CrudListTemplate.class);
+        assertEquals(templates.size(), this.page.locator("main li")
+                                                .count(),
+                     "one entry per template");
+        for (Class<?> templateClass : templates)
+        {
+            Template template = templateClass.getAnnotation(Template.class);
+            Locator entry = this.page.locator("main li", new Page.LocatorOptions().setHasText(template.name()));
+            assertEquals(1, entry.count(), "the list has exactly one entry naming " + template.name());
+            assertTrue(entry.innerText()
+                            .contains(template.intent()),
+                       "the entry for " + template.name() + " carries its intent, but reads: " + entry.innerText());
+        }
         assertEquals(0, this.page.locator("main form")
                                  .count(),
                      "the index renders no template, in particular not the login form");

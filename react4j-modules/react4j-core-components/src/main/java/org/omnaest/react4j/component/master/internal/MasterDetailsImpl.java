@@ -156,7 +156,7 @@ public class MasterDetailsImpl extends AbstractUIComponentWithSubComponents<Mast
         UIComponentFactory factory = this.context.getUiComponentFactory();
         Button back = factory.newButton()
                              .withName(effectiveData.getBackText())
-                             .withStyle(Button.Style.SECONDARY)
+                             .withStyle(Button.Style.LINK)
                              .withIcon(StandardIcon.CHEVRON_LEFT)
                              .onClick(effectiveData.getBackHandler());
         if (back instanceof ButtonImpl)
@@ -166,10 +166,16 @@ public class MasterDetailsImpl extends AbstractUIComponentWithSubComponents<Mast
         // The room below the button belongs to the back cell, so it disappears with it from md: the empty text is the second item of a stack with a gap, which leaves
         // exactly one gap of room below the button. A gap between the back row and the details instead would stay (the row is a flex item even when its only cell is
         // hidden) and push the details below the top of the list at md and above.
+        // The button sits in a horizontal stack of its own (hstack, a flex ROW) so that it keeps its natural width: a direct child of the vertical stack (vstack, a flex
+        // COLUMN) stretches to the full width of the cell, which drew the link as a full-width bar (plan-372 K7a1).
+        Stack naturalWidthBack = factory.newStack()
+                                        .withDirection(Stack.Direction.HORIZONTAL)
+                                        .withGap(0)
+                                        .withContent(List.<UIComponent<?>>of(back));
         Stack backWithRoom = factory.newStack()
                                     .withDirection(Stack.Direction.VERTICAL)
                                     .withGap(3)
-                                    .withContent(List.<UIComponent<?>>of(back, factory.newText()));
+                                    .withContent(List.<UIComponent<?>>of(naturalWidthBack, factory.newText()));
         GridContainer backRow = factory.newGridContainer()
                                        .addRow(row -> row.addCell(cell -> cell.withColumnSpan(12)
                                                                               .withHiddenFrom(Breakpoint.MD)

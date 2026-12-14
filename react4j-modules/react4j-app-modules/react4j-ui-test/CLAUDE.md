@@ -15,7 +15,7 @@ Real, compiled, copyable full-screen layouts built only with the React4J API, fo
 
 - **Where they live.** Package `org.omnaest.react4j.template` in this module's main sources, one class per template. Today:
   `LoginSetupTemplate` (name `login-setup`, the first-time master-password screen; its javadoc says how to adapt it and that the login
-  variant drops the confirmation field). Screenshots of each template are committed under `React4J/docs/templates/<name>/`.
+  variant drops the confirmation field), `MasterDetailTemplate` (`master-detail`) and `CrudListTemplate` (`crud-list`, see "Crud-list template"). Screenshots of each template are committed under `React4J/docs/templates/<name>/`.
 - **The marker.** `@Template(name, intent)` (same package, runtime retention) names a template and says in one sentence which screen it is
   the starting point for.
 - **A template is a single Spring-free class rooted in `Page`.** It implements `UIComponentFactoryFunction`, its root component is a
@@ -267,6 +267,29 @@ the empty state; unique ids and resolving references at both widths with a row m
 `ContextIdConflictLint` clean over the real `/ui`. The probes have negative controls in the same class (panes forced to stack, the back action forced visible, an unbold selected row, a transparent link, both panes shown at 400).
 `TableChecks` and `TableStackedChecks` gained the selected link contrast guard on the pumps fixture (`testTheNameLinkOfTheSelectedRowContrastsAtLeast4Point5...`, `testTheLinkOfTheSelectedRecordContrastsAtLeast4Point5...`) with
 negative controls (`testTheLinkContrastGuardReportsALinkPaintedInTheColourOfItsBackground` and its record twin).
+
+## Crud-list template, acknowledgement checkbox and master-detail polish (plan-372 slice K7a1, kanban 71a8d92d)
+
+`CrudListTemplate` (`@Template(name = "crud-list")`, registered in `TemplateGalleryUI`): a WIDE page "Pumps" with a primary "New pump" page action, a COMPACT hover table (`withStackedBelow(MD)`,
+names as `Cell.withLink` that open Edit, status `Badge`, a row menu with Edit and Delete), an Edit/New modal form (`withContextKey`, key-bearing field names citing kanban ab00fd37, `withButtonRow`, Cancel
+`Variant.LINK`, Save PRIMARY last, validation through messaging), a small Delete modal (names the record, bold lead "This cannot be undone.", an acknowledgement checkbox, DANGER Delete), a NOTE section
+naming the deleted pump and an `EmptyState` with its own "New pump" action when no pump is left.
+
+- **One rerendering container holds the whole screen, Page included.** An event refreshes only the rerendering container enclosing the control that raised it, so a `Page.addAction` button outside any container
+  changes state and shows nothing (found red: the header "New pump" did nothing). It also keeps the subtitle count live (`Page.withSubtitle` is static per render).
+- **The acknowledgement is enforced on the server, as a validation message on the checkbox** (`messaging.addValidationMessage(field, INVALID, ...)`): `ButtonFormElement` has no disabled state and
+  `CheckboxFormElement.withDisabled` is static, so "disabled until ticked" is not expressible without a framework change. The same mechanism guards `LoginSetupTemplate`'s "I understand the master password
+  cannot be recovered" before "Create vault". The delete form key and the checkbox field name carry an `openings` counter, so a reopened dialog starts unticked.
+- **Checks:** `CrudListTemplateChecks` (`CrudListTemplate{Modern,ModernDark,Tabler,TablerDark,Stock}IT`, 16 tests; Modern light also writes the delete dialog screenshot; stock writes none) with `@TestMethodOrder`:
+  the pristine page is `@Order(0)`, screenshots `@Order(1)`, the test that deletes every pump through the UI and checks the empty state is `@Order(MAX)`, because the pumps are server state shared by the
+  tests of one Spring context (`openAt` closes a leftover dialog with Escape). Screenshots: `React4J/docs/templates/crud-list/`.
+- **Known, printed and not gated:** (1) `aria-dialog-name` (serious) on every `Modal`, a framework gap (kanban b7766818); (2) MODERN light `invalid-feedback` colour contrast in the refusal state, printed as
+  `K7a1 REFUSAL-STATE FINDING` (kanban 34bb97a9); (3) `document-title` (the test application's empty title).
+- **LoginSetup additions:** the acknowledgement checkbox, tests for its placement, the refusal and the axe/lint runs, `LoginSetupTemplate{Stock,TablerDark}IT`; screenshots gained `modern-dark-phone`,
+  `tabler-dark-desktop`, `tabler-dark-phone`, `tabler-light-phone`.
+- **MasterDetail polish:** Cancel is `Variant.LINK`; the phone back action is a `Button.Style.LINK` at natural width (`MasterDetailsImpl`, see the core-components CLAUDE.md); the screenshot test is `@Order(1)` with
+  pristine assertions; `backActionViolations` (width above 0.6 of its cell = stretched, a non-transparent background = filled) is asserted at 400 and has its own negative control.
+- **Template index** now lists three templates (`TemplateIndexChecks`).
 
 ## Skill staleness guard (plan-372 slice E1-G)
 

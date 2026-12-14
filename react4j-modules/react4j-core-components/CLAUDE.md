@@ -545,6 +545,12 @@ The strings the FRAMEWORK shows (as opposed to an application's texts) are local
   (`@JsonInclude(NON_NULL)`, set only through `ButtonImpl#asReturningFocusToSelection`, which `Button` does not expose); after its round trip the client moves the keyboard focus to the link of the
   selected row or record of the master pane beside it (see "Master-detail focus return" in `react4j-core-ui/CLAUDE.md`). `MasterDetailsEndToEndTest#testAPlainButtonCarriesNoFocusReturnFlag` pins that
   every other button is unchanged. Interactive renderer only (the static grid has no cell wrappers, see `Cell#withColumnSpan`).
+  **Back button look (plan-372 K7a1, approved by the orchestrator through R4, 2026-12-14): the button is `Button.Style.LINK` at its natural width, no longer a filled `SECONDARY` full-width bar.**
+  Admissibility: `withBackAction` is a day old (K3c), unpublished and has no consumer outside this epic (`MasterDetailTemplate` and `MasterDetailsEndToEndTest`), so no existing output changes and no API is
+  added (criteria 1 and 4 untouched; the details content of a MasterDetails with a back action is the only output that changes). **Natural width needs a wrapper, found by the browser guard:** a direct
+  child of a vertical `Stack` (`vstack`, a flex column) stretches to the cell width, so the button sits in a horizontal `Stack` (`hstack`, a flex row) of its own inside the vertical one (gap 0; the empty
+  `Text` below it still gives the room). Pinned by `MasterDetailsEndToEndTest` (the node's style is `link`) and in a browser by `MasterDetailTemplateChecks#testAt400...` (narrower than 0.6 of its cell, a
+  transparent background) with a negative control; shown red against `SECONDARY` plus the unwrapped stack (320 of 344px, background alpha 1).
 - **Selected row and record: the name link takes `text-body-emphasis`** (plan-372 slice K3c; the K3d review finding). The primary link colour measured under 4.5:1 on the stock sheet's selection
   tint (axe serious `color-contrast`, light mode). The link of the SELECTED row (`tr.table-active`) or record (`bg-body-tertiary`) and only that one adds the Bootstrap utility `text-body-emphasis`
   (`Button.tsx` through the client-only `SelectedRowContext` that `Table.tsx` provides around the cells of a selected row; `TableRendererImpl#renderCellContent` writes the same token). No node field

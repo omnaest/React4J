@@ -34,4 +34,10 @@ public class LoginSetupTemplateTablerIT extends LoginSetupTemplateChecks
     {
         return "login-setup-tabler-light-desktop.png";
     }
+
+    @Override
+    protected String phoneScreenshotName()
+    {
+        return "login-setup-tabler-light-phone.png";
+    }
 }

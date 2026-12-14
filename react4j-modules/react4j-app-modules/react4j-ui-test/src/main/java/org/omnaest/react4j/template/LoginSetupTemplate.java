@@ -19,6 +19,7 @@ import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.UIComponentFactory;
+import org.omnaest.react4j.domain.context.data.Value;
 import org.omnaest.react4j.domain.context.document.Document;
 import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 
@@ -40,8 +41,11 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
  * <li>Texts: change the constants {@link #TITLE}, {@link #SUBTITLE}, the labels and {@link #HELP_TEXT}. Keep one label per input: it is the input's
  * accessible name.</li>
  * <li>Behaviour: the click handler of the button is where the vault is created. It receives the form data, in which the fields are named
- * {@value #PASSWORD_FIELD} and {@value #CONFIRMATION_FIELD}; this sample returns the data unchanged and checks nothing, so compare the two values before
- * you accept the password.</li>
+ * {@value #PASSWORD_FIELD} and {@value #CONFIRMATION_FIELD}; this sample returns the data unchanged and checks only the acknowledgement (below), so
+ * compare the two values before you accept the password.</li>
+ * <li><b>The acknowledgement.</b> Creating the vault cannot be undone, so the form carries a checkbox ({@link #ACKNOWLEDGEMENT_LABEL}) and the button does
+ * not proceed until it is ticked: an unticked click answers with a validation message on the checkbox. The framework cannot disable a form button depending
+ * on another field, so the check is made in the click handler, on the server. Keep it.</li>
  * <li>Width: keep {@link Page.Width#NARROW}. A form of this size reads badly across a wide column.</li>
  * <li><b>The login variant</b> (the screen shown on every later start, once the password exists) drops the confirmation: delete the
  * {@link #CONFIRMATION_LABEL} input and change {@link #TITLE}, {@link #SUBTITLE} and {@link #SUBMIT_LABEL} to the words of unlocking (for example
@@ -51,15 +55,18 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 @Template(name = "login-setup", intent = "First-time setup screen that asks for a new master password and its confirmation (the login variant drops the confirmation).")
 public class LoginSetupTemplate implements UIComponentFactoryFunction
 {
-    public static final String TITLE              = "Set up your vault";
-    public static final String SUBTITLE           = "Choose a master password. It cannot be recovered.";
-    public static final String PASSWORD_LABEL     = "Master password";
-    public static final String HELP_TEXT          = "Use at least 12 characters. Nobody, including you, can reset it later.";
-    public static final String CONFIRMATION_LABEL = "Confirm password";
-    public static final String SUBMIT_LABEL       = "Create vault";
+    public static final String TITLE                  = "Set up your vault";
+    public static final String SUBTITLE               = "Choose a master password. It cannot be recovered.";
+    public static final String PASSWORD_LABEL         = "Master password";
+    public static final String HELP_TEXT              = "Use at least 12 characters. Nobody, including you, can reset it later.";
+    public static final String CONFIRMATION_LABEL     = "Confirm password";
+    public static final String SUBMIT_LABEL           = "Create vault";
+    public static final String ACKNOWLEDGEMENT_LABEL  = "I understand the master password cannot be recovered";
+    public static final String ACKNOWLEDGEMENT_NEEDED = "Tick the box to confirm that you understand.";
 
-    public static final String PASSWORD_FIELD     = "masterPassword";
-    public static final String CONFIRMATION_FIELD = "masterPasswordConfirmation";
+    public static final String PASSWORD_FIELD         = "masterPassword";
+    public static final String CONFIRMATION_FIELD     = "masterPasswordConfirmation";
+    public static final String ACKNOWLEDGED_FIELD     = "acknowledged";
 
     @Override
     public UIComponent<?> apply(UIComponentFactory factory)
@@ -84,8 +91,26 @@ public class LoginSetupTemplate implements UIComponentFactoryFunction
                                          .withLabel(CONFIRMATION_LABEL)
                                          .withType(Form.InputFormElement.InputType.PASSWORD)
                                          .withVisibilityToggle());
+        Document.Field acknowledged = document.getField(ACKNOWLEDGED_FIELD);
+        form.addCheckbox(checkbox -> checkbox.attachToField(acknowledged)
+                                             .withLabel(ACKNOWLEDGEMENT_LABEL));
         form.addButton(button -> button.withText(SUBMIT_LABEL)
                                        .withVariant(Form.ButtonFormElement.Variant.PRIMARY)
-                                       .onClick((data, context) -> data));
+                                       .onClick((data, messaging, context) ->
+                                       {
+                                           // Creating the vault is irreversible: it only proceeds once the acknowledgement is ticked. The framework cannot disable a
+                                           // form button depending on another field, so the click answers with a message on the checkbox until then; the check stays
+                                           // on the server.
+                                           boolean ticked = data.getFieldValue(acknowledged)
+                                                                .map(Value::asBoolean)
+                                                                .orElse(false);
+                                           if (!ticked)
+                                           {
+                                               messaging.addValidationMessage(acknowledged, Form.ValidationMessageType.INVALID, ACKNOWLEDGEMENT_NEEDED);
+                                               return data;
+                                           }
+                                           // the acknowledgement is given: create the vault here (this sample creates nothing and checks no password)
+                                           return data;
+                                       }));
     }
 }

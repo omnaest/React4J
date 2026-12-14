@@ -55,6 +55,13 @@ import com.microsoft.playwright.options.ScreenshotCaret;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 abstract class MasterDetailTemplateChecks extends ThemeBrowserSupport
 {
+    /**
+     * The served root is a cache element that the server builds again 10 seconds after it was built ({@code ui.cache.duration}), and building it again runs the
+     * template's {@code apply}, which creates the partners and the selection anew. The checks hold the selection and edits across many seconds and read the
+     * served document ({@code GET /ui}) after them, so each IT keeps its root for the whole run: the precondition is explicit, not left to the timing.
+     */
+    static final String         ROOT_KEPT_PROPERTY   = "ui.cache.duration=86400";
+
     static final int            DESKTOP_WIDTH        = 1280;
     static final int            PHONE_WIDTH          = 400;
     static final int            VIEWPORT_HEIGHT      = 900;
@@ -104,6 +111,15 @@ abstract class MasterDetailTemplateChecks extends ThemeBrowserSupport
                                                        + " return { count: rows.length, current: rows.filter(r => r.getAttribute('aria-current') === 'true').length,"
                                                        + "   weights: rows.map(r => parseInt(getComputedStyle(r.querySelector('td')).fontWeight, 10)),"
                                                        + "   currentIndex: rows.findIndex(r => r.getAttribute('aria-current') === 'true') }; }";
+
+    /** The share of its cell's width above which the back action counts as stretched; a link of the text "All partners" is far below it. */
+    private static final double MAX_BACK_WIDTH_SHARE = 0.6;
+
+    private static final String BACK_JS              = "() => {" + COLOR_HELPERS_JS + " const back = Array.from(document.querySelectorAll('main button')).find(b => b.textContent.trim() === '"
+                                                       + MasterDetailTemplate.BACK_TEXT + "');"
+                                                       + " if (!back) { return { found: false }; } const cell = back.closest('.column'); const b = back.getBoundingClientRect();"
+                                                       + " const c = cell.getBoundingClientRect(); const cs = getComputedStyle(back);"
+                                                       + " return { found: true, width: b.width, cellWidth: c.width, backgroundAlpha: rgba(cs.backgroundColor)[3], classes: back.className }; }";
 
     private static final String MASTER_SHOWN_JS      = "() => { const m = document.querySelector('" + MASTER_COLUMN + "'); return !!m && getComputedStyle(m).display !== 'none'; }";
 
@@ -286,10 +302,32 @@ abstract class MasterDetailTemplateChecks extends ThemeBrowserSupport
                                      .innerText(),
                      "the details are those of the selected partner");
 
+        assertEquals(List.of(), backActionViolations(this.measure(BACK_JS)), "the back action is a link at its natural width, not a filled full-width bar");
+
         this.goBack();
 
         assertEquals(List.of(), phoneViolations(this.measure(PANES_JS), MasterDetails.Pane.MASTER), "after back the list alone shows again");
         assertEquals(List.of(), this.focusViolations(THIRD), "after back the focus is on the link of the partner that was selected");
+    }
+
+    /**
+     * Negative control of the back action probe: a back action stretched to the full width of its cell and painted with a background must be reported.
+     */
+    @Test
+    public void testTheBackActionProbeReportsAStretchedFilledBackButton()
+    {
+        this.openListAt(PHONE_WIDTH, PHONE_DETAILS_HEIGHT);
+        this.selectPartner(FIRST);
+        assertEquals(List.of(), backActionViolations(this.measure(BACK_JS)));
+
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main button.btn-link { display: block !important; width: 100% !important; background-color: rgb(200, 200, 200) !important; }"));
+        List<String> violations = backActionViolations(this.measure(BACK_JS));
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.contains("stretches")),
+                   "a full-width back action must be reported: " + violations);
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.contains("filled")),
+                   "a filled back action must be reported: " + violations);
     }
 
     /**
@@ -505,9 +543,14 @@ abstract class MasterDetailTemplateChecks extends ThemeBrowserSupport
 
     // ---- screenshots (a test of their own, last but one)
 
+    /**
+     * Runs second, straight after the one test that needs the pristine start (Order 0) and before any test that saves or deletes a partner, so that the
+     * screenshots show the fixture data and not what another test of the same Spring context left behind (the dark shots once showed "Cardiff"). The only state
+     * it adds is the selection of one partner, which is what the screenshots are about.
+     */
     @Test
-    @Order(Integer.MAX_VALUE - 1)
-    public void testTheScreenshotsWithASelectedPartnerAreWrittenAtDesktopAndPhoneWidth() throws IOException
+    @Order(1)
+    public void testTheScreenshotsWithASelectedPartnerAreWrittenAtDesktopAndPhoneWidthFromPristineFixtureData() throws IOException
     {
         if (this.screenshotStem() == null)
         {
@@ -515,6 +558,8 @@ abstract class MasterDetailTemplateChecks extends ThemeBrowserSupport
         }
         this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
         this.selectPartner(SECOND);
+        assertEquals("Munich", this.cityInList(SECOND), "pristine fixture data: nothing has been saved yet");
+        assertEquals("Bristol", this.cityInList(THIRD), "pristine fixture data: nothing has been saved yet");
         this.persistScreenshot(this.screenshotStem() + "-desktop.png");
 
         this.openAt(PHONE_WIDTH, PHONE_DETAILS_HEIGHT);
@@ -638,6 +683,27 @@ abstract class MasterDetailTemplateChecks extends ThemeBrowserSupport
         if (number(panes, "scrollWidth") > number(panes, "viewport"))
         {
             violations.add("the page scrolls sideways: " + panes.get("scrollWidth") + " against " + panes.get("viewport"));
+        }
+        return violations;
+    }
+
+    /**
+     * The back action of the phone (plan-372 K7a1) is a link-styled button at its natural width: narrower than its cell and without a background
+     */
+    static List<String> backActionViolations(Map<String, Object> back)
+    {
+        if (!Boolean.TRUE.equals(back.get("found")))
+        {
+            return List.of("no back action found: " + back);
+        }
+        List<String> violations = new ArrayList<>();
+        if (number(back, "width") > number(back, "cellWidth") * MAX_BACK_WIDTH_SHARE)
+        {
+            violations.add("the back action stretches over " + back.get("width") + " of the " + back.get("cellWidth") + "px of its cell");
+        }
+        if (number(back, "backgroundAlpha") > 0)
+        {
+            violations.add("the back action is filled (background alpha " + back.get("backgroundAlpha") + ", classes " + back.get("classes") + ")");
         }
         return violations;
     }

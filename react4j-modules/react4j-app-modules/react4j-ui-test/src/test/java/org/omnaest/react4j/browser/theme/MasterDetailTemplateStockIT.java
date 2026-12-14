@@ -13,7 +13,8 @@ import org.springframework.test.context.ActiveProfiles;
  * Plan-372 K3c: the {@code master-detail} template ({@link MasterDetailTemplateChecks}) under stock Bootstrap (the disabled theme), light and, through data-bs-theme, dark. Writes no screenshots.
  */
 @Tag("browser")
-@SpringBootTest(classes = MockApplication.class, webEnvironment = WebEnvironment.RANDOM_PORT, properties = TemplateGalleryUI.TEMPLATE_PROPERTY + "=master-detail")
+@SpringBootTest(classes = MockApplication.class, webEnvironment = WebEnvironment.RANDOM_PORT, properties = {TemplateGalleryUI.TEMPLATE_PROPERTY + "=master-detail",
+        MasterDetailTemplateChecks.ROOT_KEPT_PROPERTY})
 @ActiveProfiles({TemplateGalleryUI.PROFILE, DisabledThemeTestConfiguration.PROFILE, ShowcaseScreenshotSupport.ISOLATED_CONTEXT_PROFILE})
 public class MasterDetailTemplateStockIT extends MasterDetailTemplateChecks
 {

@@ -169,6 +169,10 @@ public class MasterDetailsEndToEndTest
                                            .asText());
         assertTrue(button.get("returnFocusToSelection")
                          .asBoolean());
+        assertEquals("link", button.get("style")
+                                   .asText()
+                                   .toLowerCase(),
+                     "the back action is a link-styled button (plan-372 K7a1: a filled secondary bar is heavy on a phone)");
         List<JsonNode> nestedCells = this.collect(detailsContent, "CELL");
         assertEquals(1, nestedCells.size());
         assertEquals("MD", nestedCells.get(0)

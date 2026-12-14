@@ -34,4 +34,10 @@ public class LoginSetupTemplateModernDarkIT extends LoginSetupTemplateChecks
     {
         return "login-setup-modern-dark-desktop.png";
     }
+
+    @Override
+    protected String phoneScreenshotName()
+    {
+        return "login-setup-modern-dark-phone.png";
+    }
 }
