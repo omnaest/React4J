@@ -192,3 +192,22 @@ test("a button without inlineLink keeps its own classes (no link tokens leak ont
     const container = render(<>{Renderer.render({ target: [], type: "TABLE", ...BASE, rows: [{ type: "ROW", cells: [plainButton] }] } as unknown as Node)}</>).container;
     expect(tokens(container.querySelector("td > button"))).toEqual(["btn", "btn-link"]);
 });
+
+// plan-372 K3c: the link of the selected row (and only that one) takes the body emphasis colour; the primary link colour misses 4.5:1 on its tint on the stock sheet.
+test("only the name link of the selected row carries text-body-emphasis", () => {
+    const rows = [
+        { type: "ROW", selected: true, cells: [LINK_CELL] },
+        { type: "ROW", cells: [LINK_CELL] }
+    ];
+    const container = render(<>{Renderer.render({ target: [], type: "TABLE", ...BASE, rows } as unknown as Node)}</>).container;
+    const buttons = container.querySelectorAll("td > button");
+    expect(tokens(buttons[0])).toContain("text-body-emphasis");
+    expect(tokens(buttons[1])).not.toContain("text-body-emphasis");
+    expect(tokens(buttons[1])).toEqual(["align-baseline", "border-0", "btn", "btn-link", "p-0", "react4j-inline-link", "text-start"]);
+});
+
+test("an ordinary link-style button in a selected row does not take the text-body-emphasis class (negative control)", () => {
+    const plainButton = { type: "CELL", content: { target: ["row0", "cell0"], type: "BUTTON", name: { DEFAULT: "Open" }, style: "link" } };
+    const container = render(<>{Renderer.render({ target: [], type: "TABLE", ...BASE, rows: [{ type: "ROW", selected: true, cells: [plainButton] }] } as unknown as Node)}</>).container;
+    expect(tokens(container.querySelector("td > button"))).toEqual(["btn", "btn-link"]);
+});

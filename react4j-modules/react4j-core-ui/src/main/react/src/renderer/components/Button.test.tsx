@@ -1,6 +1,6 @@
 import React from "react";
 import { render, fireEvent, screen, act } from "@testing-library/react";
-import { Button, ButtonNode } from "./Button";
+import { Button, ButtonNode, FOCUS_RETURN_MAX_FRAMES } from "./Button";
 import { ServerHandler } from "../handler/Handler";
 import { Backend } from "../../backend/Backend";
 
@@ -207,5 +207,90 @@ describe("inline link button while its round trip is running", () => {
         expect(button.hasAttribute("disabled")).toBe(true);
         expect(button.getAttribute("aria-disabled")).toBeNull();
         await act(async () => finish());
+    });
+});
+
+// plan-372 K3c: the focus return of the back action of MasterDetails.withBackAction.
+describe("returnFocusToSelection (the back button of a master-detail screen)", () => {
+    function panesMarkup(detailsNode: ButtonNode, extraBefore: string = ""): HTMLElement {
+        const host = document.createElement("div");
+        host.innerHTML = extraBefore
+            + '<div class="row">'
+            + '<div class="column" id="master"><table><tr aria-current="true"><td><button class="react4j-inline-link" id="sel">B</button><button id="menu">m</button></td></tr>'
+            + '<tr><td><button class="react4j-inline-link" id="other">A</button></td></tr></table></div>'
+            + '<div class="column" id="details"><div class="row"><div class="column" id="inner"></div></div></div></div>';
+        document.body.appendChild(host);
+        const inner = host.querySelector("#inner") as HTMLElement;
+        const container = document.createElement("div");
+        inner.appendChild(container);
+        render(<Button node={detailsNode} />, { container });
+        return host;
+    }
+
+    beforeEach(() => {
+        document.body.innerHTML = "";
+        let frame = 0;
+        jest.spyOn(window, "requestAnimationFrame").mockImplementation((cb: FrameRequestCallback) => { frame++; return window.setTimeout(() => cb(frame), 0); });
+    });
+    afterEach(() => jest.restoreAllMocks());
+
+    function backNode(flag: boolean): ButtonNode {
+        return { ...createNode({ type: "SERVER", target: [] } as never), returnFocusToSelection: flag ? true : undefined } as ButtonNode;
+    }
+
+    test("focus lands on the selected row's link of the master pane beside the button, not on the row's menu or another row", async () => {
+        const host = panesMarkup(backNode(true));
+        fireEvent.click(host.querySelector("#inner button") as HTMLElement);
+        await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+        expect(document.activeElement).toBe(host.querySelector("#sel"));
+    });
+
+    test("the button is removed from the page by the re-render before the round trip ends: the focus still lands on the selected link (regression of the first IT run)", async () => {
+        const host = panesMarkup(backNode(true));
+        mockedSendEvent.mockImplementation(() => {
+            (host.querySelector("#inner") as HTMLElement).innerHTML = "";
+            return Promise.resolve(undefined) as never;
+        });
+        fireEvent.click(host.querySelector("#inner button") as HTMLElement);
+        await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+        expect(host.querySelector("#inner button")).toBeNull();
+        expect(document.activeElement).toBe(host.querySelector("#sel"));
+    });
+
+    test("an element marked aria-current=page (the navigation) is never the target", async () => {
+        const host = panesMarkup(backNode(true), '<nav><a href="#x" aria-current="page" id="nav">Home</a></nav>');
+        fireEvent.click(host.querySelector("#inner button") as HTMLElement);
+        await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+        expect(document.activeElement).not.toBe(host.querySelector("#nav"));
+        expect(document.activeElement).toBe(host.querySelector("#sel"));
+    });
+
+    test("without a selected row the first link of the master pane takes the focus", async () => {
+        const host = panesMarkup(backNode(true));
+        host.querySelector("tr")!.removeAttribute("aria-current");
+        fireEvent.click(host.querySelector("#inner button") as HTMLElement);
+        await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+        expect(document.activeElement).toBe(host.querySelector("#sel"));
+    });
+
+    test("a button without the flag moves no focus (negative control: focus stays where the click left it)", async () => {
+        const host = panesMarkup(backNode(false));
+        const button = host.querySelector("#inner button") as HTMLElement;
+        button.focus();
+        fireEvent.click(button);
+        await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+        expect(document.activeElement).not.toBe(host.querySelector("#sel"));
+    });
+
+    test("a master pane that never becomes visible is given up silently after the bounded number of frames", async () => {
+        const host = panesMarkup(backNode(true));
+        const sel = host.querySelector("#sel") as HTMLElement;
+        const focusCalls = jest.fn();
+        sel.focus = focusCalls;
+        fireEvent.click(host.querySelector("#inner button") as HTMLElement);
+        await act(async () => { await new Promise((resolve) => setTimeout(resolve, 400)); });
+        expect(document.activeElement).not.toBe(sel);
+        expect(focusCalls.mock.calls.length).toBeLessThanOrEqual(FOCUS_RETURN_MAX_FRAMES);
+        expect(focusCalls.mock.calls.length).toBeGreaterThan(1);
     });
 });

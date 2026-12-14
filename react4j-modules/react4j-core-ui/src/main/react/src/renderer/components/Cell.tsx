@@ -9,6 +9,8 @@ export interface CellNode extends Node
     spans?: { [breakpoint: string]: number } | null;
     /** The breakpoint name below which the cell is hidden (plan-372 K3a); absent when it is shown at every width. */
     hiddenBelow?: string | null;
+    /** The breakpoint name from which the cell is hidden (plan-372 K3c); absent when it is hidden at no width. */
+    hiddenFrom?: string | null;
 }
 
 export interface Props
@@ -30,7 +32,7 @@ export function breakpointToken(name: string): string | null
 
 /**
  * The class list of a cell. Without `spans` and `hiddenBelow` it is `column col-md-<colspan>`, as it always was. A span for MD replaces the md class of the
- * plain colspan (that IS the md span); the others follow in ascending breakpoint order. `hiddenBelow` adds `d-none d-<bp>-block`.
+ * plain colspan (that IS the md span); the others follow in ascending breakpoint order. `hiddenBelow` adds `d-none d-<bp>-block`; `hiddenFrom` adds `d-<bp>-none`.
  */
 export function cellClassName(node: CellNode): string
 {
@@ -52,6 +54,11 @@ export function cellClassName(node: CellNode): string
     if (hiddenToken !== null)
     {
         classes.push("d-none", "d-" + hiddenToken + "-block");
+    }
+    const hiddenFromToken = node.hiddenFrom ? breakpointToken(node.hiddenFrom) : null;
+    if (hiddenFromToken !== null)
+    {
+        classes.push("d-" + hiddenFromToken + "-none");
     }
     return classes.join(" ");
 }

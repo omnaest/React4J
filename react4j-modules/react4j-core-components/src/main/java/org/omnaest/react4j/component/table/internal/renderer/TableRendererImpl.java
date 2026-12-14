@@ -169,7 +169,7 @@ public class TableRendererImpl implements UIComponentRenderer
                                                        .map(rowNode -> rowNode.getCells()
                                                                               .stream()
                                                                               .map(CellNode::getContent)
-                                                                              .map(content -> this.renderCellContent(content, nodeRenderingProcessor))
+                                                                              .map(content -> this.renderCellContent(content, nodeRenderingProcessor, Boolean.TRUE.equals(rowNode.getSelected())))
                                                                               .collect(Collectors.toList()))
                                                        .collect(Collectors.toList()))
                                       .build()
@@ -211,11 +211,12 @@ public class TableRendererImpl implements UIComponentRenderer
              * channel back to the server, and registering one would change every button), so the table writes the link control, without a handler, exactly as
              * {@code Button.tsx} renders it.
              */
-            private String renderCellContent(Node content, NodeRenderingProcessor nodeRenderingProcessor)
+            private String renderCellContent(Node content, NodeRenderingProcessor nodeRenderingProcessor, boolean selectedRow)
             {
                 if (content instanceof ButtonNode button && Boolean.TRUE.equals(button.getInlineLink()))
                 {
-                    return "<button type=\"button\" class=\"btn btn-link p-0 border-0 align-baseline text-start react4j-inline-link\">"
+                    // the link of the selected row takes the body emphasis colour, because the primary link colour does not reach 4.5:1 on the tint of a selected row on the stock sheet
+                    return "<button type=\"button\" class=\"btn btn-link p-0 border-0 align-baseline text-start react4j-inline-link" + (selectedRow ? " text-body-emphasis" : "") + "\">"
                            + Optional.ofNullable(button.getName())
                                      .map(nodeRenderingProcessor::render)
                                      .orElse("")

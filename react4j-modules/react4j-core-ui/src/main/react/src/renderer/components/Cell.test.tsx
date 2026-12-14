@@ -63,3 +63,22 @@ test("every breakpoint maps to its Bootstrap infix, and an unknown name adds not
     expect(breakpointToken("HUGE")).toBeNull();
     expect(cellClassName({ colspan: 6, spans: { HUGE: 3 } as any, hiddenBelow: "HUGE" } as any)).toBe("column col-md-6");
 });
+
+// plan-372 K3c: hiddenFrom is the counterpart of hiddenBelow (the back button of a phone is hidden from md upwards).
+test("hiddenFrom adds the one display class of its breakpoint and nothing when absent", () => {
+    expect(html({ colspan: 12, hiddenFrom: "MD" })).toBe('<div class="column col-md-12 d-md-none"><span>x</span></div>');
+    expect(html({ colspan: 12, hiddenFrom: null })).toBe('<div class="column col-md-12"><span>x</span></div>');
+    expect(html({ colspan: 12 })).toBe('<div class="column col-md-12"><span>x</span></div>');
+});
+
+test("hiddenFrom maps every breakpoint to d-<bp>-none and an unknown name adds nothing", () => {
+    const tokens: { [name: string]: string } = { SM: "sm", MD: "md", LG: "lg", XL: "xl", XXL: "xxl" };
+    Object.keys(tokens).forEach((name) => {
+        expect(cellClassName({ colspan: 6, hiddenFrom: name } as never)).toBe("column col-md-6 d-" + tokens[name] + "-none");
+    });
+    expect(cellClassName({ colspan: 6, hiddenFrom: "HUGE" } as never)).toBe("column col-md-6");
+});
+
+test("hiddenBelow and hiddenFrom combine into a window of widths", () => {
+    expect(cellClassName({ colspan: 6, hiddenBelow: "SM", hiddenFrom: "LG" } as never)).toBe("column col-md-6 d-none d-sm-block d-lg-none");
+});

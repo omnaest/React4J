@@ -117,6 +117,12 @@ accent `#4f46e5`, radius 8px) and **stock** Bootstrap.
   black above 4.5). Output is Sass-formatted (`CssText`: short hex for integer channels, otherwise `rgb(P%, ...)`).
   **The Java mirrors theme settings that live in `react4j-modern.scss`** (focus ring alpha 0.4 and width 0.25rem, body
   background `#f7f8fa`, the shadow shapes and default alphas, radius ratios 0.75 / 1.5 / 2). Change one in the scss and
+**The keyless form is pinned end to end (plan-372 K3c closing the e71534a5 "weak trace").** `KeylessFormNodePinEndToEndTest` (package `keylessformpin`) compares the COMPLETE node JSON of a form that never
+calls `withContextKey` (inside a card, one input with an initial value, one button), as the real `GET /ui` answers it, with `src/test/resources/form/keyless-form-node.json` (ids `cardimpl.formimpl`, the
+button target, the context data). Capture only deliberately: `-Dkeylessform.pin.capture=<dir>` writes the file instead of comparing. Its control test shows the comparison reports a derived id changed to
+`formimpl-mutated` (so a `withContextKey` that touched a keyless form's id would turn the pin red). `MasterDetailsEndToEndTest` (package `masterdetailsseam`) is the K3c seam test (see
+`react4j-core-components/CLAUDE.md`).
+
   the compiled-sheet equality test goes red until `ThemeTokenCss` follows.
 - **Guards, in the order they bite**: (1) `BootstrapColorFunctionsTest` and `BootstrapColorDeriverTest` against
   `src/test/resources/theme/golden/bootstrap-function-golden.json` (21 colours incl. extremes, a yellow contrast flip,

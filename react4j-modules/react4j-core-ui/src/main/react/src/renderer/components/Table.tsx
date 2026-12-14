@@ -1,6 +1,7 @@
 import React from "react";
 import { Node, Renderer } from "../Renderer";
 import { I18nTextValue, I18nRenderer } from "./I18nText";
+import { SelectedRowContext } from "../support/SelectedRowContext";
 
 export interface TableNode extends Node {
     columnTitles: I18nTextValue[];
@@ -110,7 +111,7 @@ export class Table extends React.Component<Props, {}> {
                             <tr key={index} className={row.selected ? SELECTED_ROW_CLASS : undefined} aria-current={row.selected ? "true" : undefined}>
                                 {
                                     row.cells.map((cell, cellIndex) => (
-                                        <td key={cellIndex}>{Renderer.render(cell.content)}</td>
+                                        <td key={cellIndex}><SelectedRowContext.Provider value={!!row.selected}>{Renderer.render(cell.content)}</SelectedRowContext.Provider></td>
                                     ))
                                 }
                                 {
@@ -197,7 +198,7 @@ function StackedTable(props: { node: TableNode; breakpoint: string }): JSX.Eleme
                                 row.cells.map((cell, cellIndex) => (
                                     <React.Fragment key={cellIndex}>
                                         <dt className="col-5 text-body-secondary fw-normal">{I18nRenderer.render(node.columnTitles[cellIndex])}</dt>
-                                        <dd className="col-7 mb-1 text-break">{Renderer.render(cell.content)}</dd>
+                                        <dd className="col-7 mb-1 text-break"><SelectedRowContext.Provider value={!!row.selected}>{Renderer.render(cell.content)}</SelectedRowContext.Provider></dd>
                                     </React.Fragment>
                                 ))
                             }

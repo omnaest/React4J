@@ -123,10 +123,10 @@ final class RendererFieldParityClassification
                              + "so honouring it would change the output of every grid",
                    "GridContainerNode.CellNode#colspan");
         structural(declared, "documented structural difference of the static render, not a missing field (plan-372 K3a): GridContainer.Cell#withColumnSpan(Breakpoint, int) and "
-                             + "#withHiddenBelow(Breakpoint) javadoc. They are classes of the cell's column wrapper, which the static render never writes, and the default of "
+                             + "#withHiddenBelow(Breakpoint) javadoc, and (plan-372 K3c) #withHiddenFrom(Breakpoint). They are classes of the cell's column wrapper, which the static render never writes, and the default of "
                              + "a cell is no breakpoint span, so honouring them would add wrappers around every cell of every grid. Pinned by "
-                             + "GridContainerStaticRenderTest#testBreakpointSpansAndHiddenBelowDoNotChangeTheStaticOutput",
-                   "GridContainerNode.CellNode#spans", "GridContainerNode.CellNode#hiddenBelow");
+                             + "GridContainerStaticRenderTest#testBreakpointSpansAndHiddenBelowDoNotChangeTheStaticOutput and GridContainerStaticRenderTest#testHiddenFromDoesNotChangeTheStaticOutput",
+                   "GridContainerNode.CellNode#spans", "GridContainerNode.CellNode#hiddenBelow", "GridContainerNode.CellNode#hiddenFrom");
         structural(declared, "documented structural difference of the static render, not a missing field (plan-372 K3d): Table#withStackedBelow javadoc. The reflow is chosen by "
                              + "the viewport width through window.matchMedia in the client, and a static HTML page has no media queries and no script, so the static render "
                              + "always writes the table form. Pinned by TableStaticRenderTest#testStackedBelowDoesNotChangeTheStaticOutput",

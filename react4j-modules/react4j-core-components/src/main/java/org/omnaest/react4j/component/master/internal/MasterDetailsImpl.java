@@ -15,16 +15,24 @@
  ******************************************************************************/
 package org.omnaest.react4j.component.master.internal;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.omnaest.react4j.component.master.MasterDetails;
+import org.omnaest.react4j.domain.Button;
+import org.omnaest.react4j.domain.EventHandler;
 import org.omnaest.react4j.domain.GridContainer;
+import org.omnaest.react4j.domain.GridContainer.Breakpoint;
+import org.omnaest.react4j.domain.Icon.StandardIcon;
+import org.omnaest.react4j.domain.Stack;
 import org.omnaest.react4j.domain.UIComponent;
+import org.omnaest.react4j.domain.UIComponentFactory;
 import org.omnaest.react4j.domain.rendering.RenderableUIComponent;
 import org.omnaest.react4j.domain.rendering.UIComponentRenderer;
 import org.omnaest.react4j.domain.support.ComponentAndUIContextConsumer;
 import org.omnaest.react4j.domain.support.UIComponentProvider;
 import org.omnaest.react4j.service.internal.component.AbstractUIComponentWithSubComponents;
+import org.omnaest.react4j.service.internal.component.ButtonImpl;
 import org.omnaest.react4j.service.internal.component.ComponentContext;
 
 import lombok.Builder;
@@ -94,6 +102,9 @@ public class MasterDetailsImpl extends AbstractUIComponentWithSubComponents<Mast
     {
         private ComponentAndUIContextConsumer<MasterContainer>  masterComponentFunction;
         private ComponentAndUIContextConsumer<DetailsContainer> detailsComponentFunction;
+        private Pane                                            activePane;
+        private String                                          backText;
+        private EventHandler                                    backHandler;
     }
 
     @SuppressWarnings("unchecked")
@@ -121,11 +132,52 @@ public class MasterDetailsImpl extends AbstractUIComponentWithSubComponents<Mast
                                        .map(MasterDetailsData::getDetailsComponentFunction)
                                        .ifPresent(componentFunction -> componentFunction.accept(detailsContainerImpl, uiContext));
 
+                               Pane activePane = effectiveData.getActivePane();
                                container.addRow(row -> row.addCell(cell -> cell.withColumnSpan(masterContainerImpl.getColumnSpan())
+                                                                               .withHiddenBelow(activePane == Pane.DETAILS ? Breakpoint.MD : null)
                                                                                .withContent(() -> masterContainerImpl.get()))
                                                           .addCell(cell -> cell.withColumnSpan(detailsContainerImpl.getColumnSpan())
-                                                                               .withContent(() -> detailsContainerImpl.get())));
+                                                                               .withHiddenBelow(activePane == Pane.MASTER ? Breakpoint.MD : null)
+                                                                               .withContent(() -> this.withBackAction(effectiveData, detailsContainerImpl.get()))));
                            });
+    }
+
+    /**
+     * The details content, with the back button above it when one was asked for and the details are the active pane; otherwise the content itself, so a
+     * MasterDetails without the call renders as it always did.
+     */
+    @SuppressWarnings("rawtypes")
+    private UIComponent withBackAction(MasterDetailsData effectiveData, UIComponent details)
+    {
+        if (effectiveData.getBackText() == null || effectiveData.getActivePane() != Pane.DETAILS)
+        {
+            return details;
+        }
+        UIComponentFactory factory = this.context.getUiComponentFactory();
+        Button back = factory.newButton()
+                             .withName(effectiveData.getBackText())
+                             .withStyle(Button.Style.SECONDARY)
+                             .withIcon(StandardIcon.CHEVRON_LEFT)
+                             .onClick(effectiveData.getBackHandler());
+        if (back instanceof ButtonImpl)
+        {
+            ((ButtonImpl) back).asReturningFocusToSelection();
+        }
+        // The room below the button belongs to the back cell, so it disappears with it from md: the empty text is the second item of a stack with a gap, which leaves
+        // exactly one gap of room below the button. A gap between the back row and the details instead would stay (the row is a flex item even when its only cell is
+        // hidden) and push the details below the top of the list at md and above.
+        Stack backWithRoom = factory.newStack()
+                                    .withDirection(Stack.Direction.VERTICAL)
+                                    .withGap(3)
+                                    .withContent(List.<UIComponent<?>>of(back, factory.newText()));
+        GridContainer backRow = factory.newGridContainer()
+                                       .addRow(row -> row.addCell(cell -> cell.withColumnSpan(12)
+                                                                              .withHiddenFrom(Breakpoint.MD)
+                                                                              .withContent(backWithRoom)));
+        return factory.newStack()
+                      .withDirection(Stack.Direction.VERTICAL)
+                      .withGap(0)
+                      .withContent(List.<UIComponent<?>>of(backRow, details));
     }
 
     @Override
@@ -146,6 +198,29 @@ public class MasterDetailsImpl extends AbstractUIComponentWithSubComponents<Mast
     public MasterDetails withDetailsContainer(ComponentAndUIContextConsumer<DetailsContainer> detailsComponentFunction)
     {
         this.data.detailsComponentFunction(detailsComponentFunction);
+        return this;
+    }
+
+    @Override
+    public MasterDetails withActivePane(Pane pane)
+    {
+        this.data.activePane(pane);
+        return this;
+    }
+
+    @Override
+    public MasterDetails withBackAction(String text, EventHandler onBack)
+    {
+        if (text == null || text.isBlank())
+        {
+            throw new IllegalArgumentException("MasterDetails.withBackAction: the text must not be null or blank");
+        }
+        if (onBack == null)
+        {
+            throw new IllegalArgumentException("MasterDetails.withBackAction: the handler must not be null");
+        }
+        this.data.backText(text)
+                 .backHandler(onBack);
         return this;
     }
 }

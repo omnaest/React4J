@@ -49,6 +49,25 @@ public class ButtonNode extends AbstractNode implements Node
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean       inlineLink;
 
+    /**
+     * Internal: true for the "back" button of {@code MasterDetails#withBackAction}, absent otherwise (see ButtonImpl#asReturningFocusToSelection): after its
+     * round trip the client focuses the selected link of the master pane beside the button's own pane.
+     */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean       returnFocusToSelection;
+
+    public Boolean getReturnFocusToSelection()
+    {
+        return this.returnFocusToSelection;
+    }
+
+    public ButtonNode setReturnFocusToSelection(Boolean returnFocusToSelection)
+    {
+        this.returnFocusToSelection = returnFocusToSelection;
+        return this;
+    }
+
     public Boolean getInlineLink()
     {
         return this.inlineLink;

@@ -160,6 +160,7 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
                                                                                                                                                                           .size()))
                                                                                                                                      .setSpans(cell.getSpansByName())
                                                                                                                                      .setHiddenBelow(cell.getHiddenBelowName())
+                                                                                                                                     .setHiddenFrom(cell.getHiddenFromName())
                                                                                                                                      .setContent(Optional.ofNullable(cell)
                                                                                                                                                          .map(CellImpl::getContent)
                                                                                                                                                          .map(component -> renderingProcessor.process(component,
@@ -327,14 +328,15 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
 
     private static class CellImpl extends AbstractUIContentHolder<Cell> implements Cell
     {
-        private static final int       MIN_SPAN = 1;
-        private static final int       MAX_SPAN = 12;
+        private static final int         MIN_SPAN = 1;
+        private static final int         MAX_SPAN = 12;
 
-        private UIComponentProvider<?> content = UIComponentProvider.empty();
-        private UIComponent<?>         layoutWrapper;
-        private Integer                columnSpan;
-        private Map<Breakpoint, Integer> spans = new EnumMap<>(Breakpoint.class);
-        private Breakpoint             hiddenBelow;
+        private UIComponentProvider<?>   content  = UIComponentProvider.empty();
+        private UIComponent<?>           layoutWrapper;
+        private Integer                  columnSpan;
+        private Map<Breakpoint, Integer> spans    = new EnumMap<>(Breakpoint.class);
+        private Breakpoint               hiddenBelow;
+        private Breakpoint               hiddenFrom;
 
         public CellImpl(UIComponentFactory uiComponentFactory)
         {
@@ -371,7 +373,7 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
             if (numberOfColumns < MIN_SPAN || numberOfColumns > MAX_SPAN)
             {
                 throw new IllegalArgumentException("GridContainer.Cell.withColumnSpan(Breakpoint, int): the span must be from " + MIN_SPAN + " to " + MAX_SPAN
-                        + " but was " + numberOfColumns + " for " + breakpoint);
+                                                   + " but was " + numberOfColumns + " for " + breakpoint);
             }
             this.spans.put(breakpoint, numberOfColumns);
             return this;
@@ -401,6 +403,18 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
         public String getHiddenBelowName()
         {
             return this.hiddenBelow == null ? null : this.hiddenBelow.name();
+        }
+
+        @Override
+        public Cell withHiddenFrom(Breakpoint breakpoint)
+        {
+            this.hiddenFrom = breakpoint;
+            return this;
+        }
+
+        public String getHiddenFromName()
+        {
+            return this.hiddenFrom == null ? null : this.hiddenFrom.name();
         }
 
         @SuppressWarnings({"rawtypes"})

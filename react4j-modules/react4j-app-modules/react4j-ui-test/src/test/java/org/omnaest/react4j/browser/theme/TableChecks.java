@@ -1,6 +1,7 @@
 package org.omnaest.react4j.browser.theme;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -1131,5 +1132,110 @@ abstract class TableChecks extends ThemeBrowserSupport
         this.page.waitForFunction(SETTLED_JS);
         this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(NO_MOTION_STYLE));
         this.page.evaluate("document.fonts.ready.then(() => true)");
+    }
+
+    /** The least contrast (WCAG AA for normal text) of the name link of the selected row or record against what is painted behind it. */
+    static final double         MIN_LINK_CONTRAST = 4.5;
+
+    private static final String LINK_COLOR_JS     = "(link) => {" + COLOR_HELPERS_JS + " return rgba(getComputedStyle(link).color); }";
+
+    /**
+     * Plan-372 K3c, the finding of the K3d review: the primary link colour measured under 4.5:1 on the tint of the selected row on the stock sheet (axe serious
+     * {@code color-contrast}). The link of the selected row takes {@code text-body-emphasis}; its computed colour is composited over the painted background of its own
+     * cell (a real pixel, because {@code table-active} is a box-shadow tint) and must reach {@link #MIN_LINK_CONTRAST} on every sheet and colour mode.
+     */
+    @Test
+    public void testTheNameLinkOfTheSelectedRowContrastsAtLeast4Point5WithItsTintOnEveryPresetAndMode()
+    {
+        this.checkEverywhere(DESKTOP_WIDTH, () ->
+        {
+            Locator link = this.nameLink(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP);
+            double ratio = this.linkContrast(link, this.page.locator(PUMPS_TABLE + " tbody tr")
+                                                            .nth(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP - 1)
+                                                            .locator("td")
+                                                            .first());
+            System.out.println("K3c selected row link contrast " + this.expectedThemeSheet() + ": " + String.format("%.2f", ratio));
+            List<String> violations = new ArrayList<>(linkContrastViolations(ratio));
+            if (!link.getAttribute("class")
+                     .contains("text-body-emphasis"))
+            {
+                violations.add("the link of the selected row does not carry text-body-emphasis: " + link.getAttribute("class"));
+            }
+            Locator other = this.nameLink(1);
+            if (other.getAttribute("class")
+                     .contains("text-body-emphasis"))
+            {
+                violations.add("the link of a row that is not selected carries text-body-emphasis");
+            }
+            return violations;
+        });
+    }
+
+    /**
+     * Negative control of the contrast guard: a link painted in the colour of its own background has the contrast 1.0 and must be reported, so the guard is shown
+     * to measure the link's real computed colour and the real painted background.
+     */
+    @Test
+    public void testTheLinkContrastGuardReportsALinkPaintedInTheColourOfItsBackground()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        Locator cell = this.page.locator(PUMPS_TABLE + " tbody tr")
+                                .nth(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP - 1)
+                                .locator("td")
+                                .first();
+        int background = this.pixelOf(cell);
+        this.nameLink(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP)
+            .evaluate("(link, color) => link.style.setProperty('color', color, 'important')", "rgb(" + ((background >> 16) & 0xff) + "," + ((background >> 8) & 0xff) + ","
+                                                                                              + (background & 0xff) + ")");
+        double ratio = this.linkContrast(this.nameLink(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP), cell);
+
+        assertTrue(ratio < 1.05, "a link in its background colour has contrast " + ratio);
+        assertFalse(linkContrastViolations(ratio).isEmpty(), "the guard must report a contrast of " + ratio);
+        assertEquals(List.of(), linkContrastViolations(21.0), "black on white passes");
+    }
+
+    static List<String> linkContrastViolations(double ratio)
+    {
+        return ratio < MIN_LINK_CONTRAST ? List.of("the link contrasts " + String.format("%.2f", ratio) + ":1 with its background, under " + MIN_LINK_CONTRAST) : List.of();
+    }
+
+    /** The contrast of the computed text colour of {@code link} over the pixel painted at the start of {@code background}. */
+    double linkContrast(Locator link, Locator background)
+    {
+        // the link AT REST: a hovered link takes another colour on some sheets, and the pointer of the click that selected the row is still over it
+        this.page.mouse()
+                 .move(0, 0);
+        @SuppressWarnings("unchecked")
+        List<Number> foreground = (List<Number>) link.evaluate(LINK_COLOR_JS);
+        return contrast(foreground, this.pixelOf(background));
+    }
+
+    /** WCAG contrast of an rgba text colour (channels 0 to 255, alpha 0 to 1) composited over an opaque background pixel. */
+    static double contrast(List<Number> rgba, int backgroundPixel)
+    {
+        int[] background = {(backgroundPixel >> 16) & 0xff, (backgroundPixel >> 8) & 0xff, backgroundPixel & 0xff};
+        double alpha = rgba.get(3)
+                           .doubleValue();
+        double[] foreground = new double[3];
+        for (int index = 0; index < 3; index++)
+        {
+            foreground[index] = rgba.get(index)
+                                    .doubleValue()
+                                * alpha + background[index] * (1 - alpha);
+        }
+        double lighter = Math.max(luminance(foreground), luminance(new double[] {background[0], background[1], background[2]}));
+        double darker = Math.min(luminance(foreground), luminance(new double[] {background[0], background[1], background[2]}));
+        return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    private static double luminance(double[] rgb)
+    {
+        double[] linear = new double[3];
+        for (int index = 0; index < 3; index++)
+        {
+            double channel = rgb[index] / 255.0;
+            linear[index] = channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
     }
 }

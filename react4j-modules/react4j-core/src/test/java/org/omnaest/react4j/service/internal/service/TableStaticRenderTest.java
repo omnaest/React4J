@@ -302,4 +302,24 @@ public class TableStaticRenderTest
                      html);
         assertFalse(html.contains("onclick"), html);
     }
+
+    /**
+     * Plan-372 K3c: the name link of the SELECTED row takes `text-body-emphasis` (the primary link colour is under 4.5:1 on the tint of the selected row on the stock
+     * sheet), the link of every other row does not, and `Table.tsx`/`Button.tsx` write the same token (`Table.test.tsx`).
+     */
+    @Test
+    public void testOnlyTheLinkOfTheSelectedRowTakesTheBodyEmphasisClass() throws Exception
+    {
+        String html = this.render(this.rowsTable(row -> row.withSelected(true)
+                                                           .addCell(cell -> cell.withLink("Selected", () ->
+                                                           {
+                                                           })),
+                                                 row -> row.addCell(cell -> cell.withLink("Other", () ->
+                                                 {
+                                                 }))));
+
+        assertTrue(html.contains("react4j-inline-link text-body-emphasis\">Selected</button>"), html);
+        assertTrue(html.contains("react4j-inline-link\">Other</button>"), html);
+        assertEquals(1, html.split("text-body-emphasis", -1).length - 1, html);
+    }
 }

@@ -167,12 +167,12 @@ public class GridContainerImplTest
         GridContainerNode gridNode = (GridContainerNode) grid.asRenderer()
                                                              .render(mock(RenderingProcessor.class), Location.of("root"), Optional.empty());
         com.fasterxml.jackson.databind.JsonNode json = com.fasterxml.jackson.databind.json.JsonMapper.builder()
-                                                                                                         .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
-                                                                                                         .build()
-                                                                                                         .valueToTree(gridNode.getRows()
-                                                                                                                              .get(0)
-                                                                                                                              .getCells()
-                                                                                                                              .get(0));
+                                                                                                     .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
+                                                                                                     .build()
+                                                                                                     .valueToTree(gridNode.getRows()
+                                                                                                                          .get(0)
+                                                                                                                          .getCells()
+                                                                                                                          .get(0));
 
         assertEquals("CELL", json.get("type")
                                  .asText());
@@ -181,6 +181,26 @@ public class GridContainerImplTest
         assertTrue(json.has("content"));
         org.junit.jupiter.api.Assertions.assertFalse(json.has("spans"), json.toString());
         org.junit.jupiter.api.Assertions.assertFalse(json.has("hiddenBelow"), json.toString());
+        org.junit.jupiter.api.Assertions.assertFalse(json.has("hiddenFrom"), json.toString());
+    }
+
+    /**
+     * Plan-372 K3c: {@code withHiddenFrom} is carried by member name for EVERY breakpoint (the client maps each to {@code d-<bp>-none} through its total
+     * function), is absent by default, and {@code null} unsets it.
+     */
+    @Test
+    public void testHiddenFromIsCarriedByMemberNameForEveryBreakpointAndNullUnsetsIt()
+    {
+        assertEquals(null, this.renderOneCell(c -> c.withColumnSpan(6)).getHiddenFrom());
+        for (org.omnaest.react4j.domain.GridContainer.Breakpoint breakpoint : org.omnaest.react4j.domain.GridContainer.Breakpoint.values())
+        {
+            assertEquals(breakpoint.name(), this.renderOneCell(c -> c.withHiddenFrom(breakpoint)).getHiddenFrom());
+        }
+        assertEquals(null, this.renderOneCell(c -> c.withHiddenFrom(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)
+                                                    .withHiddenFrom(null))
+                               .getHiddenFrom());
+        assertEquals(null, this.renderOneCell(c -> c.withHiddenFrom(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)).getHiddenBelow(),
+                     "hiddenFrom does not set hiddenBelow");
     }
 
     private CellNode renderOneCell(java.util.function.Consumer<org.omnaest.react4j.domain.GridContainer.Cell> filler)
@@ -193,9 +213,9 @@ public class GridContainerImplTest
         }));
         return ((GridContainerNode) grid.asRenderer()
                                         .render(mock(RenderingProcessor.class), Location.of("root"), Optional.empty())).getRows()
-                                                                                                                      .get(0)
-                                                                                                                      .getCells()
-                                                                                                                      .get(0);
+                                                                                                                       .get(0)
+                                                                                                                       .getCells()
+                                                                                                                       .get(0);
     }
 
     @Test
@@ -210,7 +230,8 @@ public class GridContainerImplTest
         assertEquals(6, cell.getSpans()
                             .get("MD"));
         assertEquals(3, cell.getSpans()
-                            .get("LG"), "a second call for the same breakpoint replaces the first");
+                            .get("LG"),
+                     "a second call for the same breakpoint replaces the first");
         assertEquals(12, cell.getColspan(), "the plain colspan is untouched by a breakpoint span");
     }
 
@@ -219,7 +240,8 @@ public class GridContainerImplTest
     {
         assertEquals("MD", this.renderOneCell(c -> c.withHiddenBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)).getHiddenBelow());
         assertEquals(null, this.renderOneCell(c -> c.withHiddenBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)
-                                                    .withHiddenBelow(null)).getHiddenBelow());
+                                                    .withHiddenBelow(null))
+                               .getHiddenBelow());
     }
 
     @Test
@@ -235,7 +257,7 @@ public class GridContainerImplTest
     @Test
     public void testASpanOutsideOneToTwelveAndANullBreakpointThrowNamingTheMethod()
     {
-        for (int span : new int[] { 0, 13, -1, Integer.MAX_VALUE })
+        for (int span : new int[] {0, 13, -1, Integer.MAX_VALUE})
         {
             IllegalArgumentException exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                                                                                                () -> this.renderOneCell(c -> c.withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD,
@@ -265,8 +287,8 @@ public class GridContainerImplTest
     public void testTheBreakpointVocabularyIsTheOneTheClientMapsTotally()
     {
         assertEquals(List.of("SM", "MD", "LG", "XL", "XXL"), java.util.Arrays.stream(org.omnaest.react4j.domain.GridContainer.Breakpoint.values())
-                                                                           .map(Enum::name)
-                                                                           .collect(java.util.stream.Collectors.toList()));
+                                                                             .map(Enum::name)
+                                                                             .collect(java.util.stream.Collectors.toList()));
         for (org.omnaest.react4j.domain.GridContainer.Breakpoint breakpoint : org.omnaest.react4j.domain.GridContainer.Breakpoint.values())
         {
             assertEquals(breakpoint.name(), this.renderOneCell(c -> c.withHiddenBelow(breakpoint))
@@ -289,9 +311,9 @@ public class GridContainerImplTest
 
         CellNode cell = ((GridContainerNode) templated.asRenderer()
                                                       .render(mock(RenderingProcessor.class), Location.of("root"), Optional.empty())).getRows()
-                                                                                                                                    .get(0)
-                                                                                                                                    .getCells()
-                                                                                                                                    .get(0);
+                                                                                                                                     .get(0)
+                                                                                                                                     .getCells()
+                                                                                                                                     .get(0);
         assertEquals(4, cell.getSpans()
                             .get("LG"));
         assertEquals("MD", cell.getHiddenBelow());

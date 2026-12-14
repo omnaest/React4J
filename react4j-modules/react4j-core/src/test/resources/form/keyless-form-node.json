@@ -1,0 +1,74 @@
+{
+  "target" : null,
+  "uiContextIds" : [ ],
+  "uiContextData" : {
+    "contextId" : "cardimpl.formimpl",
+    "data" : {
+      "name" : "Alpha"
+    },
+    "internalData" : { }
+  },
+  "type" : "FORM",
+  "elements" : [ {
+    "field" : "name",
+    "contextId" : "cardimpl.formimpl",
+    "type" : "INPUT",
+    "label" : {
+      "DEFAULT" : "Name",
+      "en-US" : "Name"
+    },
+    "description" : {
+      "DEFAULT" : ""
+    },
+    "disabled" : false,
+    "readonly" : false,
+    "colspan" : null,
+    "range" : null,
+    "dropDown" : null,
+    "button" : null,
+    "checkbox" : null,
+    "input" : {
+      "placeholder" : {
+        "DEFAULT" : ""
+      },
+      "type" : "text",
+      "submitOnEnter" : null
+    },
+    "fileUpload" : null
+  }, {
+    "field" : null,
+    "contextId" : "cardimpl.formimpl",
+    "type" : "BUTTON",
+    "label" : {
+      "DEFAULT" : ""
+    },
+    "description" : {
+      "DEFAULT" : ""
+    },
+    "disabled" : false,
+    "readonly" : false,
+    "colspan" : null,
+    "range" : null,
+    "dropDown" : null,
+    "button" : {
+      "text" : {
+        "DEFAULT" : "Save",
+        "en-US" : "Save"
+      },
+      "outline" : false,
+      "variant" : "primary",
+      "size" : "",
+      "onClick" : {
+        "type" : "SERVER",
+        "target" : [ "cardimpl", "formimpl", "buttonformelementimpl", "button[2]" ],
+        "contextId" : "cardimpl.formimpl"
+      }
+    },
+    "checkbox" : null,
+    "input" : null,
+    "fileUpload" : null
+  } ],
+  "responsive" : true,
+  "inlineControls" : false,
+  "onChange" : null
+}

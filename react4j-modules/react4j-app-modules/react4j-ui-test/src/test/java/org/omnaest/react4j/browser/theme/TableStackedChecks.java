@@ -1,6 +1,7 @@
 package org.omnaest.react4j.browser.theme;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -401,6 +402,86 @@ abstract class TableStackedChecks extends ThemeBrowserSupport
         assertTrue(ids.contains("aria-required-children") || ids.contains("list"), "axe reports a role=list without listitem children, got " + ids);
     }
 
+    private static final String LINK_CONTRAST_JS = "(n) => {" + COLOR_JS + " const record = document.querySelectorAll('main [role=list] > [role=listitem]')[n];"
+                                                   + " const link = record.querySelector('button.react4j-inline-link');"
+                                                   + " return { fg: rgba(getComputedStyle(link).color), bg: effective(record), cls: link.className }; }";
+
+    /**
+     * Plan-372 K3c, the finding of the K3d review: the primary link on the {@code bg-body-tertiary} tint of the selected record measured under 4.5:1 on the stock
+     * sheet in light mode (axe serious {@code color-contrast}). The link of the selected record takes {@code text-body-emphasis}; its computed colour against the
+     * record's effective background must reach {@link TableChecks#MIN_LINK_CONTRAST} on every sheet and colour mode at 400.
+     */
+    @Test
+    public void testTheLinkOfTheSelectedRecordContrastsAtLeast4Point5WithItsTintOnEveryPresetAndMode()
+    {
+        this.checkEverywhere(PHONE_WIDTH, () ->
+        {
+            this.waitForForm("records");
+            int selected = SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP - 1;
+            double ratio = this.linkContrast(selected);
+            System.out.println("K3c selected record link contrast " + this.expectedThemeSheet() + ": " + String.format("%.2f", ratio));
+            List<String> violations = new ArrayList<>(TableChecks.linkContrastViolations(ratio));
+            @SuppressWarnings("unchecked")
+            Map<String, Object> measured = (Map<String, Object>) this.page.evaluate(LINK_CONTRAST_JS, selected);
+            if (!String.valueOf(measured.get("cls"))
+                       .contains("text-body-emphasis"))
+            {
+                violations.add("the link of the selected record does not carry text-body-emphasis: " + measured.get("cls"));
+            }
+            @SuppressWarnings("unchecked")
+            Map<String, Object> other = (Map<String, Object>) this.page.evaluate(LINK_CONTRAST_JS, 0);
+            if (String.valueOf(other.get("cls"))
+                      .contains("text-body-emphasis"))
+            {
+                violations.add("the link of a record that is not selected carries text-body-emphasis");
+            }
+            return violations;
+        });
+    }
+
+    /**
+     * Negative control: a record link painted in the colour of its own background has contrast 1.0 and is reported.
+     */
+    @Test
+    public void testTheRecordLinkContrastGuardReportsALinkPaintedInTheColourOfItsBackground()
+    {
+        this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
+        this.waitForForm("records");
+        int selected = SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP - 1;
+        @SuppressWarnings("unchecked")
+        Map<String, Object> measured = (Map<String, Object>) this.page.evaluate(LINK_CONTRAST_JS, selected);
+        @SuppressWarnings("unchecked")
+        List<Number> bg = (List<Number>) measured.get("bg");
+        this.page.locator(RECORDS)
+                 .nth(selected)
+                 .locator("button.react4j-inline-link")
+                 .evaluate("(link, color) => link.style.setProperty('color', color, 'important')", "rgb(" + bg.get(0) + "," + bg.get(1) + "," + bg.get(2) + ")");
+
+        double ratio = this.linkContrast(selected);
+
+        assertTrue(ratio < 1.05, "a link in its background colour has contrast " + ratio);
+        assertFalse(TableChecks.linkContrastViolations(ratio)
+                               .isEmpty());
+    }
+
+    private double linkContrast(int record)
+    {
+        // the link AT REST (see TableChecks#linkContrast)
+        this.page.mouse()
+                 .move(0, 0);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> measured = (Map<String, Object>) this.page.evaluate(LINK_CONTRAST_JS, record);
+        @SuppressWarnings("unchecked")
+        List<Number> bg = (List<Number>) measured.get("bg");
+        @SuppressWarnings("unchecked")
+        List<Number> fg = (List<Number>) measured.get("fg");
+        return TableChecks.contrast(fg, (bg.get(0)
+                                           .intValue() << 16)
+                                        | (bg.get(1)
+                                             .intValue() << 8)
+                                        | bg.get(2)
+                                            .intValue());
+    }
     // ---- probes
 
     private List<String> fieldViolations()

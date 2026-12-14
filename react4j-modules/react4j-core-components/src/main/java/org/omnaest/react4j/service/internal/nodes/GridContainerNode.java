@@ -67,13 +67,13 @@ public class GridContainerNode extends AbstractNode
     public static class CellNode extends AbstractNode
     {
         @JsonProperty
-        private String type    = "CELL";
+        private String               type    = "CELL";
 
         @JsonProperty
-        private int    colspan = 1;
+        private int                  colspan = 1;
 
         @JsonProperty
-        private Node   content;
+        private Node                 content;
 
         /**
          * The spans per breakpoint, keyed by the {@code GridContainer.Breakpoint} member name in enum order; ABSENT when the cell has none (plan-372 K3a).
@@ -87,7 +87,25 @@ public class GridContainerNode extends AbstractNode
          */
         @JsonProperty
         @JsonInclude(JsonInclude.Include.NON_NULL)
-        private String hiddenBelow;
+        private String               hiddenBelow;
+
+        /**
+         * The {@code GridContainer.Breakpoint} member name from which the cell is hidden; ABSENT when it is hidden at no width (plan-372 K3c).
+         */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private String               hiddenFrom;
+
+        public String getHiddenFrom()
+        {
+            return this.hiddenFrom;
+        }
+
+        public CellNode setHiddenFrom(String hiddenFrom)
+        {
+            this.hiddenFrom = hiddenFrom;
+            return this;
+        }
 
         @Override
         public String getType()

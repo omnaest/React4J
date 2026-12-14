@@ -121,16 +121,16 @@ public class GridContainerStaticRenderTest
     {
         ReactUIServiceImpl responsive = this.newUiService();
         responsive.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newGridContainer()
-                                                                                                .withLinkLocator("loc")
-                                                                                                .addRow(row -> row.addCell(cell -> cell.withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.LG,
-                                                                                                                                                       4)
-                                                                                                                                       .withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD,
-                                                                                                                                                       6)
-                                                                                                                                       .withContent(factory.newText()
-                                                                                                                                                           .addText("A")))
-                                                                                                                  .addCell(cell -> cell.withHiddenBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)
-                                                                                                                                       .withContent(factory.newText()
-                                                                                                                                                           .addText("B"))))));
+                                                                                               .withLinkLocator("loc")
+                                                                                               .addRow(row -> row.addCell(cell -> cell.withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.LG,
+                                                                                                                                                      4)
+                                                                                                                                      .withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD,
+                                                                                                                                                      6)
+                                                                                                                                      .withContent(factory.newText()
+                                                                                                                                                          .addText("A")))
+                                                                                                                 .addCell(cell -> cell.withHiddenBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)
+                                                                                                                                      .withContent(factory.newText()
+                                                                                                                                                          .addText("B"))))));
         ReactUIServiceImpl plain = this.newUiService();
         plain.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newGridContainer()
                                                                                           .withLinkLocator("loc")
@@ -140,5 +140,27 @@ public class GridContainerStaticRenderTest
                                                                                                                                    .addText("B")))));
 
         assertEquals(this.render(plain), this.render(responsive));
+    }
+
+    /**
+     * Plan-372 K3c: {@code withHiddenFrom} is structural like {@code withHiddenBelow} (the parity classification says so): the static grid has no cell
+     * wrapper for the {@code d-<bp>-none} class to sit on, so the output equals that of a cell that does not ask.
+     */
+    @Test
+    public void testHiddenFromDoesNotChangeTheStaticOutput() throws Exception
+    {
+        ReactUIServiceImpl hidden = this.newUiService();
+        hidden.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newGridContainer()
+                                                                                           .withLinkLocator("loc")
+                                                                                           .addRow(row -> row.addCell(cell -> cell.withHiddenFrom(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)
+                                                                                                                                  .withContent(factory.newText()
+                                                                                                                                                      .addText("A"))))));
+        ReactUIServiceImpl plain = this.newUiService();
+        plain.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newGridContainer()
+                                                                                          .withLinkLocator("loc")
+                                                                                          .addRow(row -> row.addCellContent(factory.newText()
+                                                                                                                                   .addText("A")))));
+
+        assertEquals(this.render(plain), this.render(hidden));
     }
 }

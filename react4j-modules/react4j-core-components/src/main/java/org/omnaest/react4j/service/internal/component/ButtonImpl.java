@@ -44,6 +44,7 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
     private String       ariaLabel;
     private StandardIcon icon;
     private boolean      inlineLink;
+    private boolean      returnFocusToSelection;
 
     public ButtonImpl(ComponentContext context)
     {
@@ -96,6 +97,16 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
         return this;
     }
 
+    /**
+     * Internal (not on {@link Button}): makes this the "back" button of {@code MasterDetails#withBackAction}; after its round trip the client moves the focus to
+     * the selected link of the master pane beside it.
+     */
+    public ButtonImpl asReturningFocusToSelection()
+    {
+        this.returnFocusToSelection = true;
+        return this;
+    }
+
     @Override
     public UIComponentRenderer asRenderer()
     {
@@ -121,6 +132,10 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
                 if (ButtonImpl.this.inlineLink)
                 {
                     node.setInlineLink(Boolean.TRUE);
+                }
+                if (ButtonImpl.this.returnFocusToSelection)
+                {
+                    node.setReturnFocusToSelection(Boolean.TRUE);
                 }
                 if (ButtonImpl.this.eventHandler != null)
                 {
@@ -168,6 +183,7 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
             copy.withAriaLabel(this.ariaLabel)
                 .withIcon(this.icon);
             copy.inlineLink = this.inlineLink;
+            copy.returnFocusToSelection = this.returnFocusToSelection;
             return copy;
         };
     }

@@ -524,6 +524,32 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
 
 The strings the FRAMEWORK shows (as opposed to an application's texts) are localised through one internal enum, `org.omnaest.react4j.service.internal.service.FrameworkLabel`, placed beside
 `LocalizedTextResolverService` because that is the package both `react4j-core` (the root frame) and the component renderers in this module already reach. Each member carries its exact English
+- `GridContainer.Cell.withHiddenFrom(Breakpoint)` (plan-372 slice K3c, kanban `08948b4b`; approved by the orchestrator through R4, 2026-12-14). Additive, the counterpart of `withHiddenBelow`: the cell is hidden at the breakpoint and wider
+  (`d-<bp>-none`). **Criterion 2b:** `GridContainerNode.CellNode` gains `hiddenFrom` (the member name), `@JsonInclude(NON_NULL)`, ABSENT unless asked
+  (`GridContainerImplTest#testTheSerialisedDefaultCellCarriesNeitherSpansNorHiddenBelow` now also pins `hiddenFrom`). **Criterion 2a:** the interactive renderer builds the class
+  (`Cell.tsx` `cellClassName`, after every other class), a cell that does not ask renders byte for byte as before (`Cell.test.tsx`); the static render is STRUCTURAL like the other
+  breakpoint options (no cell wrapper to carry a class), classified so in `RendererFieldParityClassification` and pinned by
+  `GridContainerStaticRenderTest#testHiddenFromDoesNotChangeTheStaticOutput`. **Criterion 3:** every `Breakpoint` member maps through the same total client function
+  (`breakpointToken`), pinned over all members (`Cell.test.tsx`, `GridContainerImplTest#testHiddenFromIsCarriedByMemberNameForEveryBreakpointAndNullUnsetsIt`); `withHiddenFrom(null)` unsets.
+  Criterion 4: no CSS vocabulary on the API. Combined with `withHiddenBelow` at a smaller breakpoint the cell is shown between the two (`d-none d-sm-block d-lg-none`).
+- `MasterDetails.withActivePane(MasterDetails.Pane)` with `enum Pane { MASTER, DETAILS }` and `MasterDetails.withBackAction(String text, EventHandler onBack)` (plan-372 slice K3c, kanban `08948b4b`).
+  Both additive. `MasterDetails` has no node of its own (it is a facade over a `GridContainer` of one row and two cells), so the node contract is that of the cells. **Criterion 2a and 2b:** a
+  `MasterDetails` that never calls either method renders exactly the 6/6 (or `withColumnSpan`) grid it always did: neither cell has `hiddenBelow` or `hiddenFrom`, the details cell holds the
+  application's content itself and no `STACK` or `BUTTON` exists (`MasterDetailsEndToEndTest#testNeverCallingTheNewMethodsLeavesTheGridCellsExactlyAsTheyWere`, real `GET /ui`).
+  `withActivePane(DETAILS)` gives the MASTER cell `hiddenBelow: "MD"`, `withActivePane(MASTER)` gives it to the DETAILS cell, `null` or never gives it to neither (below md only the active pane
+  renders, from md both). `Pane` is total over its two members (pinned by name). **Back action:** while DETAILS is the active pane the details cell holds a vertical `Stack` (gap 0) of one
+  single-cell `GridContainer` whose cell has `hiddenFrom: "MD"` (so the button is visible below md only, `d-md-none`) holding a small `Stack` (gap 3) of a `Button` (SECONDARY, left-chevron icon, the application's text) and an empty
+  `Text` (the room below the button, which leaves with the cell: a gap between the back row and the details would stay at md, because the row is a flex item even when its only cell is hidden, and pushed the details 16px below the
+  top of the list, seen in the first screenshots), followed by the application's details content; with the master active, or without a text, none of it exists. A null or blank text, or a null handler, throws `IllegalArgumentException` naming
+  `MasterDetails.withBackAction`. The text is application content, translated like every text. **Internal flag, no public API:** the back button carries `ButtonNode.returnFocusToSelection`
+  (`@JsonInclude(NON_NULL)`, set only through `ButtonImpl#asReturningFocusToSelection`, which `Button` does not expose); after its round trip the client moves the keyboard focus to the link of the
+  selected row or record of the master pane beside it (see "Master-detail focus return" in `react4j-core-ui/CLAUDE.md`). `MasterDetailsEndToEndTest#testAPlainButtonCarriesNoFocusReturnFlag` pins that
+  every other button is unchanged. Interactive renderer only (the static grid has no cell wrappers, see `Cell#withColumnSpan`).
+- **Selected row and record: the name link takes `text-body-emphasis`** (plan-372 slice K3c; the K3d review finding). The primary link colour measured under 4.5:1 on the stock sheet's selection
+  tint (axe serious `color-contrast`, light mode). The link of the SELECTED row (`tr.table-active`) or record (`bg-body-tertiary`) and only that one adds the Bootstrap utility `text-body-emphasis`
+  (`Button.tsx` through the client-only `SelectedRowContext` that `Table.tsx` provides around the cells of a selected row; `TableRendererImpl#renderCellContent` writes the same token). No node field
+  and no API changed: a table without a selected row, and every link in it, is byte-identical (`Table.test.tsx`, `TableStaticRenderTest#testOnlyTheLinkOfTheSelectedRowTakesTheBodyEmphasisClass`).
+  Guarded in a browser on every sheet and mode at 1280 and 400 with a negative control (`TableChecks`, `TableStackedChecks`: contrast at least 4.5:1, measured MODERN, TABLER and stock).
 source text and a camel-case `key()`, and resolves through `LocalizedTextResolverService` against the fixed location `react4j/label/<MEMBER>` (so the translation key, `react4j.label.<MEMBER>.<hash>_...`,
 never depends on the screen), with English always the source locale. Members today: `SKIP_LINK`, `TOGGLE_NAVIGATION`, `BUSY` (root frame, resolved in `react4j-core`) and ten `DIAGRAM_*`
 (`DiagramViewerImpl`, resolved only for an interactive viewer into `DiagramViewerNode#labels`) and `SHOW_PASSWORD` / `HIDE_PASSWORD` (`InputFormElementImpl`, only for an input with a visibility toggle).

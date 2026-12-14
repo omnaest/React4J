@@ -158,6 +158,20 @@ public interface GridContainer extends UIComponent<GridContainer>
          */
         public Cell withHiddenBelow(Breakpoint breakpoint);
 
+        /**
+         * Hides the cell on viewports of the given {@link Breakpoint} and wider; below it the cell is displayed as before. It is the counterpart of
+         * {@link #withHiddenBelow(Breakpoint)}: a control that only a phone needs (a "back" button) is hidden from md upwards. Combined with
+         * {@code withHiddenBelow} at a smaller breakpoint the cell is shown between the two.
+         * <p>
+         * Interactive renderer only, like the span (see {@link #withColumnSpan(int)}); the client maps every member to {@code d-<bp>-none} through the same
+         * total function as the other breakpoint options.
+         *
+         * @param breakpoint
+         *            the smallest viewport width from which the cell is hidden, or {@code null} to hide it at no width
+         * @return this
+         */
+        public Cell withHiddenFrom(Breakpoint breakpoint);
+
         public Cell withHorizontalAlignment(HorizontalAlignment horizontalAlignment);
     }
 

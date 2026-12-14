@@ -245,6 +245,29 @@ fixture needs in order to show a table inside a card keeps its look) and `Sectio
 built to reach). A new Section fixture profile needs a class here; a fixture that is not clean on purpose states its findings, and one that was clean and starts
 reporting one is red.
 
+## Master-detail template and checks (plan-372 slice K3c, kanban 08948b4b)
+
+`MasterDetailTemplate` (package `org.omnaest.react4j.template`, `@Template(name = "master-detail")`, registered in `TemplateGalleryUI`) is the screen template for a list with a selected record: a `WIDE` page "Partners"
+holding one `MasterDetails` (list 7 of 12, details 5, from md) built only from the new blocks inside one rerendering container whose state (selected partner, whether a phone shows the details, a revision per partner)
+is created per `apply`, so each served root has its own eight in-memory partners. Master: a level 1 Section "Partners (8)" with a COMPACT hoverable table, names as `Cell.withLink`, city, status as a `Badge` and email inline,
+`withSelected`, a row action menu (Edit, Delete) and `withStackedBelow(MD)`; Delete removes the partner and shows a NOTE section above the table (the acknowledgement modal is the crud-list template's job). Details: a level 1
+Section of role DETAIL titled with the partner's name, a `DescriptionList`, and a `Form` with `withContextKey("partner-<id>-r<revision>")` and `withButtonRow()` (Cancel, then Save last; Save validates the name, stores the values
+and bumps the revision so the form starts again from the stored data; Cancel only bumps it). **The field names carry the form key too** (`name-partner-2-r0`): the browser sends the data of every context it holds with each event and the server
+merges it BY FIELD NAME into the form it renders next, so equal field names in two record forms carried the previous partner's typed values into the next form (and into a Cancel that starts again); measured red: after
+selecting another partner the City input still showed the first partner's city while the server held the right one (a `withContextKey` change alone does not prevent it; reported to the orchestrator). Nothing selected: an `EmptyState` "Select a partner to see and edit it". `withActivePane` follows the selection and "back" (`withBackAction("All
+partners", ...)`) only switches the pane: the selection survives it, so the list shows the selected row and the focus returns to its link.
+
+`MasterDetailTemplateChecks` (`MasterDetailTemplate{Modern,ModernDark,Tabler,TablerDark,Stock}IT`; stock checks dark through `data-bs-theme`; Modern/Tabler light and dark write screenshots to
+`React4J/docs/templates/master-detail/master-detail-<modern|tabler>-<light|dark>-<desktop|phone-details>.png`, Modern light also `-phone-list.png`) runs in a real browser, with `@TestMethodOrder`: the test that needs "nothing
+selected" is `@Order(0)`, the screenshots `@Order(MAX-1)` and the one test that deletes a partner `@Order(MAX)`, because the selection and the partners are server state shared by the tests of one Spring context. Checks: **1280**
+both panes side by side, the list wider, the back action hidden, the selected row bold (weight at least 600, the others at most 400) and tinted, its link at least 4.5:1 against the painted tint and carrying `text-body-emphasis`;
+**400** only the active pane (list alone, then details alone with the visible back action), back returns to the list with the focus on the selected partner's link and a negative control for the scoping (a navigation link
+`aria-current="page"` is never the target, a focus left on body and a focus on another partner's link are reported), no sideways scroll; **O3** switching partners shows the new partner's data and saving one changes no other;
+the empty state; unique ids and resolving references at both widths with a row menu open (`DomIdProbe`); axe (0 critical, 0 serious `color-contrast`, every other finding printed as `K3c axe ...`); `SectionStructureLint` and
+`ContextIdConflictLint` clean over the real `/ui`. The probes have negative controls in the same class (panes forced to stack, the back action forced visible, an unbold selected row, a transparent link, both panes shown at 400).
+`TableChecks` and `TableStackedChecks` gained the selected link contrast guard on the pumps fixture (`testTheNameLinkOfTheSelectedRowContrastsAtLeast4Point5...`, `testTheLinkOfTheSelectedRecordContrastsAtLeast4Point5...`) with
+negative controls (`testTheLinkContrastGuardReportsALinkPaintedInTheColourOfItsBackground` and its record twin).
+
 ## Skill staleness guard (plan-372 slice E1-G)
 
 `ReactUiSkillStalenessGuardTest` (package `org.omnaest.react4j.skill`, plain surefire, no browser) keeps the `/react4j-ui` skill
