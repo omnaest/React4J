@@ -1,4 +1,4 @@
-﻿@use "@tabler/core/scss/tabler" as tabler;
+@use "@tabler/core/scss/tabler" as tabler;
 
 // React4J's own adjustments on top of Tabler (plan-277 T4). Keep this list short: each rule needs the defect it fixes named here.
 // 1. React4J renders badges as 'badge bg-<style>' (react-bootstrap). Tabler's .badge text colour is its muted secondary, which is unreadable on a
@@ -18,4 +18,17 @@
 
 .react4j-section-title {
   font-size: tabler.$h2-font-size !important;
+}
+
+// 3. The deeper Section levels (plan-372 K10b): the level 2 heading (h3, 'fs-6') and the level 3 heading (h4, 'fs-6') carry the hook classes
+//    'react4j-section-title-level-2' / '-level-3'. On Bootstrap 'fs-6' is 16px for both, under the 20px level 1 heading and level with the 16px body; on
+//    Tabler 'fs-6' is 0.625rem (10px) under a 14px body, the same inversion as item 2. Size the hooks from Tabler's own h3 / h4 (16px / 14px), so that
+//    the order Page title > level 1 > level 2 > level 3 >= body holds on this sheet too (24 / 20 / 16 / 14 over a 14px body). The selector doubles the
+//    class to out-rank '.react4j-section-title' of item 2 whatever the source order; '!important' only beats the '.fs-N' utilities.
+.react4j-section-title.react4j-section-title-level-2 {
+  font-size: tabler.$h3-font-size !important;
+}
+
+.react4j-section-title.react4j-section-title-level-3 {
+  font-size: tabler.$h4-font-size !important;
 }

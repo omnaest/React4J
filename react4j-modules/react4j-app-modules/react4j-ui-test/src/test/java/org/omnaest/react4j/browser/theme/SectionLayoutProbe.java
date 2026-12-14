@@ -141,6 +141,140 @@ final class SectionLayoutProbe
         return violations;
     }
 
+    /**
+     * Plan-372 K10b: the same questions per LEVEL. Measures one section (or group) by the painted block of each of its OWN content items, so a nested section is
+     * one block of its parent and its own items are not counted twice. The inner padding of a level is the padding of its root element plus that of its body
+     * (a card keeps it in the body, a panel in the body too, a detail group in the root as {@code ps-3}), and the clearance to the text is measured to the INNER
+     * edge of the border, so a start rule is not mistaken for room. Returns {@code {found, rem, gaps, padding, border, clearance, textClearance, hasHeader}}
+     * with the four sides {@code top,right,bottom,left} in each of the last four.
+     */
+    private static final String MEASURE_LEVEL_JS = "(sel) => {"
+                                                   + " const root = document.querySelector(sel); if (!root) { return { found: false }; }"
+                                                   + " const body = root.querySelector(':scope > .react4j-section-body');"
+                                                   + " const content = body.querySelector(':scope > .react4j-section-content');"
+                                                   + " const items = Array.from(content.querySelectorAll(':scope > .react4j-section-item'));"
+                                                   + " const painted = items.map(item => { const c = item.firstElementChild;"
+                                                   + "   if (c && c.matches('p, form, table, .react4j-section')) { return c; }"
+                                                   + "   if (c && c.matches('.table-responsive') && c.querySelector(':scope > table')) { return c.querySelector(':scope > table'); }"
+                                                   + "   return item; });"
+                                                   + " const rects = painted.map(e => e.getBoundingClientRect());"
+                                                   + " const gaps = []; for (let i = 1; i < rects.length; i++) { gaps.push(rects[i].top - rects[i - 1].bottom); }"
+                                                   + " const b = root.getBoundingClientRect(); const rs = getComputedStyle(root); const bs = getComputedStyle(body);"
+                                                   + " const sides = ['Top', 'Right', 'Bottom', 'Left'];"
+                                                   + " const pick = (fn) => { const r = {}; sides.forEach(s => { r[s.toLowerCase()] = fn(s); }); return r; };"
+                                                   + " const padding = pick(s => parseFloat(rs['padding' + s]) + parseFloat(bs['padding' + s]));"
+                                                   + " const border = pick(s => parseFloat(rs['border' + s + 'Width']));"
+                                                   + " const first = rects[0]; const last = rects[rects.length - 1];"
+                                                   + " let left = Infinity; let right = Infinity;"
+                                                   + " rects.forEach(r => { left = Math.min(left, r.left - b.left); right = Math.min(right, b.right - r.right); });"
+                                                   + " const clearance = { top: first.top - b.top, bottom: b.bottom - last.bottom, left: left, right: right };"
+                                                   + " const text = { top: Infinity, right: Infinity, bottom: Infinity, left: Infinity };"
+                                                   + " const range = document.createRange(); const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);"
+                                                   + " while (walker.nextNode()) { const n = walker.currentNode; if (n.textContent.trim().length === 0) { continue; }"
+                                                   + "   range.selectNodeContents(n); Array.from(range.getClientRects()).forEach(r => { if (r.width === 0) { return; }"
+                                                   + "     text.top = Math.min(text.top, r.top - b.top - border.top); text.bottom = Math.min(text.bottom, b.bottom - r.bottom - border.bottom);"
+                                                   + "     text.left = Math.min(text.left, r.left - b.left - border.left); text.right = Math.min(text.right, b.right - r.right - border.right); }); }"
+                                                   + " return { found: true, rem: parseFloat(getComputedStyle(document.documentElement).fontSize), gaps: gaps, count: painted.length,"
+                                                   + " padding: padding, border: border, clearance: clearance, textClearance: text, hasHeader: !!body.querySelector(':scope > header') }; }";
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> measureLevel(Page page, String boundarySelector)
+    {
+        return (Map<String, Object>) page.evaluate(MEASURE_LEVEL_JS, boundarySelector);
+    }
+
+    /**
+     * What a level promises: the gap between its content blocks and the padding on each side (an absent side means zero), measured by
+     * {@link #measureLevel}.
+     */
+    static final class LevelSpec
+    {
+        final double gap;
+        final double top;
+        final double right;
+        final double bottom;
+        final double left;
+
+        LevelSpec(double gap, double top, double right, double bottom, double left)
+        {
+            this.gap = gap;
+            this.top = top;
+            this.right = right;
+            this.bottom = bottom;
+            this.left = left;
+        }
+
+        double side(String side)
+        {
+            switch (side)
+            {
+                case "top" :
+                    return this.top;
+                case "right" :
+                    return this.right;
+                case "bottom" :
+                    return this.bottom;
+                default :
+                    return this.left;
+            }
+        }
+    }
+
+    /**
+     * What is wrong with a measured level, one line per violation: a side whose padding is not the promised one, a gap that is not the promised one, room
+     * below the last block (or above the first, with no header) that is not the padding, and a text line closer than {@link #MIN_TEXT_CLEARANCE} to a side that
+     * is padded at least {@link #MIN_INNER_PADDING}.
+     */
+    @SuppressWarnings("unchecked")
+    static List<String> levelViolations(Map<String, Object> measured, String name, LevelSpec spec)
+    {
+        List<String> violations = new ArrayList<>();
+        if (!Boolean.TRUE.equals(measured.get("found")))
+        {
+            violations.add(name + ": nothing found to measure");
+            return violations;
+        }
+        Map<String, Object> padding = (Map<String, Object>) measured.get("padding");
+        Map<String, Object> border = (Map<String, Object>) measured.get("border");
+        Map<String, Object> clearance = (Map<String, Object>) measured.get("clearance");
+        Map<String, Object> textClearance = (Map<String, Object>) measured.get("textClearance");
+        for (String side : List.of("top", "right", "bottom", "left"))
+        {
+            if (Math.abs(number(padding, side) - spec.side(side)) > GAP_TOLERANCE)
+            {
+                violations.add(name + ": inner padding " + side + " is " + number(padding, side) + "px, not the promised " + spec.side(side) + "px");
+            }
+            if (spec.side(side) >= MIN_INNER_PADDING && number(textClearance, side) < MIN_TEXT_CLEARANCE)
+            {
+                violations.add(name + ": a text line is " + number(textClearance, side) + "px from the " + side + " edge, closer than " + MIN_TEXT_CLEARANCE + "px");
+            }
+        }
+        if (Math.abs(number(clearance, "bottom") - number(border, "bottom") - number(padding, "bottom")) > GAP_TOLERANCE)
+        {
+            violations.add(name + ": the room below the last block is " + number(clearance, "bottom") + "px, not the inner padding " + number(padding, "bottom")
+                           + "px: a trailing margin of the last block adds to it");
+        }
+        if (!Boolean.TRUE.equals(measured.get("hasHeader")) && Math.abs(number(clearance, "top") - number(border, "top") - number(padding, "top")) > GAP_TOLERANCE)
+        {
+            violations.add(name + ": the room above the first block is " + number(clearance, "top") + "px, not the inner padding " + number(padding, "top") + "px");
+        }
+        List<Number> gaps = (List<Number>) measured.get("gaps");
+        if (gaps.isEmpty())
+        {
+            violations.add(name + ": fewer than two blocks, so no gap was measured");
+        }
+        for (int index = 0; index < gaps.size(); index++)
+        {
+            double gap = gaps.get(index)
+                             .doubleValue();
+            if (Math.abs(gap - spec.gap) > GAP_TOLERANCE)
+            {
+                violations.add(name + ": gap " + index + " is " + gap + "px, not the level's gap " + spec.gap + "px");
+            }
+        }
+        return violations;
+    }
+
     static double number(Map<String, Object> map, String key)
     {
         return ((Number) map.get(key)).doubleValue();

@@ -27,7 +27,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * Serialized as
  * {@code {"type":"SECTION","level":<1 or more>,"headingId":<id or null>,"title":<text or null>,"subtitle":<text or null>,"actions":[...] or null,"content":[...]}}.
  * The client component {@code Section.tsx} reads exactly this. {@code level} is computed on the server from the location of the section (1 plus the number
- * of enclosing sections), and {@code headingId} is derived from the same location and is {@code null} without a title, so both renderers read the two
+ * of enclosing sections, however deep; each renderer maps it to a look, three looks exist and every level above 3 uses the third), and {@code headingId} is derived from the same location and is {@code null} without a title, so both renderers read the two
  * values and neither derives them. Has the implicit no-arg constructor the static renderer registry needs to read the {@link #getType() type} it
  * registers under.
  */

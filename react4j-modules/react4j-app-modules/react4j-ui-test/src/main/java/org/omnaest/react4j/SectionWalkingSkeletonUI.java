@@ -17,6 +17,7 @@ package org.omnaest.react4j;
 
 import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.page.Page;
+import org.omnaest.react4j.component.section.Section;
 import org.omnaest.react4j.domain.Button;
 import org.omnaest.react4j.domain.ReactUI;
 import org.omnaest.react4j.domain.UIComponentFactory;
@@ -39,7 +40,9 @@ import org.springframework.stereotype.Service;
  * <p>
  * Under the additional profile {@value #FIXTURE_PROFILE} the same provider serves a fixture instead: one section per kind of content block (texts,
  * paragraphs, forms, tables), so that a browser test can measure the gap the section leaves between consecutive blocks of each kind
- * ({@code SectionLayoutChecks}). The fixture is not a second provider, so the exclusivity of providers is untouched.
+ * ({@code SectionLayoutChecks}). Under {@value #LEVELS_PROFILE} the same provider serves a dashboard-like screen of three nested levels ({@link #levelsFixture},
+ * {@code SectionLevelsChecks}, plan-372 K10b), and under {@value #CLAMP_PROFILE} sections nested five deep ({@link #clampFixture}, {@code SectionClampChecks}). The
+ * fixtures are not further providers, so the exclusivity of providers is untouched.
  */
 @Service
 @Profile(SectionWalkingSkeletonUI.PROFILE + " & !treeTableFullWindow & !pageWalkingSkeleton")
@@ -50,6 +53,24 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
      * Together with {@link #PROFILE}: serve {@link #fixture} instead of the setup screen.
      */
     public static final String                 FIXTURE_PROFILE       = "sectionGapFixture";
+    /**
+     * Together with {@link #PROFILE}: serve {@link #levelsFixture} instead of the setup screen, a dashboard-like screen of three nested levels (plan-372 K10b).
+     */
+    public static final String                 LEVELS_PROFILE        = "sectionLevelsFixture";
+    /**
+     * Together with {@link #PROFILE}: serve {@link #clampFixture}, sections nested five deep (plan-372 K10b, the clamp).
+     */
+    public static final String                 CLAMP_PROFILE         = "sectionClampFixture";
+
+    public static final int                    CLAMP_DEPTH           = 5;
+    public static final String                 LEVELS_PAGE_TITLE     = "Pump operations";
+    public static final String                 LEVEL_1_TITLE         = "Pumps";
+    public static final String                 LEVEL_2_TITLE         = "Pump 3 history";
+    public static final String                 LEVEL_3_TITLE         = "Last service";
+    public static final String                 LEVEL_1_ACTION        = "Add pump";
+    public static final java.util.List<String> LEVEL_1_BLOCKS        = java.util.List.of("Eight pumps are online and two need attention.");
+    public static final java.util.List<String> LEVEL_2_BLOCKS        = java.util.List.of("Pump 3 was serviced twice this year.");
+    public static final java.util.List<String> LEVEL_3_BLOCKS        = java.util.List.of("Date: 2 November 2026", "Technician: A. Meyer", "Result: seal replaced");
 
     public static final String                 TITLE                 = "Create your vault";
     public static final String                 SUBTITLE              = "Choose a master password for this device.";
@@ -87,6 +108,14 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
         if (this.environment.acceptsProfiles(Profiles.of(FIXTURE_PROFILE)))
         {
             reactUI.addNewComponent(this::fixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(LEVELS_PROFILE)))
+        {
+            reactUI.addNewComponent(this::levelsFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(CLAMP_PROFILE)))
+        {
+            reactUI.addNewComponent(this::clampFixture);
         }
         else
         {
@@ -179,6 +208,67 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
                                                               .addText(CONTROL_TEXTS.get(2))));
     }
 
+    /**
+     * A dashboard-like screen of three information levels, stated as structure only: the section "Pumps" (level 1, with a header action, a short paragraph and
+     * a small table) holds the panel "Pump 3 history" (level 2, a paragraph and a table), which holds the detail group "Last service" (level 3, key and value
+     * texts). The framework draws the boundary of each level.
+     */
+    private Page levelsFixture(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle(LEVELS_PAGE_TITLE)
+                      .addSection(pumps -> pumps.withTitle(LEVEL_1_TITLE)
+                                                .addAction(factory.newButton()
+                                                                  .withName(LEVEL_1_ACTION)
+                                                                  .withStyle(Button.Style.PRIMARY))
+                                                .addContent(factory.newParagraph()
+                                                                   .addText(LEVEL_1_BLOCKS.get(0)))
+                                                .addContent(factory.newTable()
+                                                                   .withColumnTitles("Pump", "Status")
+                                                                   .addRowTextContent(java.util.List.of("Pump 1", "Online"))
+                                                                   .addRowTextContent(java.util.List.of("Pump 3", "Needs attention")))
+                                                .addSection(history -> history.withTitle(LEVEL_2_TITLE)
+                                                                              .addContent(factory.newParagraph()
+                                                                                                 .addText(LEVEL_2_BLOCKS.get(0)))
+                                                                              .addContent(factory.newTable()
+                                                                                                 .withColumnTitles("Date", "Event")
+                                                                                                 .addRowTextContent(java.util.List.of("2 March 2026", "Filter changed"))
+                                                                                                 .addRowTextContent(java.util.List.of("2 November 2026", "Seal replaced")))
+                                                                              .addSection(service -> service.withTitle(LEVEL_3_TITLE)
+                                                                                                            .addContent(factory.newText()
+                                                                                                                               .addText(LEVEL_3_BLOCKS.get(0)))
+                                                                                                            .addContent(factory.newText()
+                                                                                                                               .addText(LEVEL_3_BLOCKS.get(1)))
+                                                                                                            .addContent(factory.newText()
+                                                                                                                               .addText(LEVEL_3_BLOCKS.get(2))))));
+    }
+
+    /**
+     * Sections nested five deep, each with a title, a paragraph and a table before the next level: the clamp (depth 4 and 5 draw the level 3 look with an h4)
+     * and the item-margin rules at every level.
+     */
+    private Page clampFixture(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle("Section clamp fixture")
+                      .addSection(one -> this.fillClampLevel(factory, one, 1));
+    }
+
+    private void fillClampLevel(UIComponentFactory factory, Section section, int depth)
+    {
+        section.withTitle("Level " + depth)
+               .addContent(factory.newParagraph()
+                                  .addText("Paragraph " + depth))
+               .addContent(factory.newTable()
+                                  .withColumnTitles("Item", "Count")
+                                  .addRowTextContent(java.util.List.of("Alpha " + depth, "12")));
+        if (depth < CLAMP_DEPTH)
+        {
+            section.addSection(next -> this.fillClampLevel(factory, next, depth + 1));
+        }
+    }
     private org.omnaest.react4j.component.table.Table table(UIComponentFactory factory)
     {
         return factory.newTable()

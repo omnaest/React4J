@@ -36,7 +36,8 @@ import lombok.RequiredArgsConstructor;
  * <p>
  * <b>The level comes from the location.</b> The location a renderer is given is the location of its parent plus the id of the component
  * ({@code LocationSupport#createLocation}), so it names every ancestor, and a section always uses {@link #SEGMENT} as its id. The level is therefore the
- * number of {@link #SEGMENT} segments in the location of the section (its own included), however many other components lie between two sections.
+ * number of {@link #SEGMENT} segments in the location of the section (its own included), however many other components lie between two sections. The
+ * level selects the look through {@link Look#of}, the one total mapping from level to markup (nesting deeper than level 3 clamps to the level 3 look).
  * {@link #levelOf} is the only place that counts, and {@link #headingIdOf} is the only place that derives the heading id from the same location, so the id
  * is unique per section.
  * <p>
@@ -49,11 +50,74 @@ public class SectionRenderer implements UIComponentRenderer
     /**
      * The id of every section, and so the segment of its location that marks it.
      */
-    public static final String                 SEGMENT         = "section";
+    public static final String  SEGMENT         = "section";
 
-    private static final String                ACTIONS_SEGMENT = "actions";
-    private static final String                CONTENT_SEGMENT = "content";
-    private static final String                HEADING_PREFIX  = "react4j-section-heading-";
+    private static final String ACTIONS_SEGMENT = "actions";
+    private static final String CONTENT_SEGMENT = "content";
+    private static final String HEADING_PREFIX  = "react4j-section-heading-";
+
+    /**
+     * What a section looks like at a level: the ONE total mapping from level to markup of the static renderer ({@code Section.tsx} holds the same table, and
+     * both are pinned). Everything the look consists of is a field here, so the template contains no level logic and no level is a special case in it.
+     * <p>
+     * Three looks exist, one per information level (see the table of plan-372 section 17); {@link #of} clamps every level above the last to it, so a section
+     * nested deeper than level 3 renders the level 3 look with the level 3 heading, and no level has no look. The heading element is the outline level
+     * (h2, h3, h4: a real outline), while its size comes from the utility class (Bootstrap's {@code fs-N}) or, on the Tabler sheet, from the hook class
+     * {@code react4j-section-title-level-N} (Tabler redefines the {@code fs-N} scale; {@code react4j-tabler.scss}).
+     */
+    public enum Look
+    {
+        /**
+         * Level 1: the card.
+         */
+        CARD("section", false, "react4j-section card", "react4j-section-body card-body p-3 p-md-4", "mb-3", "gap-3", "h2",
+                "react4j-section-title fs-5 fw-semibold m-0 p-0"),
+
+        /**
+         * Level 2: the panel, an inset surface (no second border inside the border of the card above).
+         */
+        PANEL("section", false, "react4j-section bg-body-tertiary rounded", "react4j-section-body p-3", "mb-2", "gap-2", "h3",
+                "react4j-section-title react4j-section-title-level-2 fs-6 fw-semibold m-0 p-0"),
+
+        /**
+         * Level 3 and deeper: the detail group, a rule on the start side.
+         */
+        DETAIL_GROUP("div", true, "react4j-section border-start border-2 ps-3", "react4j-section-body", "mb-1", "gap-1", "h4",
+                "react4j-section-title react4j-section-title-level-3 fs-6 text-body-secondary m-0 p-0");
+
+        private final String  element;
+        private final boolean group;
+        private final String  rootClasses;
+        private final String  bodyClasses;
+        private final String  headerSpacing;
+        private final String  contentGap;
+        private final String  headingElement;
+        private final String  headingClasses;
+
+        private Look(String element, boolean group, String rootClasses, String bodyClasses, String headerSpacing, String contentGap, String headingElement, String headingClasses)
+        {
+            this.element = element;
+            this.group = group;
+            this.rootClasses = rootClasses;
+            this.bodyClasses = bodyClasses;
+            this.headerSpacing = headerSpacing;
+            this.contentGap = contentGap;
+            this.headingElement = headingElement;
+            this.headingClasses = headingClasses;
+        }
+
+        /**
+         * The look of a level: level 1 and below the card, level 2 the panel, level 3 and every deeper level the detail group.
+         *
+         * @param level
+         * @return
+         */
+        public static Look of(int level)
+        {
+            Look[] looks = values();
+            return looks[Math.min(Math.max(level, 1), looks.length) - 1];
+        }
+    }
 
     private final LocalizedTextResolverService textResolver;
     private final I18nText                     title;
@@ -148,10 +212,19 @@ public class SectionRenderer implements UIComponentRenderer
                 List<String> content = this.renderAll(node.getContent(), nodeRenderingProcessor);
                 boolean hasActions = !actions.isEmpty();
                 boolean hasHeader = node.getTitle() != null || node.getSubtitle() != null || hasActions;
+                Look look = Look.of(node.getLevel());
 
                 PreparableTemplateProcessor template = TemplateUtils.builder()
                                                                     .useTemplateClassResource(this.getClass(), "/render/templates/html/section.html")
                                                                     .add("level", String.valueOf(node.getLevel()))
+                                                                    .add("element", look.element)
+                                                                    .add("group", look.group)
+                                                                    .add("rootClasses", look.rootClasses)
+                                                                    .add("bodyClasses", look.bodyClasses)
+                                                                    .add("headerSpacing", look.headerSpacing)
+                                                                    .add("contentGap", look.contentGap)
+                                                                    .add("headingElement", look.headingElement)
+                                                                    .add("headingClasses", look.headingClasses)
                                                                     .add("hasHeader", hasHeader)
                                                                     .add("hasActions", hasActions)
                                                                     .add("actions", actions)

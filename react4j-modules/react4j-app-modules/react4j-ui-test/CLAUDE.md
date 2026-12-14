@@ -86,6 +86,29 @@ between blocks equals the section gap within 1px for text, paragraph, form and t
 that the probe reports the plain-Composite control and a section whose padding is switched off (negative controls). Axe-core 4.7.0 was run over the skeleton on
 both presets, light and dark, with a temporary test (not kept): 0 critical, and 1 serious `document-title` (the test application serves an empty `<title>`).
 
+### Levels fixture and clamp fixture (plan-372 slice K10b)
+
+The same provider, two more additional profiles, so the provider set is still unchanged: **`sectionLevelsFixture`** serves a dashboard-like screen of three
+nested levels ("Pumps" with a header action, a paragraph and a table, holding the panel "Pump 3 history" with a paragraph and a table, holding the detail group
+"Last service" of key and value texts) and **`sectionClampFixture`** sections nested five deep, each with a paragraph and a table. `SectionLevelsChecks`
+(`SectionLevels{Modern,ModernDark,Tabler,TablerDark,Stock}IT`; stock is `theme-disabled`, no screenshots) measures per level, at 1280 and 400 and with
+`SectionLayoutProbe.measureLevel` / `levelViolations`: the padding of each level (card `p-3 p-md-4`, panel `p-3`, group `ps-3` and nothing else) and the gap
+(16, 8, 4px) within 1px, the room below the last block equal to the padding, no text closer than 8px to a padded side; the panel surface against the card
+surface in relative luminance (`MIN_SURFACE_LUMINANCE_DIFFERENCE`, 0.005; colours are read through a 1px canvas so Tabler's `oklch()` / `color-mix()` compare as
+the sRGB the screen shows) and that the panel has no border; the group's start rule (at least 2px wide, solid, contrast against what lies behind it at least
+`MIN_RULE_CONTRAST` 1.1, text at least 8px from it); and the heading sizes (Page title > level 1 > level 2 >= level 3 >= body, strict between 2 and 3 on Tabler).
+Every limb has a negative control in the same class (a panel without padding, a group with the wrong gap, a panel on the card surface or with a border, a
+group with a hairline transparent rule and glued text, inverted heading sizes). `SectionClampChecks` (`SectionClamp{Modern,Tabler}IT`) proves depth 4 and 5 draw the
+level 3 look (`div role=group`, `h4`) with the true `data-level`, gap and padding per depth, and the K10a item-margin rules (`0px` below a paragraph and a table
+that are blocks) at every depth. Screenshots: `React4J/docs/sections/levels-<modern|tabler>-<light|dark>-<1280|400>.png`. **Measured on the shipped sheets**
+(relative luminance difference panel against card: MODERN light 0.044, dark 0.011; TABLER light 0.087, dark 0.0064, the panel is the darker one there; stock 0.054;
+rule contrast against the panel: MODERN light 1.12, dark 1.63; TABLER light 1.26, dark 1.37; stock 1.24): the rule is visible but subtle on MODERN light. A
+table inside a panel keeps its own `--bs-table-bg` (the body colour) and shows as a slab on the inset surface on MODERN, and as a lighter header strip on TABLER:
+not changed by K10b (see the screenshots). Axe-core 4.7.0 (from the core-ui `node_modules`) was run over the levels fixture on MODERN and TABLER, light and dark,
+and over the clamp fixture on MODERN light and TABLER dark, at 1280 and 400, with a temporary test (not kept): 0 critical, and the only serious findings are
+`document-title` (the test application serves an empty `<title>`) and, on the clamp fixture on MODERN light only, `scrollable-region-focusable` on the
+page frame's own `#react4j-main-content` (that fixture holds nothing focusable: no button, link or field), neither from Section markup.
+
 ## Skill staleness guard (plan-372 slice E1-G)
 
 `ReactUiSkillStalenessGuardTest` (package `org.omnaest.react4j.skill`, plain surefire, no browser) keeps the `/react4j-ui` skill

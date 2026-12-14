@@ -252,8 +252,8 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   enclosing sections), `headingId` null without a title, `title`/`subtitle`/`actions` null when unset and `content` an empty list when empty; the node is the
   contract of `Section.tsx`. **The level is derived server-side from the render `Location`** (hypothesis verified by `SectionRenderingTest` through the real
   `RenderingProcessorImpl`, which hands a renderer `parentLocation + its own id`): every section has the id `SectionRenderer.SEGMENT` ("section"), so
-  `SectionRenderer.levelOf(location)` counts those segments; only sections count (a Card, Composite or Page between two sections adds nothing). K10a renders the
-  level 1 look at every level and carries the true level as `data-level`; deeper looks and `withRole` are K10b/K10c. `SectionRenderer.headingIdOf(location)`
+  `SectionRenderer.levelOf(location)` counts those segments; only sections count (a Card, Composite or Page between two sections adds nothing). K10a rendered the
+  level 1 look at every level and carried the true level as `data-level`; K10b (next entry) draws levels 2 and 3 and clamps deeper ones, `withRole` is K10c. `SectionRenderer.headingIdOf(location)`
   (the location joined and sanitised, never a fixed string) is the heading id and the `aria-labelledby` target. **A section does not call `registerParent`**, so
   no UI context id changes when a form is wrapped in one (`SectionRenderingTest#testWrappingAFormInASectionChangesNoUiContextId`, shown red by a mutation that
   registers the section as parent: `section.formimpl` against `formimpl`). Criterion 3: no enum. Criterion 4: no consumer-chosen class; the markup is
@@ -264,6 +264,26 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   `.react4j-section-item > .table-responsive > .table` / `> .table` zero the reboot `margin-bottom` of a paragraph or table so the gap equals the section gap and
   the last block leaves no extra room below it (measured 32px against 16px without them; `SectionLayoutChecks`). Template trap respected: `section.html` starts
   with literal text.
+- `Section.addSection(Consumer<Section>)` and the level 2 and 3 looks (plan-372 slice K10b, kanban `0cb23ff2`) - additive: one new method on `Section`
+  (creates the nested section with the factory of the section, hands it to the consumer, adds it as content; a null consumer throws), exactly
+  `Page.addSection`'s shape, and the same as `addContent(newSection())` with the section filled first (`SectionRenderingTest#testNestingThroughAddSectionAndThroughAddContentGivesTheSameMarkup`). Criterion 1: nothing existing changed. Criterion 2a, the case this entry exists for: **level 1 output is
+  byte-identical** (the K10a pins `testAFullSectionRendersTheContractedMarkup`, `...ContentOnly...`, `...Empty...` pass unchanged; the section.html
+  template only gained variables), while a section reached at level 2 or deeper, which K10a drew as a level 1 card, now draws its own look: this is the
+  announced K10b change, opt-in (only a nested section is affected) and recorded as such here. Criterion 2b: the node is unchanged (`level` already carried
+  the true depth). **Criterion 3, the one that applies: the level-to-look mapping is ONE total function per renderer** - `SectionRenderer.Look.of(level)`
+  (enum `CARD`, `PANEL`, `DETAIL_GROUP`; `Look.of` clamps every level above 3 to `DETAIL_GROUP` and every level below 1 to `CARD`) and `lookOf(level)` in
+  `Section.tsx` - pinned on both (`SectionLookTest` totality and clamp over -2..12 and the extremes, `Section.test.tsx` `lookOf`, the markup tests below); a
+  fourth look cannot be added without making both mappings say what a fourth level is. Looks: level 1 `section.card` + `card-body p-3 p-md-4` + `vstack gap-3` +
+  `h2 fs-5 fw-semibold`; level 2 `section.bg-body-tertiary.rounded` (an inset surface, no second border inside the card) + `p-3` + `gap-2` + `h3 fs-6 fw-semibold`
+  with the hook class `react4j-section-title-level-2`; level 3 and deeper `div[role=group].border-start.border-2.ps-3` + `gap-1` + `h4 fs-6 text-body-secondary`
+  with `react4j-section-title-level-3`, labelled by its heading. The heading element is the OUTLINE (h2, h3, h4; clamped at h4), its size is the utility on
+  Bootstrap's scale (level 2 and 3 are both 16px there, set apart by weight and by colour; plan-372 section 22, decided with the user-approved section 17 table)
+  and the hook class on Tabler's, which redefines `fs-N` (`react4j-tabler.scss` sizes them from its own `$h3` / `$h4`). Criterion 4: no consumer-chosen class;
+  every class is a Bootstrap utility or an unstyled `react4j-section*` hook, written once in `section.html` (all variables come from `Look`) and once in
+  `Section.tsx`. Tests: `SectionImplTest` (depths 1 to 5 through both routes, the true level kept at depth 5), `SectionLookTest`, `SectionRenderingTest`
+  (complete markup of level 2, level 3, the clamp, ids and labels at every level), the parity case `SectionNode#level` (now three deep: a `div.border-start`
+  group on both renderers, one deep a card) and in `react4j-ui-test` `SectionLevelsChecks` / `SectionClampChecks` (computed padding, gap, surface, rule and
+  heading sizes per level).
 - `Icon.withAriaLabel(String)`, `Button.withIcon(StandardIcon)`, `Dropdown.withIcon(StandardIcon)` / `Dropdown.withAriaLabel(String)`,
   `Form.ButtonFormElement.withIcon(StandardIcon)` and thirty new `StandardIcon` constants (card `710e54b2`, plan-372 K6, section 20). All additive.
   Criterion 2b: the new node fields (`IconNode.ariaLabel`, `ButtonNode.icon`, `DropdownNode.icon` / `ariaLabel`, `FormButtonNode.icon`) are

@@ -2,6 +2,7 @@ package org.omnaest.react4j.component.section.internal;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.omnaest.react4j.component.section.Section;
 import org.omnaest.react4j.component.section.internal.renderer.SectionRenderer;
@@ -84,6 +85,15 @@ public class SectionImpl extends AbstractUIComponent<Section> implements Section
             this.content.add(content);
         }
         return this;
+    }
+
+    @Override
+    public Section addSection(Consumer<Section> nested)
+    {
+        Section newSection = this.getUiComponentFactory()
+                                 .newSection();
+        nested.accept(newSection);
+        return this.addContent(newSection);
     }
 
     @Override

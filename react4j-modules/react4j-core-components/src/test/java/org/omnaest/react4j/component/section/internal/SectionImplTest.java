@@ -397,6 +397,88 @@ public class SectionImplTest
         assertThrows(NullPointerException.class, () -> page.addSection((Consumer<Section>) null));
     }
 
+    // ---- plan-372 K10b: nesting through addSection, the levels one to four, the clamp is a look and never a level
+
+    private List<Integer> levelsInRenderOrder(SectionImpl root)
+    {
+        this.nodes.clear();
+        this.render(root);
+        return this.nodes.stream()
+                         .map(SectionNode::getLevel)
+                         .sorted()
+                         .toList();
+    }
+
+    @Test
+    public void testAddSectionNestsOneLevelDownAndReturnsTheOuterSection()
+    {
+        when(this.factory.newSection()).thenAnswer(invocation -> this.section());
+        SectionImpl outer = this.section();
+
+        Section result = outer.addSection(inner -> inner.withTitle("inner"));
+
+        assertEquals(outer, result);
+        this.render(outer);
+        assertEquals(List.of(1, 2), this.nodes.stream()
+                                              .map(SectionNode::getLevel)
+                                              .sorted()
+                                              .toList());
+        SectionNode outerNode = this.nodes.stream()
+                                          .filter(node -> node.getLevel() == 1)
+                                          .findFirst()
+                                          .get();
+        assertEquals(1, outerNode.getContent()
+                                 .size(),
+                     "the nested section is a content block of the outer one");
+    }
+
+    @Test
+    public void testAddSectionWithANullConsumerThrows()
+    {
+        when(this.factory.newSection()).thenAnswer(invocation -> this.section());
+
+        assertThrows(NullPointerException.class, () -> this.section()
+                                                           .addSection(null));
+    }
+
+    @Test
+    public void testDepthsOneToFourGiveTheirLevelsThroughAddSectionAndThroughAddContent()
+    {
+        when(this.factory.newSection()).thenAnswer(invocation -> this.section());
+
+        SectionImpl viaAddSection = this.section();
+        viaAddSection.addSection(two -> two.addSection(three -> three.addSection(four -> four.withTitle("deepest"))));
+        SectionImpl a = this.section();
+        SectionImpl b = this.section();
+        SectionImpl c = this.section();
+        SectionImpl d = this.section();
+        a.addContent(b);
+        b.addContent(c);
+        c.addContent(d);
+
+        assertEquals(List.of(1, 2, 3, 4), this.levelsInRenderOrder(viaAddSection));
+        assertEquals(List.of(1, 2, 3, 4), this.levelsInRenderOrder(a), "the same levels through addContent(newSection())");
+    }
+
+    @Test
+    public void testDepthFiveKeepsItsTrueLevelInTheNodeWhileItsLookIsTheLevelThreeLook()
+    {
+        SectionImpl[] chain = new SectionImpl[5];
+        for (int index = 0; index < chain.length; index++)
+        {
+            chain[index] = this.section();
+            if (index > 0)
+            {
+                chain[index - 1].addContent(chain[index]);
+            }
+        }
+
+        List<Integer> levels = this.levelsInRenderOrder(chain[0]);
+
+        assertEquals(List.of(1, 2, 3, 4, 5), levels, "the node keeps the true depth");
+        assertEquals(SectionRenderer.Look.DETAIL_GROUP, SectionRenderer.Look.of(5), "the clamp lives in the look, not in the level");
+    }
+
     @Test
     public void testLevelOfIsNeverBelowOneAndCountsOwnSegment()
     {

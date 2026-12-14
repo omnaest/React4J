@@ -228,7 +228,7 @@ public class SectionRenderingTest
                                               .addSection(s -> s.withTitle("Three")));
 
         org.jsoup.nodes.Document document = org.jsoup.Jsoup.parse(html);
-        List<String> headingIds = document.select("h2.react4j-section-title")
+        List<String> headingIds = document.select(".react4j-section-title")
                                           .eachAttr("id");
         List<String> labelledBy = document.select("section[aria-labelledby]")
                                           .eachAttr("aria-labelledby");
@@ -316,13 +316,152 @@ public class SectionRenderingTest
         assertFalse(output.contains("aria-labelledby"), output);
     }
 
+    // ---- plan-372 K10b: the markup of levels 2, 3 and the clamp, and both ways to nest
+
+    private static final String LEVEL_1_OPEN  = "<section class=\"react4j-section card\" data-level=\"1\"><div class=\"react4j-section-body card-body p-3 p-md-4\">"
+                                                + "<div class=\"react4j-section-content vstack gap-3\"><div class=\"react4j-section-item\">";
+    private static final String LEVEL_1_CLOSE = "</div></div></div></section>";
+    private static final String LEVEL_2_OPEN  = "<section class=\"react4j-section bg-body-tertiary rounded\" data-level=\"2\"><div class=\"react4j-section-body p-3\">"
+                                                + "<div class=\"react4j-section-content vstack gap-2\"><div class=\"react4j-section-item\">";
+    private static final String LEVEL_2_CLOSE = "</div></div></div></section>";
+
+    private static String idOf(String... segments)
+    {
+        return org.omnaest.react4j.component.section.internal.renderer.SectionRenderer.headingIdOf(org.omnaest.react4j.domain.Location.of(List.of(segments)));
+    }
+
     @Test
-    public void testASectionNestedInASectionCarriesLevelTwoAndTheLevelOneLook()
+    public void testALevelTwoSectionIsAnInsetPanelWithAnH3AndTheTighterGap()
+    {
+        String id = idOf("section", "content", "component0", "section");
+
+        String output = this.renderStatic(f -> f.newSection()
+                                                .addSection(panel -> panel.withTitle("Pump 3 history")
+                                                                          .withSubtitle("Last 30 days")
+                                                                          .addAction(f.newText()
+                                                                                      .addText("act"))
+                                                                          .addContent(f.newText()
+                                                                                       .addText("one"))));
+
+        assertEquals(LEVEL_1_OPEN //
+                     + "<section class=\"react4j-section bg-body-tertiary rounded\" data-level=\"2\" aria-labelledby=\"" + id + "\">" //
+                     + "<div class=\"react4j-section-body p-3\">" //
+                     + "<header class=\"react4j-section-header d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2\">" //
+                     + "<div class=\"react4j-section-heading\">" //
+                     + "<h3 id=\"" + id + "\" class=\"react4j-section-title react4j-section-title-level-2 fs-6 fw-semibold m-0 p-0\">Pump 3 history</h3>" //
+                     + "<p class=\"react4j-section-subtitle text-body-secondary mt-1 mb-0\">Last 30 days</p>" //
+                     + "</div>" //
+                     + "<div class=\"react4j-section-actions d-flex flex-wrap gap-2\"><span>act</span></div>" //
+                     + "</header>" //
+                     + "<div class=\"react4j-section-content vstack gap-2\"><div class=\"react4j-section-item\"><span>one</span></div></div>" //
+                     + "</div></section>" //
+                     + LEVEL_1_CLOSE, output);
+    }
+
+    @Test
+    public void testALevelThreeSectionIsAGroupDivWithAStartRuleAMutedH4AndTheTightestGap()
+    {
+        String id = idOf("section", "content", "component0", "section", "content", "component0", "section");
+
+        String output = this.renderStatic(f -> f.newSection()
+                                                .addSection(panel -> panel.addSection(group -> group.withTitle("Last service")
+                                                                                                    .addContent(f.newText()
+                                                                                                                 .addText("Key: value")))));
+
+        assertEquals(LEVEL_1_OPEN + LEVEL_2_OPEN //
+                     + "<div class=\"react4j-section border-start border-2 ps-3\" data-level=\"3\" role=\"group\" aria-labelledby=\"" + id + "\">" //
+                     + "<div class=\"react4j-section-body\">" //
+                     + "<header class=\"react4j-section-header d-flex flex-wrap align-items-start justify-content-between gap-2 mb-1\">" //
+                     + "<div class=\"react4j-section-heading\">" //
+                     + "<h4 id=\"" + id + "\" class=\"react4j-section-title react4j-section-title-level-3 fs-6 text-body-secondary m-0 p-0\">Last service</h4>" //
+                     + "</div></header>" //
+                     + "<div class=\"react4j-section-content vstack gap-1\"><div class=\"react4j-section-item\"><span>Key: value</span></div></div>" //
+                     + "</div></div>" //
+                     + LEVEL_2_CLOSE + LEVEL_1_CLOSE, output);
+    }
+
+    @Test
+    public void testDepthFourAndFiveRenderTheLevelThreeLookWithAnH4ButKeepTheirTrueLevel()
     {
         String output = this.renderStatic(f -> f.newSection()
-                                                .addContent(f.newSection()));
+                                                .addSection(two -> two.addSection(three -> three.addSection(four -> four.withTitle("four")
+                                                                                                                        .addSection(five -> five.withTitle("five"))))));
 
-        assertTrue(output.contains("<section class=\"react4j-section card\" data-level=\"2\">"), output);
+        org.jsoup.nodes.Document document = org.jsoup.Jsoup.parse(output);
+        assertEquals(List.of("1", "2", "3", "4", "5"), document.select("[data-level]")
+                                                               .eachAttr("data-level"));
+        org.jsoup.select.Elements four = document.select("[data-level=4]");
+        org.jsoup.select.Elements five = document.select("[data-level=5]");
+        assertEquals("div", four.first()
+                                .tagName());
+        assertEquals("group", four.first()
+                                  .attr("role"));
+        assertEquals("border-start border-2 ps-3", four.first()
+                                                       .className()
+                                                       .replace("react4j-section ", ""));
+        assertEquals("h4", four.select("> div > header h4, > div > header h3, > div > header h2")
+                               .first()
+                               .tagName(),
+                     "the heading clamps to h4");
+        assertEquals("div", five.first()
+                                .tagName());
+        assertEquals("h4", five.select("h1, h2, h3, h4, h5, h6")
+                               .first()
+                               .tagName());
+        assertTrue(four.select("> div > .react4j-section-content")
+                       .first()
+                       .hasClass("gap-1"),
+                   output);
+        assertTrue(five.select("> div > .react4j-section-content")
+                       .first()
+                       .hasClass("gap-1"),
+                   output);
+    }
+
+    @Test
+    public void testNestingThroughAddSectionAndThroughAddContentGivesTheSameMarkup()
+    {
+        String viaAddSection = this.renderStatic(f -> f.newPage()
+                                                       .addSection(one -> one.withTitle("one")
+                                                                             .addSection(two -> two.withTitle("two")
+                                                                                                   .addSection(three -> three.withTitle("three")
+                                                                                                                             .addSection(four -> four.withTitle("four"))))));
+        String viaAddContent = this.renderStatic(f -> f.newPage()
+                                                       .addSection(one -> one.withTitle("one")
+                                                                             .addContent(f.newSection()
+                                                                                          .withTitle("two")
+                                                                                          .addContent(f.newSection()
+                                                                                                       .withTitle("three")
+                                                                                                       .addContent(f.newSection()
+                                                                                                                    .withTitle("four"))))));
+
+        assertEquals(viaAddContent, viaAddSection);
+        assertTrue(viaAddSection.contains("data-level=\"4\""), viaAddSection);
+    }
+
+    @Test
+    public void testHeadingIdsAreUniqueAndEveryLabelResolvesAtEveryLevelIncludingTheGroups()
+    {
+        String html = this.renderStatic(f -> f.newPage()
+                                              .addSection(one -> one.withTitle("one")
+                                                                    .addSection(two -> two.withTitle("two")
+                                                                                          .addSection(three -> three.withTitle("three")
+                                                                                                                    .addSection(four -> four.withTitle("four"))))
+                                                                    .addSection(second -> second.withTitle("second panel"))));
+
+        org.jsoup.nodes.Document document = org.jsoup.Jsoup.parse(html);
+        List<String> headingIds = document.select(".react4j-section-title")
+                                          .eachAttr("id");
+        List<String> labelledBy = document.select("[data-level][aria-labelledby]")
+                                          .eachAttr("aria-labelledby");
+        assertEquals(5, headingIds.size(), html);
+        assertEquals(5, new HashSet<>(headingIds).size(), "unique at every level: " + headingIds);
+        assertEquals(new HashSet<>(headingIds), new HashSet<>(labelledBy), "every section and group is labelled by the heading of its own header");
+        assertEquals(List.of("h2", "h3", "h4", "h4", "h3"), document.select(".react4j-section-title")
+                                                                    .stream()
+                                                                    .map(org.jsoup.nodes.Element::tagName)
+                                                                    .toList(),
+                     "the outline is h2 > h3 > h4, clamped at h4");
     }
 
     @Test

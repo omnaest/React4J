@@ -332,10 +332,14 @@ final class RendererFieldParityCases
                            factory -> factory.newSection()
                                              .withTitle("zqsectiontitle"),
                            factory -> factory.newSection()));
-        cases.add(selector("SectionNode#level", "section[data-level=\"2\"]", //
+        // the level selects the look on both renderers: three deep is the detail group (a div with role="group" and a start rule), where one deep is a card
+        cases.add(selector("SectionNode#level", "div.border-start[role=\"group\"][data-level=\"3\"]", //
                            factory -> factory.newSection()
-                                             .addContent(factory.newSection()),
-                           factory -> factory.newSection()));
+                                             .addSection(panel -> panel.addSection(group -> group.addContent(factory.newText()
+                                                                                                                    .addText("zqbody")))),
+                           factory -> factory.newSection()
+                                             .addContent(factory.newText()
+                                                                .addText("zqbody"))));
         // --- plan-372 K6: Icon. Without an icon neither renderer writes an element, and a decorative icon carries no accessible name
         cases.add(selector("IconNode#icon", "i.fa-dna", //
                            factory -> factory.newIcon()

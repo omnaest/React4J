@@ -2879,7 +2879,7 @@
     {
       "key" : "SectionNode#level",
       "classification" : "BOTH",
-      "selector" : "section[data-level=\"2\"]",
+      "selector" : "div.border-start[role=\"group\"][data-level=\"3\"]",
       "text" : null,
       "with" : {
         "root" : {
@@ -2915,7 +2915,35 @@
                     "title" : null,
                     "subtitle" : null,
                     "actions" : null,
-                    "content" : [ ]
+                    "content" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "SECTION",
+                        "level" : 3,
+                        "headingId" : null,
+                        "title" : null,
+                        "subtitle" : null,
+                        "actions" : null,
+                        "content" : [
+                          {
+                            "target" : null,
+                            "uiContextIds" : [ ],
+                            "uiContextData" : null,
+                            "type" : "TEXT",
+                            "texts" : [
+                              {
+                                "DEFAULT" : "zqbody",
+                                "en-US" : "zqbody"
+                              }
+                            ],
+                            "style" : null,
+                            "emphasis" : null
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -2946,7 +2974,22 @@
                 "title" : null,
                 "subtitle" : null,
                 "actions" : null,
-                "content" : [ ]
+                "content" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "TEXT",
+                    "texts" : [
+                      {
+                        "DEFAULT" : "zqbody",
+                        "en-US" : "zqbody"
+                      }
+                    ],
+                    "style" : null,
+                    "emphasis" : null
+                  }
+                ]
               }
             ]
           }

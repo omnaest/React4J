@@ -86,7 +86,7 @@ abstract class SectionWalkingSkeletonChecks extends ThemeBrowserSupport
         String script = this.page.request()
                                  .get(this.baseUrl() + bundle.group(1))
                                  .text();
-        for (String token : List.of("react4j-section card", "react4j-section-body card-body p-3 p-md-4", "react4j-section-content vstack gap-3", "react4j-section-item",
+        for (String token : List.of("react4j-section card", "react4j-section-body card-body p-3 p-md-4", "react4j-section-content vstack ", "contentGap:\"gap-3\"", "react4j-section-item",
                                     "fs-5 fw-semibold m-0 p-0"))
         {
             assertTrue(script.contains(token), "freshness: the served bundle " + bundle.group(1) + " lacks '" + token + "', a stale bundle was served");
