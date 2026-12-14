@@ -57,6 +57,7 @@ abstract class SectionRolesChecks extends ThemeBrowserSupport
                                                        + " caret-color: transparent !important; scroll-behavior: auto !important; }";
     private static final String SETTLED_JS           = "document.querySelector('.App')?.getAttribute('data-inflight-count') === '0'";
     private static final Path   SCREENSHOT_DIRECTORY = Paths.get("..", "..", "..", "docs", "sections");
+    private static final Path   STAT_TILE_SCREENSHOT_DIRECTORY = Paths.get("..", "..", "..", "docs", "stattiles");
 
     static final String         SUMMARY              = "main section[data-role=\"summary\"][data-level=\"1\"]";
     static final String         ASIDE                = "main [data-role=\"aside\"]";
@@ -317,6 +318,60 @@ abstract class SectionRolesChecks extends ThemeBrowserSupport
                                  .anyMatch(violation -> violation.contains(expected)),
                        "'" + expected + "' is reported: " + violations);
         }
+    }
+
+    // ---- SUMMARY: stat tiles of equal height (plan-372 K1)
+
+    private static final String TILE_HEIGHTS_JS = """
+            (sel) => {
+              const root = document.querySelector(sel); if (!root) { return { found: false }; }
+              const tiles = Array.from(root.querySelectorAll(":scope > .react4j-section-body > .react4j-section-content > .react4j-section-item > .react4j-stat-tile"));
+              const rects = tiles.map(t => t.getBoundingClientRect());
+              const rows = []; rects.forEach(r => { const row = rows.find(x => Math.abs(x.top - r.top) < 1); if (row) { row.heights.push(r.height); } else { rows.push({ top: r.top, heights: [r.height] }); } });
+              return { found: true, tiles: tiles.length, rows: rows.map(r => r.heights) }; }
+            """;
+
+    @SuppressWarnings("unchecked")
+    private List<String> tileHeightViolations(String name, int width)
+    {
+        Map<String, Object> m = (Map<String, Object>) this.page.evaluate(TILE_HEIGHTS_JS, SUMMARY);
+        List<String> violations = new ArrayList<>();
+        if (!Boolean.TRUE.equals(m.get("found")) || ((Number) m.get("tiles")).intValue() != SectionWalkingSkeletonUI.ROLES_TILE_LABELS.size())
+        {
+            violations.add(name + ": the stat tiles of the summary were not found: " + m);
+            return violations;
+        }
+        List<List<Number>> rows = (List<List<Number>>) m.get("rows");
+        for (List<Number> heights : rows)
+        {
+            double min = heights.stream().mapToDouble(Number::doubleValue).min().orElse(0);
+            double max = heights.stream().mapToDouble(Number::doubleValue).max().orElse(0);
+            if (max - min > TOLERANCE)
+            {
+                violations.add(name + ": the tiles of a row are not equally high " + heights);
+            }
+        }
+        System.out.println("K1 tile heights " + name + ": " + rows);
+        return violations;
+    }
+
+    @Test
+    public void testTheStatTilesOfEachSummaryRowAreEquallyHigh()
+    {
+        assertEquals(List.of(), this.checkEverywhere(this::tileHeightViolations));
+    }
+
+    @Test
+    public void testTheTileHeightCheckReportsTilesThatAreNotEquallyHigh()
+    {
+        this.openAt(DESKTOP_WIDTH);
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("section[data-role=\"summary\"] .react4j-stat-tile { height: auto !important; }"
+                                                                       + " section[data-role=\"summary\"] .react4j-section-item { align-self: flex-start !important; }"));
+
+        List<String> violations = this.tileHeightViolations("control", DESKTOP_WIDTH);
+
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.contains("not equally high")), "unequal heights are reported: " + violations);
     }
 
     // ---- ASIDE
@@ -593,5 +648,15 @@ abstract class SectionRolesChecks extends ThemeBrowserSupport
                                                                       .setCaret(ScreenshotCaret.HIDE));
         Files.write(target, png);
         assertTrue(Files.size(target) > 3_000, "screenshot is suspiciously small: " + target);
+        // plan-372 K1: the summary strip of stat tiles alone, for the user to rate
+        Path summaryTarget = STAT_TILE_SCREENSHOT_DIRECTORY.resolve(this.screenshotStem()
+                                                                        .replaceFirst("^roles-", "summary-")
+                                                                    + "-" + width + ".png")
+                                                           .normalize();
+        Files.createDirectories(summaryTarget.getParent());
+        Files.write(summaryTarget, this.page.locator(SUMMARY)
+                                            .screenshot(new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED)
+                                                                                       .setCaret(ScreenshotCaret.HIDE)));
+        assertTrue(Files.size(summaryTarget) > 2_000, "summary screenshot is suspiciously small: " + summaryTarget);
     }
 }

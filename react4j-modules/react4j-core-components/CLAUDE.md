@@ -356,6 +356,32 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   always used and the `&nbsp;` only restores the space the client already showed); a screen reader no longer announces an icon that text already
   describes. Pinned by `IconStaticRenderTest` (react4j-core, shown red against the old markup), `IconMarkupTest`, and `Icon.test.tsx` on the client.
 
+- `StatTile` / `UIComponentFactory#newStatTile()` and `Text.Style` `LEAD` / `SMALL` (plan-372 slice K1, kanban `fcc6e0b3`, section 24). **StatTile** is a new type plus
+  one new factory method, so criterion 1 holds trivially and criterion 2 has no prior output. Package `component.stattile` (public `StatTile`), `...internal`
+  (`StatTileImpl`) and `...internal.renderer` (`StatTileRenderer`, node `StatTileNode`), the layout of `component.section`; the template is `stat_tile.html`
+  (line 1 is literal text, the template trap). `withLabel`, `withValue`, `withCaption`, `withIcon(StandardIcon)` and `withTone(StatTile.Tone)`; `null` unsets
+  a text or the icon, a `null` tone is NEUTRAL; texts are translated like every sibling. Node `STATTILE`: `{"type","label","value","caption","icon","tone"}`, every
+  field but `type` `@JsonInclude(NON_NULL)` so ABSENT when unset, `icon` the Font Awesome key and `tone` the member name, absent for NEUTRAL (the K10c `role`
+  precedent); the node is the contract of `StatTile.tsx`. **Criterion 3, the one that applies: `enum Tone { NEUTRAL, SUCCESS, WARNING, DANGER, INFO }` maps through ONE
+  total function per renderer** - `StatTileRenderer.toneClass(Tone)` (an exhaustive switch expression: a new member does not compile until it has a class) and
+  `toneClassOf` in `StatTile.tsx` - NEUTRAL (and an absent tone, and on the client an unknown name) `text-body-secondary`, the others `text-<success|warning|danger|info>-emphasis`,
+  the utilities that read on all three served sheets (the Badge Q16 measurements, re-measured per tone by `StatTileChecks` in `react4j-ui-test`: caption and icon at
+  least 4.96:1 against the tile on MODERN, TABLER and stock, light and dark). The tone colours the caption and the icon only. Markup, written once in the template and once in
+  `StatTile.tsx` and pinned on both (`StatTileRenderingTest`, `StatTile.test.tsx`, the parity cases `StatTileNode#label|value|caption|icon|tone`, all BOTH): root
+  `div.react4j-stat-tile.card.h-100` > `div.card-body.p-3.vstack.gap-1`; an optional top row (`d-flex justify-content-between align-items-start gap-2`) with the label
+  (`p.react4j-stat-tile-label.text-body-secondary.small.m-0`) and the decorative toned icon (`i.fas.fa-<key>.<tone class>[aria-hidden]`, written by `IconMarkup.decorated` on the
+  static side and `renderIconElement(key, null, toneClass)` on the client); the value `p.react4j-stat-tile-value.fs-3.fw-semibold.lh-sm.m-0`; the caption
+  `p.react4j-stat-tile-caption.small.m-0.<tone class>`. Each part is emitted only when set. Criterion 4: no consumer class; the `react4j-stat-tile*` hooks are unstyled
+  except that `react4j-tabler.scss` sizes the value hook (Tabler's `fs-3` is 1rem against a 14px body). Size property guarded in a browser: value at least 1.4 times the
+  body and at most the Page title (a value louder than the page title would invert the hierarchy), label below the body. The tiles of a SUMMARY row are equally high through
+  `h-100` in the grid `col` (`SectionRolesChecks`). **`Text.Style` `LEAD` and `SMALL`**: additive enum members, and criterion 3 is the case that needed work: `LEAD` maps to
+  `lead react4j-text-lead` and `SMALL` to `small` through the one `Style.toCssClass()` (and `STYLE_CLASS` in `Text.tsx`). Tabler's own `.lead` is `0.875rem` and then
+  `font-size: inherit`, exactly the body size, so Bootstrap's class alone would be a silent no-op there; the hook class carries a Tabler-only size rule in
+  `react4j-tabler.scss`. `TextStyleThemeClassSheetGuardTest` now declares one INTENDED PROPERTY per member (MUTED sets the colour, LEAD a font size above the body, SMALL one
+  below it; the size is the last `font-size` declaration of the classes, as a ratio to `--bs-body-font-size`) and checks it on the three shipped sheets, with synthetic
+  controls for each property (shown red first on Tabler: ratio 1.0). A new member without an entry in its `INTENT` map fails. Pinned by `TextStaticRenderTest` and the parity case
+  `TextNode#style` (LEAD, now BOTH instead of BASELINE).
+
 **Worked rejections** (fail at least one criterion, so each needed - and got - its own option evaluation):
 
 - `Modal.Size.FULLSCREEN` (a new enum member) - fails criterion 3: `toBootstrapToken()` would become

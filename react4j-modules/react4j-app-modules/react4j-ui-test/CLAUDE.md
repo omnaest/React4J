@@ -112,7 +112,7 @@ page frame's own `#react4j-main-content` (that fixture holds nothing focusable: 
 ### Roles fixture and sheet guards (plan-372 slice K10c)
 
 The same provider, a further additional profile (`sectionRolesFixture`, so the provider set is unchanged), serves the dashboard of the section 17 roles: a level 1
-SUMMARY of four tiles (until K1's StatTile exists each tile is a nested Section with a label and a value text, so it is a level 2 panel with an `h3`), a WARNING
+SUMMARY of four stat tiles (plan-372 K1 replaced the four nested Sections: Online 8 SUCCESS with a TREND_UP icon and the caption "+1 since yesterday", Alerts 2 DANGER with a WARNING icon, Flow 4.2 m3/h INFO, Uptime 99.8 % NEUTRAL), a WARNING
 "2 pumps report low pressure." with a detail text, a NOTE, and the section "Pumps" holding an ASIDE and a DETAIL. `SectionRolesChecks`
 (`SectionRoles{Modern,ModernDark,Tabler,TablerDark,Stock}IT`; stock checks its dark mode too, by setting `data-bs-theme="dark"` on the root, see `extraColorModes()`) is the
 sheet guard of the defect class "a Bootstrap utility class React4J maps must produce its intended effect on every served sheet", per role, computed in the browser at 1280
@@ -125,7 +125,25 @@ a 1px canvas (Tabler's `oklch()` / `color-mix()`). Every limb has a negative con
 no `aside` element, no `role="alert"`, unique ids, every `aria-labelledby` resolving (`DomIdProbe`), no sideways scroll at 400. Screenshots:
 `React4J/docs/sections/roles-<modern|tabler>-<light|dark>-<1280|400>.png`. Axe-core 4.7.0 was run over the fixture on all presets, light and dark, at 1280 and 400 with a
 temporary test (not kept): 0 critical; serious only `document-title` (the test application serves an empty `<title>`); moderate `heading-order` on the tiles' `h3` (the
-untitled summary has no `h2` above them: a fixture artefact that K1's StatTile removes).
+untitled summary had no `h2` above them: a fixture artefact that K1's StatTile removed, see the next section).
+
+### Stat tiles: tones fixture and sheet guards (plan-372 slice K1, kanban fcc6e0b3)
+
+The roles dashboard's SUMMARY strip is four `StatTile`s (see above). A further additional profile of the same provider, **`statTileTonesFixture`** (`SectionWalkingSkeletonUI#tonesFixture`),
+serves a SUMMARY strip of one complete tile (label, value, caption, icon) per `StatTile.Tone`, because the roles dashboard shows four tones and only one caption, and the contrast
+guard needs every tone on screen. `StatTileChecks` (`StatTile{Modern,ModernDark,Tabler,TablerDark,Stock}IT`; stock checks its dark mode through `data-bs-theme`) is the sheet guard of
+the defect class "a Bootstrap utility class React4J maps must produce its intended effect on every served sheet", at 1280 and 400: **the value is at least 1.4x the body font and at most
+the Page title's computed size, and the label is below the body font** (measured: MODERN and stock 28px at 1280 and 23.2px at 400 = 1.75x / 1.45x of a 16px body, equal to the Page title
+because both carry `fs-3`; TABLER 24px = 1.71x of 14px at both widths, equal to its Page title, through the hook rule; labels 14px on a 16px body, 12.25px on a 14px body), and **per tone the
+caption and the icon contrast at least 4.5:1 with the tile surface** (minimum over all five tones: MODERN light 5.28, dark 6.10; stock light 6.84, dark 6.10; TABLER light 4.96, dark 6.49;
+the NEUTRAL tone is the weakest in light mode, DANGER in dark mode). Also checked: the tone colour reaches the caption and the icon and never the value or the label, five tones give five caption colours,
+and the served bundle holds the tile markup (freshness). Every limb has a negative control in the same class (a value at the body size and a label larger than the body, a value of 3rem above the
+Page title, a caption and an icon in the surface colour). **The guard was first red** with `fs-3` and a floor of 1.5x: 23.2px = 1.45x at 400 on MODERN (light, dark) and stock; the invoking orchestrator changed the property to the pair above (an `fs-2` value, 32px at 1280, would be louder than the 28px Page title). The tiles of a summary row being equally high is checked in
+`SectionRolesChecks.testTheStatTilesOfEachSummaryRowAreEquallyHigh` on the roles dashboard, whose tiles differ in content (only the first has a caption), with a negative control (`height: auto`
+and top-aligned items: 104.4 against 82.9px on TABLER). **Screenshots**: `SectionRolesChecks` also writes the summary strip alone to
+`React4J/docs/stattiles/summary-<modern|tabler>-<light|dark>-<1280|400>.png` (beside the existing `docs/sections/roles-*.png`). Axe-core 4.7.0 was run over the roles fixture on all presets, light
+and dark (stock dark too), at 1280 and 400, and over the tones fixture on MODERN light and TABLER dark, with a temporary test (not kept): 0 critical, and the only finding is the serious
+`document-title` (the test application serves an empty `<title>`); the K10c moderate `heading-order` on the tiles is gone. `StatTileTonesFixtureLintTest` is the K10d dogfood class for the tones fixture (clean).
 
 ### Structure lint dogfood (plan-372 slice K10d)
 

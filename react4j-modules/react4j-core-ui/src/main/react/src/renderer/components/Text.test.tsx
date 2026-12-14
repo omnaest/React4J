@@ -29,6 +29,11 @@ test("an unknown style value falls back to the plain span, without a class", () 
     expect(container.innerHTML).toBe("<span>alpha</span>");
 });
 
+test("style LEAD renders one span with the lead class and the hook class, SMALL one with the small class", () => {
+    expect(render(<Text node={node(["alpha"], "LEAD")} />).container.innerHTML).toBe('<span class="lead react4j-text-lead">alpha</span>');
+    expect(render(<Text node={node(["beta"], "SMALL")} />).container.innerHTML).toBe('<span class="small">beta</span>');
+});
+
 test("style MUTED renders exactly one span with class text-body-secondary containing the texts", () => {
     const { container } = render(<Text node={node(["alpha", "beta"], "MUTED")} />);
 

@@ -69,6 +69,7 @@ import PushRerenderingContainer, { PushRerenderingContainerNode } from "./compon
 import { StreamingText, StreamingTextNode } from "./components/StreamingText";
 import { Page, PageNode } from "./components/Page";
 import { Section, SectionNode } from "./components/Section";
+import { StatTile, StatTileNode } from "./components/StatTile";
 
 export interface Node {
     target: Target;
@@ -372,6 +373,9 @@ export class Renderer {
             }
             else if (node.type === Section.TYPE) {
                 return <Section node={node as SectionNode} />
+            }
+            else if (node.type === StatTile.TYPE) {
+                return <StatTile node={node as StatTileNode} />
             }
             else {
                 console.log("Invalid node " + node.type);

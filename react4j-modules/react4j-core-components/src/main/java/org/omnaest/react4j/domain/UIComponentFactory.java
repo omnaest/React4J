@@ -24,6 +24,7 @@ import org.omnaest.react4j.component.listview.ListView;
 import org.omnaest.react4j.component.master.MasterDetails;
 import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.section.Section;
+import org.omnaest.react4j.component.stattile.StatTile;
 import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.component.treetable.TreeTable;
 
@@ -64,6 +65,14 @@ public interface UIComponentFactory
      * @return
      */
     public Section newSection();
+
+    /**
+     * A stat tile: one key figure (a value) with its label, an optional caption and icon, and a tone. A row of them is the content of a section with the role SUMMARY.
+     *
+     * @see StatTile
+     * @return
+     */
+    public StatTile newStatTile();
 
     public Table newTable();
 

@@ -61,6 +61,23 @@ public class TextStaticRenderTest
      * {@code withStyle(null)} is the unset state, not a style of its own: the render is the pinned unstyled one.
      */
     @Test
+    public void testLeadAndSmallWrapTheTextsInTheirOwnClasses() throws Exception
+    {
+        for (Style style : new Style[] { Style.LEAD, Style.SMALL })
+        {
+            ReactUIServiceImpl uiService = this.newUiService();
+
+            uiService.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newText()
+                                                                                                  .addText("Hello")
+                                                                                                  .withStyle(style)));
+
+            assertEquals("<span class=\"" + style.toCssClass() + "\">Hello</span>", uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML));
+        }
+        assertEquals("lead react4j-text-lead", Style.LEAD.toCssClass());
+        assertEquals("small", Style.SMALL.toCssClass());
+    }
+
+    @Test
     public void testStyleOfNullRendersAsTheUnstyledText() throws Exception
     {
         ReactUIServiceImpl uiService = this.newUiService();

@@ -25,6 +25,19 @@ public final class IconMarkup
     }
 
     /**
+     * A decorative icon that sits in a layout of its own (no non-breaking space after it) and carries one more class, e.g. a tone colour: always
+     * {@code aria-hidden}. The client's counterpart is {@code renderIconElement(key, null, cssClass)}. Nothing for a missing key.
+     */
+    public static String decorated(String key, String cssClass)
+    {
+        if (StringUtils.isEmpty(key))
+        {
+            return "";
+        }
+        return "<i class=\"fas fa-" + StringEscapeUtils.escapeHtml4(key) + " " + StringEscapeUtils.escapeHtml4(cssClass) + "\" aria-hidden=\"true\"></i>";
+    }
+
+    /**
      * The icon-only rule: a control that shows an icon but no visible text announces nothing to a screen reader, so the application must name it.
      * Fails loudly at render, in the application's own call path, instead of shipping an unnamed control.
      *

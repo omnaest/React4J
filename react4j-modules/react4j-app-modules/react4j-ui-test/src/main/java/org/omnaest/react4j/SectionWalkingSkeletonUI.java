@@ -18,6 +18,8 @@ package org.omnaest.react4j;
 import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.section.Section;
+import org.omnaest.react4j.component.stattile.StatTile;
+import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.Button;
 import org.omnaest.react4j.domain.ReactUI;
 import org.omnaest.react4j.domain.UIComponentFactory;
@@ -68,10 +70,18 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
      */
     public static final String                 ROLES_PROFILE         = "sectionRolesFixture";
 
+    /**
+     * Together with {@link #PROFILE}: serve {@link #tonesFixture}, one stat tile per {@link StatTile.Tone}, each with a label, a value, a caption and an icon
+     * (plan-372 K1: the colour contrast guard needs every tone on screen, and the roles dashboard shows only four of them, some without a caption).
+     */
+    public static final String                 TONES_PROFILE         = "statTileTonesFixture";
+    public static final String                 TONES_PAGE_TITLE      = "Tones";
+
     public static final int                    CLAMP_DEPTH           = 5;
     public static final String                 ROLES_PAGE_TITLE      = "Operations";
     public static final java.util.List<String> ROLES_TILE_LABELS     = java.util.List.of("Online", "Alerts", "Flow", "Uptime");
     public static final java.util.List<String> ROLES_TILE_VALUES     = java.util.List.of("8", "2", "4.2 m3/h", "99.8 %");
+    public static final String                 ROLES_ONLINE_CAPTION  = "+1 since yesterday";
     public static final String                 ROLES_WARNING_LEAD    = "2 pumps report low pressure.";
     public static final String                 ROLES_WARNING_DETAIL  = "Pump 3 and pump 7 are below 2.1 bar. Check the supply valves.";
     public static final String                 ROLES_NOTE_LEAD       = "Maintenance window on Sunday.";
@@ -138,6 +148,10 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
         else if (this.environment.acceptsProfiles(Profiles.of(ROLES_PROFILE)))
         {
             reactUI.addNewComponent(this::rolesFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(TONES_PROFILE)))
+        {
+            reactUI.addNewComponent(this::tonesFixture);
         }
         else
         {
@@ -293,8 +307,31 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
     }
 
     /**
-     * The dashboard of the roles (plan-372 section 17, K10c), stated as structure only: a SUMMARY section of four tiles (until K1's StatTile exists each tile is a
-     * nested section with a short label and a value), a WARNING with a lead sentence and a detail text, a NOTE, and the section "Pumps" holding an ASIDE and a
+     * One stat tile per tone in a SUMMARY strip, each complete (label, value, caption, icon), so that every tone's caption and icon can be measured.
+     */
+    private Page tonesFixture(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle(TONES_PAGE_TITLE)
+                      .addSection(summary ->
+                      {
+                          summary.withRole(Section.Role.SUMMARY);
+                          for (StatTile.Tone tone : StatTile.Tone.values())
+                          {
+                              summary.addContent(factory.newStatTile()
+                                                        .withLabel("Tone " + tone.name())
+                                                        .withValue("42")
+                                                        .withCaption("Caption " + tone.name())
+                                                        .withIcon(StandardIcon.INFO)
+                                                        .withTone(tone));
+                          }
+                      });
+    }
+
+    /**
+     * The dashboard of the roles (plan-372 section 17, K10c), stated as structure only: a SUMMARY section of four stat tiles (K1: Online 8 SUCCESS with a trend icon and a
+     * caption, Alerts 2 DANGER, Flow 4.2 m3/h INFO, Uptime 99.8 % NEUTRAL), a WARNING with a lead sentence and a detail text, a NOTE, and the section "Pumps" holding an ASIDE and a
      * DETAIL.
      */
     private Page rolesFixture(UIComponentFactory factory)
@@ -305,12 +342,23 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
                       .addSection(summary ->
                       {
                           summary.withRole(Section.Role.SUMMARY);
+                          StatTile.Tone[] tones = { StatTile.Tone.SUCCESS, StatTile.Tone.DANGER, StatTile.Tone.INFO, StatTile.Tone.NEUTRAL };
                           for (int index = 0; index < ROLES_TILE_LABELS.size(); index++)
                           {
-                              int tileIndex = index;
-                              summary.addSection(tile -> tile.withTitle(ROLES_TILE_LABELS.get(tileIndex))
-                                                             .addContent(factory.newText()
-                                                                                .addText(ROLES_TILE_VALUES.get(tileIndex))));
+                              StatTile tile = factory.newStatTile()
+                                                     .withLabel(ROLES_TILE_LABELS.get(index))
+                                                     .withValue(ROLES_TILE_VALUES.get(index))
+                                                     .withTone(tones[index]);
+                              if (index == 0)
+                              {
+                                  tile.withIcon(StandardIcon.TREND_UP)
+                                      .withCaption(ROLES_ONLINE_CAPTION);
+                              }
+                              else if (index == 1)
+                              {
+                                  tile.withIcon(StandardIcon.WARNING);
+                              }
+                              summary.addContent(tile);
                           }
                       })
                       .addSection(warning -> warning.withRole(Section.Role.WARNING)

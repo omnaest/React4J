@@ -3298,6 +3298,328 @@
       }
     },
     {
+      "key" : "StatTileNode#caption",
+      "classification" : "BOTH",
+      "selector" : "p.react4j-stat-tile-caption",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STATTILE",
+                "value" : {
+                  "DEFAULT" : "zqvalue",
+                  "en-US" : "zqvalue"
+                },
+                "caption" : {
+                  "DEFAULT" : "zqcaption",
+                  "en-US" : "zqcaption"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STATTILE",
+                "value" : {
+                  "DEFAULT" : "zqvalue",
+                  "en-US" : "zqvalue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "StatTileNode#icon",
+      "classification" : "BOTH",
+      "selector" : "i.fa-arrow-up[aria-hidden=\"true\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STATTILE",
+                "value" : {
+                  "DEFAULT" : "zqvalue",
+                  "en-US" : "zqvalue"
+                },
+                "icon" : "arrow-up"
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STATTILE",
+                "value" : {
+                  "DEFAULT" : "zqvalue",
+                  "en-US" : "zqvalue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "StatTileNode#label",
+      "classification" : "BOTH",
+      "selector" : "p.react4j-stat-tile-label",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STATTILE",
+                "label" : {
+                  "DEFAULT" : "zqlabel",
+                  "en-US" : "zqlabel"
+                },
+                "value" : {
+                  "DEFAULT" : "zqvalue",
+                  "en-US" : "zqvalue"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STATTILE",
+                "value" : {
+                  "DEFAULT" : "zqvalue",
+                  "en-US" : "zqvalue"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "StatTileNode#tone",
+      "classification" : "BOTH",
+      "selector" : "p.react4j-stat-tile-caption.text-danger-emphasis",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STATTILE",
+                "value" : {
+                  "DEFAULT" : "zqvalue",
+                  "en-US" : "zqvalue"
+                },
+                "caption" : {
+                  "DEFAULT" : "zqcaption",
+                  "en-US" : "zqcaption"
+                },
+                "tone" : "DANGER"
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STATTILE",
+                "value" : {
+                  "DEFAULT" : "zqvalue",
+                  "en-US" : "zqvalue"
+                },
+                "caption" : {
+                  "DEFAULT" : "zqcaption",
+                  "en-US" : "zqcaption"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "StatTileNode#value",
+      "classification" : "BOTH",
+      "selector" : "p.react4j-stat-tile-value",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STATTILE",
+                "label" : {
+                  "DEFAULT" : "zqlabel",
+                  "en-US" : "zqlabel"
+                },
+                "value" : {
+                  "DEFAULT" : "zqvalue",
+                  "en-US" : "zqvalue"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "STATTILE",
+                "label" : {
+                  "DEFAULT" : "zqlabel",
+                  "en-US" : "zqlabel"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "key" : "StreamingTextNode#text",
       "classification" : "BOTH",
       "selector" : null,
@@ -3611,6 +3933,74 @@
                   "size" : "",
                   "responsive" : true
                 }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "key" : "TextNode#style",
+      "classification" : "BOTH",
+      "selector" : "span.lead.react4j-text-lead",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TEXT",
+                "texts" : [
+                  {
+                    "DEFAULT" : "zqtext",
+                    "en-US" : "zqtext"
+                  }
+                ],
+                "style" : "LEAD",
+                "emphasis" : null
+              }
+            ]
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TEXT",
+                "texts" : [
+                  {
+                    "DEFAULT" : "zqtext",
+                    "en-US" : "zqtext"
+                  }
+                ],
+                "style" : null,
+                "emphasis" : null
               }
             ]
           }

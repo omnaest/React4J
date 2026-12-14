@@ -363,6 +363,46 @@ final class RendererFieldParityCases
                            factory -> factory.newIcon()
                                              .from(StandardIcon.DNA)));
 
+        // --- plan-372 K1: Text.Style LEAD (the case that needs the hook class beside Bootstrap's lead) and the five fields of StatTile
+        cases.add(selector("TextNode#style", "span.lead.react4j-text-lead", //
+                           factory -> factory.newText()
+                                             .addText("zqtext")
+                                             .withStyle(org.omnaest.react4j.domain.Text.Style.LEAD),
+                           factory -> factory.newText()
+                                             .addText("zqtext")));
+        cases.add(selector("StatTileNode#label", "p.react4j-stat-tile-label", //
+                           factory -> factory.newStatTile()
+                                             .withLabel("zqlabel")
+                                             .withValue("zqvalue"),
+                           factory -> factory.newStatTile()
+                                             .withValue("zqvalue")));
+        cases.add(selector("StatTileNode#value", "p.react4j-stat-tile-value", //
+                           factory -> factory.newStatTile()
+                                             .withLabel("zqlabel")
+                                             .withValue("zqvalue"),
+                           factory -> factory.newStatTile()
+                                             .withLabel("zqlabel")));
+        cases.add(selector("StatTileNode#caption", "p.react4j-stat-tile-caption", //
+                           factory -> factory.newStatTile()
+                                             .withValue("zqvalue")
+                                             .withCaption("zqcaption"),
+                           factory -> factory.newStatTile()
+                                             .withValue("zqvalue")));
+        cases.add(selector("StatTileNode#icon", "i.fa-arrow-up[aria-hidden=\"true\"]", //
+                           factory -> factory.newStatTile()
+                                             .withValue("zqvalue")
+                                             .withIcon(StandardIcon.TREND_UP),
+                           factory -> factory.newStatTile()
+                                             .withValue("zqvalue")));
+        cases.add(selector("StatTileNode#tone", "p.react4j-stat-tile-caption.text-danger-emphasis", //
+                           factory -> factory.newStatTile()
+                                             .withValue("zqvalue")
+                                             .withCaption("zqcaption")
+                                             .withTone(org.omnaest.react4j.component.stattile.StatTile.Tone.DANGER),
+                           factory -> factory.newStatTile()
+                                             .withValue("zqvalue")
+                                             .withCaption("zqcaption")));
+
         // --- the plan-320 S13 fields outside those three components
         cases.add(selector("JumbotronNode#fullWidth", "div.jumbotron-fluid", //
                            factory -> factory.newJumboTron()

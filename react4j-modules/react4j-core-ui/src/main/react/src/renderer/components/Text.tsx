@@ -19,7 +19,9 @@ export interface Props
  * The one place the client mapping lives; a style missing here renders unstyled.
  */
 const STYLE_CLASS: { [style: string]: string } = {
-    MUTED: "text-body-secondary"
+    MUTED: "text-body-secondary",
+    LEAD: "lead react4j-text-lead",
+    SMALL: "small"
 };
 
 /**

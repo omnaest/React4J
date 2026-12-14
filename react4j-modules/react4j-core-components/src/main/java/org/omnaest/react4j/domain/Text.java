@@ -86,7 +86,17 @@ public interface Text extends UIComponent<Text>
         /**
          * De-emphasised text, e.g. a line of metadata beside the main content
          */
-        MUTED;
+        MUTED,
+
+        /**
+         * A larger, introductory line (Bootstrap's {@code lead}: a font size above the body size)
+         */
+        LEAD,
+
+        /**
+         * A smaller line, e.g. a footnote (Bootstrap's {@code small}: a font size below the body size)
+         */
+        SMALL;
 
         /**
          * The theme utility class a styled text is wrapped with. The one place the {@link Style} to class mapping lives, and total: every member answers.
@@ -100,6 +110,10 @@ public interface Text extends UIComponent<Text>
             {
                 case MUTED :
                     return "text-body-secondary";
+                case LEAD :
+                    return "lead react4j-text-lead";
+                case SMALL :
+                    return "small";
                 default :
                     throw new IllegalStateException("No theme class mapped for the text style " + this);
             }

@@ -41,3 +41,18 @@
 .react4j-section.alert {
   color: var(--bs-body-color);
 }
+
+// 5. Text.Style LEAD (plan-372 K1) maps to Bootstrap's 'lead' plus the hook class 'react4j-text-lead'. Tabler's own '.lead' is 0.875rem and then
+//    'font-size: inherit', i.e. exactly the 0.875rem body size, so a lead line did not stand out at all (TextStyleThemeClassSheetGuardTest: font size ratio 1.0
+//    on this sheet, 1.25 on the modern and the stock sheet). Give the hook 1.125rem, 1.29 times the body, on this sheet only. Scoped to the hook, so Tabler's
+//    '.lead' of an application's own markup stays as it is.
+.react4j-text-lead {
+  font-size: 1.125rem;
+}
+
+// 6. The StatTile value (plan-372 K1) carries Bootstrap's 'fs-3' and the hook class 'react4j-stat-tile-value'. Tabler redefines the 'fs-N' scale (the same
+//    class of defect as item 2: its fs-3 is 1rem), so the number the tile exists to show must not depend on it. Size the hook from Tabler's own h1 size (24px,
+//    1.71 times the 14px body and the size of Tabler's own Page title; the guard asks for at least 1.4 times the body and at most the Page title). '!important' only beats the '.fs-N' utilities, which carry it.
+.react4j-stat-tile-value {
+  font-size: tabler.$h1-font-size !important;
+}

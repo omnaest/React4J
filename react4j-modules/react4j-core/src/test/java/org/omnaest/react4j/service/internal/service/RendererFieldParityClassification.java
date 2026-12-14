@@ -65,7 +65,7 @@ final class RendererFieldParityClassification
      * The number of BASELINE entries, committed. The guard compares it for exact equality with the number of BASELINE entries in {@link #declared()}: a
      * conversion lowers both in the same change, a new field that is parked as BASELINE raises both and is visible in the diff.
      */
-    static final int                 BASELINE_COUNT    = 68;
+    static final int                 BASELINE_COUNT    = 67;
 
     static final String              BASELINE_REASON   = "not yet compared: no case builds this field with and without it, so the static and the React renderer are not checked against each other for it";
 
@@ -110,6 +110,8 @@ final class RendererFieldParityClassification
         both(declared, "PageNode#title", "PageNode#subtitle", "PageNode#width");
         both(declared, "SectionNode#title", "SectionNode#subtitle", "SectionNode#headingId", "SectionNode#level", "SectionNode#role");
         both(declared, "IconNode#icon", "IconNode#ariaLabel");
+        both(declared, "TextNode#style");
+        both(declared, "StatTileNode#label", "StatTileNode#value", "StatTileNode#caption", "StatTileNode#icon", "StatTileNode#tone");
 
         // STRUCTURAL: documented as not applicable to the static render (the javadoc is the reason, not this list)
         structural(declared, "documented structural difference of the static render, not a missing field: GridContainer.Cell#withColumnSpan javadoc. The static "
@@ -161,7 +163,7 @@ final class RendererFieldParityClassification
                  "ProgressBarNode#min", "ProgressBarNode#text", "ProgressBarNode#value", "RatioContainerNode#ratio",
                  "ScrollbarContainerNode#horizontalBoxMode", "ScrollbarContainerNode#verticalBoxMode", "SizedContainerNode#height",
                  "SizedContainerNode#width", "SpinnerNode#spinnerType", "SpinnerNode#style", "StackNode#direction", "StackNode#gap",
-                 "TableNode#columnTitles", "TextNode#emphasis", "TextNode#style", "TextNode#texts");
+                 "TableNode#columnTitles", "TextNode#emphasis", "TextNode#texts");
         return declared;
     }
 

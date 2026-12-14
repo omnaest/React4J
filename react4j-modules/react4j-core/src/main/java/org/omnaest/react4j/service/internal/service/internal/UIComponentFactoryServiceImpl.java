@@ -13,6 +13,8 @@ import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.page.internal.PageImpl;
 import org.omnaest.react4j.component.section.Section;
 import org.omnaest.react4j.component.section.internal.SectionImpl;
+import org.omnaest.react4j.component.stattile.StatTile;
+import org.omnaest.react4j.component.stattile.internal.StatTileImpl;
 import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.component.treetable.TreeTable;
 import org.omnaest.react4j.domain.Accordion;
@@ -260,6 +262,12 @@ public class UIComponentFactoryServiceImpl implements UIComponentFactoryService
         public Section newSection()
         {
             return new SectionImpl(this.context);
+        }
+
+        @Override
+        public StatTile newStatTile()
+        {
+            return new StatTileImpl(this.context);
         }
 
         @Override
