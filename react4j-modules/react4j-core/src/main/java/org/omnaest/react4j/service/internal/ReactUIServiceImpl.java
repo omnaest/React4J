@@ -60,7 +60,9 @@ import org.omnaest.react4j.service.internal.rerenderer.RerenderingNodeProviderRe
 import org.omnaest.react4j.service.internal.rerenderer.RerenderingNodeProviderRegistry.RerenderedNodeProvider;
 import org.omnaest.react4j.service.internal.service.ContentService;
 import org.omnaest.react4j.service.internal.service.DataService;
+import org.omnaest.react4j.service.internal.service.FrameworkLabel;
 import org.omnaest.react4j.service.internal.service.HomePageConfigurationService;
+import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService;
 import org.omnaest.react4j.service.internal.service.MarkdownService;
 import org.omnaest.react4j.service.internal.service.NodeHierarchyStaticRenderer;
 import org.omnaest.react4j.service.internal.service.NodeHierarchyStaticRenderer.NodeHierarchyRenderingProcessor;
@@ -107,6 +109,10 @@ public class ReactUIServiceImpl implements ReactUIService, RootNodeResolverServi
 
     @Autowired
     protected UIComponentFactoryService       uiComponentFactoryService;
+
+    /** Resolves the framework's own strings of the root frame; null in a hand-constructed instance of a test, which then carries no labels. */
+    @Autowired
+    protected LocalizedTextResolverService    textResolver;
 
     protected ReactUIContextManager           uiManager = new ReactUIContextManager();
 
@@ -258,7 +264,9 @@ public class ReactUIServiceImpl implements ReactUIService, RootNodeResolverServi
                 return new NodeHierarchy(new HomePageNode().setNavigation(Optional.ofNullable(this.navigationBar)
                                                                                   .map(nb -> renderingProcessor.process(nb, Location.empty(), Optional.empty()))
                                                                                   .orElse(null))
-                                                           .setBody(new CompositeNode().setElements(elements)));
+                                                           .setBody(new CompositeNode().setElements(elements))
+                                                           .setLabels(FrameworkLabel.resolveAll(ReactUIServiceImpl.this.textResolver, FrameworkLabel.SKIP_LINK,
+                                                                                                FrameworkLabel.TOGGLE_NAVIGATION, FrameworkLabel.BUSY)));
             }
 
             @Override

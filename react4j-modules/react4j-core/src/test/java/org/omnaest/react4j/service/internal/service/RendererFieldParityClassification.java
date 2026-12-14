@@ -134,6 +134,10 @@ final class RendererFieldParityClassification
                              + "channel at all (StreamingText javadoc: the static HTML shows the initial text only)",
                    "StreamingTextNode#name", "PushRerenderingContainerNode#name");
 
+        structural(declared, "the accessible names of the interactive control band and scroll region (plan-372 A2, FrameworkLabel): an interactive viewer carries them, the static "
+                             + "render is a single snapshot without those controls and renders none of them (DiagramViewerNode#interactive is not applicable there either)",
+                   "DiagramViewerNode#labels");
+
         // STRUCTURAL: child composition. The property holds child nodes only; each child is rendered by the renderer registered for its own class and is
         // covered by that class's entries. NOT covered: a renderer that dropped the whole property. Converting one of these to BOTH needs a case that nests a
         // recognisable child in it.

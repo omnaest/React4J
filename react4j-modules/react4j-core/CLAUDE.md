@@ -343,6 +343,24 @@ live (the completeness guard parses with it too): `enableWrapIntoParagraphs()`, 
   escaped, and `Html` / `HtmlBlock` are never rendered (allowlisted in the guard with that reason).
 - The leading `|` convention (no bullets, pipe stripped) applies to the direct paragraphs of an unordered list's items only.
 
+## Framework labels: the root frame (plan-372 A2, kanban 23676d3c)
+
+The framework's own fixed strings are localised through ONE mechanism, the `FrameworkLabel` enum (internal, `react4j-core-components`, package `service.internal.service`; "Framework
+labels" in that module's `CLAUDE.md` says how a component adds a member). In this module `ReactUIServiceImpl#asNodeHierarchy` resolves the three root-frame labels (`SKIP_LINK`,
+`TOGGLE_NAVIGATION`, `BUSY`) through the injected `LocalizedTextResolverService` (the same bean the component factory uses) into `HomePageNode#labels`, a `Map<String, I18nTextValue>`
+keyed by `FrameworkLabel#key()` (`skipLink`, `toggleNavigation`, `busy`), `@JsonInclude(NON_NULL)`. A hand-constructed `ReactUIServiceImpl` in a test has no resolver and so no `labels`
+key (the field is `null`, never a failure). With no translation the value is `{"DEFAULT":"<English>","en":"<English>"}`, which is the English the client always showed.
+
+- **Caching finding (the cliff-C3 risk, measured by reading the code and by test).** `/ui` caching (`ui.cache.duration`, `UICacheEnabledFlag`, `ReactUIContextManager.cached`) caches the
+  `ReactUIInternal` root, that is the COMPONENT TREE, not rendered nodes: `asNodeHierarchy()` runs on every `GET /ui`, and every text, the labels included, is resolved there against
+  the request locale (`LocaleService#getRequestLocale`, from `Accept-Language` or the explicit `{languageTag}` path). So a label is exactly as locale-correct as an application text and
+  adds no new risk. Pinned by `FrameworkLabelsGermanProviderEndToEndTest` (the same root answers German, English, German in turn).
+- **The golden `location/pin/ui.json`** of `UnchangedOutputPinTest` gained the one `labels` suffix (criterion 2b: the node gained a field); `event.json` and `index.html` are unchanged.
+  Every case of the parity golden gained it in its root too.
+- **Tests:** `FrameworkLabelsGermanProviderEndToEndTest` (real `GET /ui`, a test `TranslationProvider` bean answering German for `de`, packages `frameworklabels`, outside the
+  `@EnableReactUI` scan), `FrameworkLabelsWithoutProviderEndToEndTest` (English for `de` too, package `frameworklabelsplain`; the provider is a bean of the whole context, so it needs its own).
+  The browser half is `FrameworkLabelsBrowserIT` in `react4j-ui-test`.
+
 ## Renderer field parity guard (plan-320 S28, kanban fb604efe)
 
 The static HTML renderer (`react4j-core-components` templates and `NodeRenderer`s) and the React renderer (`react4j-core-ui`

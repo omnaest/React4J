@@ -15,29 +15,42 @@
  ******************************************************************************/
 package org.omnaest.react4j.service.internal.nodes;
 
+import java.util.Map;
+
+import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Node;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class DiagramViewerNode extends AbstractNode implements Node
 {
     @JsonProperty
-    private String  type = "DIAGRAMVIEWER";
+    private String                     type = "DIAGRAMVIEWER";
 
     @JsonProperty
-    private String  svg;
+    private String                     svg;
 
     @JsonProperty
-    private String  maxHeight;
+    private String                     maxHeight;
 
     @JsonProperty
-    private String  width;
+    private String                     width;
 
     @JsonProperty
-    private String  height;
+    private String                     height;
 
     @JsonProperty
-    private boolean interactive;
+    private boolean                    interactive;
+
+    /**
+     * The framework's own strings of the control band and the scrollable region (see {@code FrameworkLabel}), keyed by the label key. Only an
+     * interactive viewer carries them; absent otherwise.
+     */
+    @JsonProperty
+    @JsonInclude(Include.NON_NULL)
+    private Map<String, I18nTextValue> labels;
 
     @Override
     public String getType()
@@ -97,6 +110,17 @@ public class DiagramViewerNode extends AbstractNode implements Node
     public DiagramViewerNode setInteractive(boolean interactive)
     {
         this.interactive = interactive;
+        return this;
+    }
+
+    public Map<String, I18nTextValue> getLabels()
+    {
+        return this.labels;
+    }
+
+    public DiagramViewerNode setLabels(Map<String, I18nTextValue> labels)
+    {
+        this.labels = labels;
         return this;
     }
 

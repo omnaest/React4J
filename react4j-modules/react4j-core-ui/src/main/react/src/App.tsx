@@ -5,6 +5,7 @@ import { Backend } from './backend/Backend';
 import { AxiosHelper } from './utils/AxiosHelper';
 import { InFlightTracker } from './backend/InFlightTracker';
 import { BusyIndicator } from './renderer/components/BusyIndicator';
+import { I18nRenderer, I18nTextValue } from './renderer/components/I18nText';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 interface State {
@@ -36,7 +37,10 @@ class App extends React.Component<{}, State> {
         {/* Unclaimed, not total: a round trip already reported by something local - a pending block in a
             transcript, a form disabling itself - needs no second indicator across the top of the window. This
             bar is the fallback for everything with no closer feedback of its own. */}
-        <BusyIndicator inFlightCount={InFlightTracker.getUnclaimedCount()} />
+        <BusyIndicator
+          inFlightCount={InFlightTracker.getUnclaimedCount()}
+          label={I18nRenderer.renderLabel((this.state.node as { labels?: { [key: string]: I18nTextValue } } | undefined)?.labels?.busy, BusyIndicator.DEFAULT_LABEL)}
+        />
         {Renderer.render(this.state.node)}
       </div>
     );

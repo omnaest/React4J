@@ -15,20 +15,30 @@
  ******************************************************************************/
 package org.omnaest.react4j.service.internal.nodes;
 
+import java.util.Map;
+
+import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Node;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class HomePageNode extends AbstractNode
 {
     @JsonProperty
-    private String type = "HOMEPAGE";
+    private String                     type = "HOMEPAGE";
 
     @JsonProperty
-    private Node   navigation;
+    private Node                       navigation;
 
     @JsonProperty
-    private Node   body;
+    private Node                       body;
+
+    /** The framework's own strings of the root frame (see {@code FrameworkLabel}), keyed by the label key; absent in a hand-constructed test context. */
+    @JsonProperty
+    @JsonInclude(Include.NON_NULL)
+    private Map<String, I18nTextValue> labels;
 
     @Override
     public String getType()
@@ -44,6 +54,17 @@ public class HomePageNode extends AbstractNode
     public HomePageNode setNavigation(Node navigation)
     {
         this.navigation = navigation;
+        return this;
+    }
+
+    public Map<String, I18nTextValue> getLabels()
+    {
+        return this.labels;
+    }
+
+    public HomePageNode setLabels(Map<String, I18nTextValue> labels)
+    {
+        this.labels = labels;
         return this;
     }
 

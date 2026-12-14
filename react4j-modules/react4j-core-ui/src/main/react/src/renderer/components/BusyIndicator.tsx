@@ -14,6 +14,11 @@ export interface Props {
      * Exposed as a prop so a test can drive it to zero rather than advancing timers around a hard-coded constant.
      */
     appearAfterMillis?: number;
+    /**
+     * The text announced to a screen reader, from the server's framework label "busy" (plan-372 A2). It is rendered by App
+     * from the root node, which is outside this component's tree, so it arrives as a prop; absent means today's English.
+     */
+    label?: string;
 }
 
 interface State {
@@ -41,6 +46,8 @@ interface State {
  */
 export class BusyIndicator extends React.Component<Props, State> {
     private static readonly DEFAULT_APPEAR_AFTER_MILLIS = 200;
+    /** The English the bar always announced; the server's framework label "busy" replaces it when present. */
+    public static readonly DEFAULT_LABEL = "Working";
 
     private appearTimeout?: ReturnType<typeof setTimeout>;
 
@@ -104,7 +111,7 @@ export class BusyIndicator extends React.Component<Props, State> {
             // reading. The text is visually hidden because the bar already says it to anyone who can see it.
             <div className="react4j-busy-indicator" role="status" aria-live="polite" data-testid="react4j-busy-indicator">
                 <div className="react4j-busy-indicator-bar" />
-                <span className="visually-hidden">Working</span>
+                <span className="visually-hidden">{this.props.label || BusyIndicator.DEFAULT_LABEL}</span>
             </div>
         );
     }

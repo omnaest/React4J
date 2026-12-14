@@ -29,6 +29,7 @@ import org.omnaest.react4j.domain.rendering.node.NodeRenderType;
 import org.omnaest.react4j.domain.rendering.node.NodeRendererRegistry;
 import org.omnaest.react4j.domain.support.UIComponentProvider;
 import org.omnaest.react4j.service.internal.nodes.DiagramViewerNode;
+import org.omnaest.react4j.service.internal.service.FrameworkLabel;
 
 /**
  * @see DiagramViewer
@@ -113,7 +114,19 @@ public class DiagramViewerImpl extends AbstractUIComponent<DiagramViewer> implem
                                               .setMaxHeight(DiagramViewerImpl.this.maxHeight)
                                               .setWidth(DiagramViewerImpl.this.width)
                                               .setHeight(DiagramViewerImpl.this.height)
-                                              .setInteractive(DiagramViewerImpl.this.interactive);
+                                              .setInteractive(DiagramViewerImpl.this.interactive)
+                                              .setLabels(DiagramViewerImpl.this.interactive ? FrameworkLabel.resolveAll(DiagramViewerImpl.this.getTextResolver(),
+                                                                                                                        FrameworkLabel.DIAGRAM_ZOOM_CONTROLS,
+                                                                                                                        FrameworkLabel.DIAGRAM_ZOOM_RATIO,
+                                                                                                                        FrameworkLabel.DIAGRAM_ZOOM_IN,
+                                                                                                                        FrameworkLabel.DIAGRAM_ZOOM_OUT,
+                                                                                                                        FrameworkLabel.DIAGRAM_RESET_ZOOM,
+                                                                                                                        FrameworkLabel.DIAGRAM_RESET,
+                                                                                                                        FrameworkLabel.DIAGRAM_SCROLLABLE,
+                                                                                                                        FrameworkLabel.DIAGRAM_WHOLE,
+                                                                                                                        FrameworkLabel.DIAGRAM_FIT,
+                                                                                                                        FrameworkLabel.DIAGRAM_CUSTOM)
+                                                      : null);
             }
 
             @Override

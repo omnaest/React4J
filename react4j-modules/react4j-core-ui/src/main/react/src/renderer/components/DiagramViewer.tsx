@@ -1,5 +1,6 @@
 import React from "react";
 import { Node } from "../Renderer";
+import { I18nRenderer, I18nTextValue } from "./I18nText";
 // DiagramViewer's own fit-to-container mechanics (viewBox/preserveAspectRatio letterboxing). Bundled
 // with the framework rather than shipped in /css/custom.css - see ScrollbarContainer.css for the
 // general convention this follows.
@@ -11,6 +12,8 @@ export interface DiagramViewerNode extends Node {
     width: string;
     height?: string;
     interactive: boolean;
+    /** The framework's own strings (server enum FrameworkLabel), by label key; only an interactive viewer carries them. */
+    labels?: { [key: string]: I18nTextValue };
 }
 
 export interface Props {
@@ -35,11 +38,13 @@ interface RatioOption {
     scale: number;
     containMode: boolean;
     label: string;
+    /** The framework label key of `label`, when the label is a word the server can translate (a percentage is not). */
+    labelKey?: string;
 }
 const RATIO_OPTIONS: RatioOption[] = [
     { key: "0.5", scale: 0.5, containMode: false, label: "50%" },
-    { key: "whole", scale: FIT_RATIO, containMode: true, label: "Whole diagram" },
-    { key: "1", scale: FIT_RATIO, containMode: false, label: "Fit (100%)" },
+    { key: "whole", scale: FIT_RATIO, containMode: true, label: "Whole diagram", labelKey: "diagramWhole" },
+    { key: "1", scale: FIT_RATIO, containMode: false, label: "Fit (100%)", labelKey: "diagramFit" },
     { key: "1.5", scale: 1.5, containMode: false, label: "150%" },
     { key: "2", scale: 2, containMode: false, label: "200%" },
     { key: "4", scale: 4, containMode: false, label: "400%" }
@@ -55,6 +60,11 @@ const RATIO_OPTIONS: RatioOption[] = [
  * ratios.
  */
 const CUSTOM_RATIO_VALUE = "custom";
+
+/** One framework label of the node, with today's English as the fallback for a node that carries none (plan-372 A2). */
+function labelOf(node: DiagramViewerNode, key: string, fallback: string): string {
+    return I18nRenderer.renderLabel(node.labels?.[key], fallback);
+}
 
 interface State {
     /** Whether the injected root <svg> carried a parseable viewBox - gates rendering the zoom/pan controls. */
@@ -444,21 +454,21 @@ export class DiagramViewer extends React.Component<Props, State> {
                   * non-interactive thumbnail free of any band and of the height one would reserve.
                   */}
                 {showControls && (
-                    <div className="diagram-viewer-controls" role="group" aria-label="Diagram zoom controls">
+                    <div className="diagram-viewer-controls" role="group" aria-label={labelOf(node, "diagramZoomControls", "Diagram zoom controls")}>
                         <select
                             className="form-select form-select-sm"
-                            aria-label="Zoom ratio"
+                            aria-label={labelOf(node, "diagramZoomRatio", "Zoom ratio")}
                             value={ratioSelectValue}
                             onChange={this.selectRatio}
                         >
-                            {!selectedRatioOption && <option value={CUSTOM_RATIO_VALUE}>Custom</option>}
+                            {!selectedRatioOption && <option value={CUSTOM_RATIO_VALUE}>{labelOf(node, "diagramCustom", "Custom")}</option>}
                             {RATIO_OPTIONS.map((option) => (
-                                <option key={option.key} value={option.key}>{option.label}</option>
+                                <option key={option.key} value={option.key}>{option.labelKey ? labelOf(node, option.labelKey, option.label) : option.label}</option>
                             ))}
                         </select>
-                        <button type="button" aria-label="Zoom in" onClick={this.zoomIn}>+</button>
-                        <button type="button" aria-label="Zoom out" onClick={this.zoomOut}>-</button>
-                        <button type="button" aria-label="Reset zoom" onClick={this.resetZoom}>Reset</button>
+                        <button type="button" aria-label={labelOf(node, "diagramZoomIn", "Zoom in")} onClick={this.zoomIn}>+</button>
+                        <button type="button" aria-label={labelOf(node, "diagramZoomOut", "Zoom out")} onClick={this.zoomOut}>-</button>
+                        <button type="button" aria-label={labelOf(node, "diagramResetZoom", "Reset zoom")} onClick={this.resetZoom}>{labelOf(node, "diagramReset", "Reset")}</button>
                     </div>
                 )}
                 {/*
@@ -482,7 +492,7 @@ export class DiagramViewer extends React.Component<Props, State> {
                         // no overflow to traverse and must stay byte-identically unchanged.
                         tabIndex={node.interactive ? 0 : undefined}
                         role={node.interactive ? "region" : undefined}
-                        aria-label={node.interactive ? "Scrollable diagram" : undefined}
+                        aria-label={node.interactive ? labelOf(node, "diagramScrollable", "Scrollable diagram") : undefined}
                         onMouseDown={node.interactive ? this.handleMouseDown : undefined}
                     >
                         {/*

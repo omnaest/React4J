@@ -413,6 +413,22 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   exactly the escape hatch this module's design has consistently avoided (see the typed-CSS-value reasoning
   on `DiagramViewer`'s own sizing methods).
 
+## Framework labels: `FrameworkLabel` (plan-372 A2, kanban 23676d3c)
+
+The strings the FRAMEWORK shows (as opposed to an application's texts) are localised through one internal enum, `org.omnaest.react4j.service.internal.service.FrameworkLabel`, placed beside
+`LocalizedTextResolverService` because that is the package both `react4j-core` (the root frame) and the component renderers in this module already reach. Each member carries its exact English
+source text and a camel-case `key()`, and resolves through `LocalizedTextResolverService` against the fixed location `react4j/label/<MEMBER>` (so the translation key, `react4j.label.<MEMBER>.<hash>_...`,
+never depends on the screen), with English always the source locale. Members today: `SKIP_LINK`, `TOGGLE_NAVIGATION`, `BUSY` (root frame, resolved in `react4j-core`) and ten `DIAGRAM_*`
+(`DiagramViewerImpl`, resolved only for an interactive viewer into `DiagramViewerNode#labels`).
+
+**A future component adds a label like this** (K4 will add "Show password" and "Hide password"): (1) add a member to `FrameworkLabel` with the exact English text and a `key()`; (2) resolve it
+in the component's renderer, `FrameworkLabel.resolveAll(getTextResolver(), MEMBER, ...)` for a `labels` map on the node (null-safe: a hand-constructed test context has no resolver and yields no map),
+or `MEMBER.resolve(resolver)` for one value; (3) add the node field (`@JsonInclude(NON_NULL)`, so a node that never asks is unchanged) and classify it in the parity guard (STRUCTURAL where the
+static render has no such control); (4) read it on the client with `I18nRenderer.renderLabel(value, "<English>")` (see `react4j-core-ui/CLAUDE.md`); (5) extend `FrameworkLabelTest` (the pinned English)
+and add the string to the German test provider of `FrameworkLabelsGermanProviderEndToEndTest` if it is to be seen translated. **Never hard-code English on the client alone**: a translation provider
+could not reach it. Criterion 2a holds: without a translation the value is the English source, so the rendered DOM is byte-identical (pinned by `FrameworkLabelPins.test.tsx`).
+This is internal: no new public API. Tests: `FrameworkLabelTest`, `DiagramViewerImplTest` (labels carried per viewer kind, resolved under `react4j/label`).
+
 ## Published API and `internal` types (plan-320 S8 and S26, kanban fd9f338f and cdeb180d)
 
 No public type outside an `internal` package names an `internal` type on a public or protected member. `PublicApiInternalTypeExposureTest`
