@@ -79,6 +79,9 @@ public class TableRendererImpl implements UIComponentRenderer
                                                     : null)
                                             .hover(this.data.isHover() ? Boolean.TRUE : null)
                                             .striped(this.data.isStriped() ? Boolean.TRUE : null)
+                                            .stackedBelow(this.data.getStackedBelow() != null ? this.data.getStackedBelow()
+                                                                                                         .name()
+                                                    : null)
                                             .build())
                         .build();
     }

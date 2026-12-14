@@ -160,8 +160,8 @@ abstract class TableChecks extends ThemeBrowserSupport
     @Test
     public void testCompactCellPaddingIsSmallerThanRegularCellPadding()
     {
+        // At 400 the pumps table is stacked records (plan-372 K3d, TableStackedChecks), so its compact padding exists at desktop width only.
         this.checkEverywhere(DESKTOP_WIDTH, () -> paddingViolations(this.paddings()));
-        this.checkEverywhere(PHONE_WIDTH, () -> paddingViolations(this.paddings()));
     }
 
     @Test
@@ -182,8 +182,8 @@ abstract class TableChecks extends ThemeBrowserSupport
     @Test
     public void testTheHoveredRowAndAStripedRowPaintADifferentBackgroundThanAPlainRow()
     {
+        // Desktop only: below md the pumps table is stacked records without rows to hover (plan-372 K3d).
         this.checkEverywhere(DESKTOP_WIDTH, () -> this.hoverAndStripeViolations());
-        this.checkEverywhere(PHONE_WIDTH, () -> this.hoverAndStripeViolations());
     }
 
     @Test
@@ -225,10 +225,13 @@ abstract class TableChecks extends ThemeBrowserSupport
     }
 
     @Test
-    public void testTheTableScrollsSidewaysInsideItsResponsiveWrapperAtPhoneWidthOnly()
+    public void testThePumpsTableFitsItsResponsiveWrapperAtDesktopWidthAndIsNoLongerAScrollingTableAtPhoneWidth()
     {
+        // Until plan-372 K3d the table scrolled sideways inside its wrapper at 400; the user's layout criterion withdrew that, so below md it is stacked records.
         this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
-        assertTrue(this.wrapperOverflows(), "the pumps table is wider than its wrapper at 400");
+        assertEquals(0, this.page.locator(PUMPS_TABLE)
+                                 .count(),
+                     "the pumps table is stacked records at 400");
         this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
         assertTrue(!this.wrapperOverflows(), "the pumps table fits its wrapper at 1280");
     }
@@ -236,7 +239,8 @@ abstract class TableChecks extends ThemeBrowserSupport
     @Test
     public void testTheClippingProbeReportsAMenuThatTheResponsiveWrapperClips()
     {
-        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        // The stacked form at 400 has its own control in TableStackedChecks (there is no responsive wrapper around records).
+        for (int width : new int[] {DESKTOP_WIDTH})
         {
             this.openAt(width, VIEWPORT_HEIGHT);
             this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main .table-responsive, main .table-responsive-sm { transform: translateZ(0) !important; max-height: 150px !important; overflow: auto !important; }"));
@@ -638,9 +642,10 @@ abstract class TableChecks extends ThemeBrowserSupport
     }
 
     @Test
-    public void testTheLinkTextSitsOnTheBaselineOfItsRowAndOnTheLeftEdgeOfItsColumnHeaderAtDesktopAndPhoneWidth()
+    public void testTheLinkTextSitsOnTheBaselineOfItsRowAndOnTheLeftEdgeOfItsColumnHeaderAtDesktopWidth()
     {
-        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        // At 400 the names sit in stacked records, with no column header; their alignment is TableStackedChecks' (plan-372 K3d).
+        for (int width : new int[] {DESKTOP_WIDTH})
         {
             this.checkEverywhere(width, () ->
             {
@@ -673,9 +678,10 @@ abstract class TableChecks extends ThemeBrowserSupport
     }
 
     @Test
-    public void testTheSelectedRowIsTintedAndSetInASemiboldWeightWhileEveryOtherRowIsRegularAtDesktopAndPhoneWidth()
+    public void testTheSelectedRowIsTintedAndSetInASemiboldWeightWhileEveryOtherRowIsRegularAtDesktopWidth()
     {
-        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        // The selected RECORD at 400 is checked in TableStackedChecks (plan-372 K3d).
+        for (int width : new int[] {DESKTOP_WIDTH})
         {
             this.checkEverywhere(width, () ->
             {
@@ -905,6 +911,11 @@ abstract class TableChecks extends ThemeBrowserSupport
         String[][] levels = {{"level 1", LEVEL_1}, {"level 2", LEVEL_2}, {"level 3", LEVEL_3}};
         for (String[] level : levels)
         {
+            if (LEVEL_1.equals(level[1]) && this.page.locator(PUMPS_TABLE)
+                                                     .count() == 0)
+            {
+                continue; // below md the level 1 table is stacked records (plan-372 K3d): no cells of its own to measure (the tables nested below are levels 2 and 3)
+            }
             @SuppressWarnings("unchecked")
             Map<String, Object> measured = (Map<String, Object>) this.page.evaluate(SURFACE_JS, level[1]);
             if (!Boolean.TRUE.equals(measured.get("found")))

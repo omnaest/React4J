@@ -125,6 +125,24 @@ public class TableImplTest
     }
 
     @Test
+    public void testStackedBelowIsTheBreakpointNameOnTheNodeAndAbsentForATableThatNeverAskedOrAskedForNull() throws Exception
+    {
+        OptionsNode stacked = this.render((TableImpl) new TableImpl(this.newContext()).withStackedBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD))
+                                  .getOptions();
+        OptionsNode never = this.render(new TableImpl(this.newContext())).getOptions();
+        OptionsNode cleared = this.render((TableImpl) new TableImpl(this.newContext()).withStackedBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.LG)
+                                                                                      .withStackedBelow(null))
+                                  .getOptions();
+
+        assertEquals("MD", stacked.getStackedBelow());
+        assertEquals("{\"size\":\"\",\"responsive\":true,\"stackedBelow\":\"MD\"}", this.mapper.writeValueAsString(stacked));
+        assertNull(never.getStackedBelow());
+        assertFalse(this.mapper.writeValueAsString(never)
+                               .contains("stackedBelow"));
+        assertNull(cleared.getStackedBelow());
+    }
+
+    @Test
     public void testEveryDensityMapsToAClassTotally()
     {
         for (Density density : Density.values())

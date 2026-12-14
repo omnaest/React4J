@@ -107,6 +107,13 @@ public class TableImpl extends AbstractUIComponentWithSubComponents<Table> imple
     }
 
     @Override
+    public Table withStackedBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint breakpoint)
+    {
+        this.data.stackedBelow(breakpoint);
+        return this;
+    }
+
+    @Override
     public Table withColumnTitles(String... titles)
     {
         return this.withColumnTitles(Arrays.asList(titles));

@@ -192,6 +192,20 @@ public interface Table extends UIComponent<Table>
      */
     public Table withStriped(boolean striped);
 
+    /**
+     * Reflows the table into stacked records below the given breakpoint (plan-372 K3d): at and above the breakpoint the table renders as it always did; below it
+     * every row becomes one record that keeps every field, each cell labelled with its column title, the row actions at the record's top right and a selected row
+     * still marked. The switch is made by the browser from the viewport width, so only one of the two forms is in the page at a time. Default is {@code null}, no
+     * reflow, and the output is then unchanged.
+     * <p>
+     * Structural difference of the static render: a static HTML page has no media queries and no script, so the static render always writes the table form.
+     *
+     * @param breakpoint
+     *            the first width that shows the table; {@code null} switches the reflow off
+     * @return this
+     */
+    public Table withStackedBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint breakpoint);
+
     public Table fromDataTable(org.omnaest.utils.table.Table table);
 
     /**

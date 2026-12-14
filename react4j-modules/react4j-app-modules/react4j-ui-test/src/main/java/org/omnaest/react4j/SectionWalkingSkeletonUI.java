@@ -56,147 +56,147 @@ import org.springframework.stereotype.Service;
 @Profile(SectionWalkingSkeletonUI.PROFILE + " & !treeTableFullWindow & !pageWalkingSkeleton")
 public class SectionWalkingSkeletonUI implements ReactUIProvider
 {
-    public static final String                 PROFILE                   = "sectionWalkingSkeleton";
+    public static final String                 PROFILE                        = "sectionWalkingSkeleton";
     /**
      * Together with {@link #PROFILE}: serve {@link #fixture} instead of the setup screen.
      */
-    public static final String                 FIXTURE_PROFILE           = "sectionGapFixture";
+    public static final String                 FIXTURE_PROFILE                = "sectionGapFixture";
     /**
      * Together with {@link #PROFILE}: serve {@link #levelsFixture} instead of the setup screen, a dashboard-like screen of three nested levels (plan-372 K10b).
      */
-    public static final String                 LEVELS_PROFILE            = "sectionLevelsFixture";
+    public static final String                 LEVELS_PROFILE                 = "sectionLevelsFixture";
     /**
      * Together with {@link #PROFILE}: serve {@link #clampFixture}, sections nested five deep (plan-372 K10b, the clamp).
      */
-    public static final String                 CLAMP_PROFILE             = "sectionClampFixture";
+    public static final String                 CLAMP_PROFILE                  = "sectionClampFixture";
 
     /**
      * Together with {@link #PROFILE}: serve {@link #rolesFixture}, the dashboard of the section 17 roles (plan-372 K10c): a summary strip, a warning, a note
      * and a section holding an aside and a detail.
      */
-    public static final String                 ROLES_PROFILE             = "sectionRolesFixture";
+    public static final String                 ROLES_PROFILE                  = "sectionRolesFixture";
 
     /**
      * Together with {@link #PROFILE}: serve {@link #tonesFixture}, one stat tile per {@link StatTile.Tone}, each with a label, a value, a caption and an icon
      * (plan-372 K1: the colour contrast guard needs every tone on screen, and the roles dashboard shows only four of them, some without a caption).
      */
-    public static final String                 TONES_PROFILE             = "statTileTonesFixture";
-    public static final String                 TONES_PAGE_TITLE          = "Tones";
+    public static final String                 TONES_PROFILE                  = "statTileTonesFixture";
+    public static final String                 TONES_PAGE_TITLE               = "Tones";
 
     /**
      * Together with {@link #PROFILE}: serve {@link #emptyStateFixture}, a Pumps section (level 1) whose content is an {@link EmptyState} with an icon, a title,
      * a text and an action button (plan-372 K5).
      */
-    public static final String                 EMPTY_STATE_PROFILE       = "emptyStateFixture";
-    public static final String                 EMPTY_STATE_PAGE_TITLE    = "Monitoring";
-    public static final String                 EMPTY_STATE_SECTION_TITLE = "Pumps";
-    public static final String                 EMPTY_STATE_TITLE         = "No pumps yet";
-    public static final String                 EMPTY_STATE_TEXT          = "Add a pump to start monitoring it.";
-    public static final String                 EMPTY_STATE_ACTION        = "Add pump";
+    public static final String                 EMPTY_STATE_PROFILE            = "emptyStateFixture";
+    public static final String                 EMPTY_STATE_PAGE_TITLE         = "Monitoring";
+    public static final String                 EMPTY_STATE_SECTION_TITLE      = "Pumps";
+    public static final String                 EMPTY_STATE_TITLE              = "No pumps yet";
+    public static final String                 EMPTY_STATE_TEXT               = "Add a pump to start monitoring it.";
+    public static final String                 EMPTY_STATE_ACTION             = "Add pump";
 
     /**
      * Together with {@link #PROFILE}: serve {@link #responsiveFixture} (plan-372 K3a and K3b): a grid whose cells span 6 columns from md and 4 from lg, the third
      * cell hidden below md, and a "Partner" description list of six items, one a badge.
      */
-    public static final String                 RESPONSIVE_PROFILE        = "responsiveFixture";
-    public static final String                 RESPONSIVE_PAGE_TITLE     = "Partners";
-    public static final String                 RESPONSIVE_LAYOUT_TITLE   = "Layout";
-    public static final java.util.List<String> RESPONSIVE_CELLS          = java.util.List.of("Cell one", "Cell two", "Cell three");
+    public static final String                 RESPONSIVE_PROFILE             = "responsiveFixture";
+    public static final String                 RESPONSIVE_PAGE_TITLE          = "Partners";
+    public static final String                 RESPONSIVE_LAYOUT_TITLE        = "Layout";
+    public static final java.util.List<String> RESPONSIVE_CELLS               = java.util.List.of("Cell one", "Cell two", "Cell three");
     public static final String                 DESCRIPTION_LIST_SECTION_TITLE = "Partner";
-    public static final java.util.List<String> DESCRIPTION_TERMS         = java.util.List.of("Name", "Status", "Contact person", "Email", "Phone", "Address");
-    public static final String                 DESCRIPTION_BADGE_TEXT    = "Active";
+    public static final java.util.List<String> DESCRIPTION_TERMS              = java.util.List.of("Name", "Status", "Contact person", "Email", "Phone", "Address");
+    public static final String                 DESCRIPTION_BADGE_TEXT         = "Active";
 
     /**
      * Together with {@link #PROFILE}: serve {@link #tableFixture}, a Pumps section (level 1) holding a COMPACT table of eight pumps with hover and a row action menu
      * (plan-372 K2), the panel "Pump 3 history" (level 2) with a striped regular table and the group "Last service" (level 3) with a table, so that every level draws
      * a table on its own surface. The table is wide enough to scroll inside its responsive wrapper at 400px.
      */
-    public static final String                 TABLE_PROFILE             = "tableFixture";
-    public static final String                 TABLE_PAGE_TITLE          = "Monitoring";
-    public static final String                 TABLE_SECTION_TITLE       = "Pumps";
-    public static final String                 TABLE_PANEL_TITLE         = "Pump 3 history";
+    public static final String                 TABLE_PROFILE                  = "tableFixture";
+    public static final String                 TABLE_PAGE_TITLE               = "Monitoring";
+    public static final String                 TABLE_SECTION_TITLE            = "Pumps";
+    public static final String                 TABLE_PANEL_TITLE              = "Pump 3 history";
     /** The pump that is selected when the fixture is served; a check that selects another one puts it back. */
-    public static final int                    TABLE_INITIAL_PUMP        = 3;
-    public static final String                 TABLE_GROUP_TITLE         = "Last service";
-    public static final int                    TABLE_PUMP_COUNT          = 8;
-    public static final String                 TABLE_ACTIONS_LABEL       = "Actions for pump ";
-    public static final java.util.List<String> TABLE_MENU_ITEMS          = java.util.List.of("Edit", "Restart", "Delete");
+    public static final int                    TABLE_INITIAL_PUMP             = 3;
+    public static final String                 TABLE_GROUP_TITLE              = "Last service";
+    public static final int                    TABLE_PUMP_COUNT               = 8;
+    public static final String                 TABLE_ACTIONS_LABEL            = "Actions for pump ";
+    public static final java.util.List<String> TABLE_MENU_ITEMS               = java.util.List.of("Edit", "Restart", "Delete");
 
     /**
      * Together with {@link #PROFILE}: serve {@link #buttonRowFixture}, a narrow sign-in page whose form has two password inputs with a visibility toggle and a
      * button row of two buttons, the second of which marks the first password invalid (plan-372 K4, {@code FormButtonRowChecks}).
      */
-    public static final String                 BUTTON_ROW_PROFILE        = "formButtonRowFixture";
-    public static final String                 BUTTON_ROW_PAGE_TITLE     = "Sign in";
-    public static final String                 BUTTON_ROW_CANCEL         = "Cancel";
-    public static final String                 BUTTON_ROW_SUBMIT         = "Sign in";
-    public static final String                 BUTTON_ROW_INVALID_TEXT   = "The password is wrong";
+    public static final String                 BUTTON_ROW_PROFILE             = "formButtonRowFixture";
+    public static final String                 BUTTON_ROW_PAGE_TITLE          = "Sign in";
+    public static final String                 BUTTON_ROW_CANCEL              = "Cancel";
+    public static final String                 BUTTON_ROW_SUBMIT              = "Sign in";
+    public static final String                 BUTTON_ROW_INVALID_TEXT        = "The password is wrong";
 
     /**
      * Together with {@link #PROFILE}: serve {@link #sharedContextFixture} (plan-372 e71534a5): four {@code Card>Form} pairs under one page. The first two (the
      * RecycleWater shape) have no context key, so they share the derived id {@code cardimpl.formimpl} and hold DISTINCT field keys; the last two call
      * {@code Form#withContextKey} and hold the SAME field name with different values.
      */
-    public static final String                 SHARED_CONTEXT_PROFILE    = "sharedContextFixture";
-    public static final String                 SHARED_CONTEXT_PAGE_TITLE = "Recycling cycles";
-    public static final String                 SHARED_FIRST_LABEL        = "Alpha cycle";
-    public static final String                 SHARED_FIRST_VALUE        = "Alpha initial";
-    public static final String                 SHARED_SECOND_LABEL       = "Beta cycle";
-    public static final String                 SHARED_SECOND_VALUE       = "Beta initial";
-    public static final String                 KEYED_FIRST_LABEL         = "First record name";
-    public static final String                 KEYED_FIRST_VALUE         = "First record";
-    public static final String                 KEYED_SECOND_LABEL        = "Second record name";
-    public static final String                 KEYED_SECOND_VALUE        = "Second record";
+    public static final String                 SHARED_CONTEXT_PROFILE         = "sharedContextFixture";
+    public static final String                 SHARED_CONTEXT_PAGE_TITLE      = "Recycling cycles";
+    public static final String                 SHARED_FIRST_LABEL             = "Alpha cycle";
+    public static final String                 SHARED_FIRST_VALUE             = "Alpha initial";
+    public static final String                 SHARED_SECOND_LABEL            = "Beta cycle";
+    public static final String                 SHARED_SECOND_VALUE            = "Beta initial";
+    public static final String                 KEYED_FIRST_LABEL              = "First record name";
+    public static final String                 KEYED_FIRST_VALUE              = "First record";
+    public static final String                 KEYED_SECOND_LABEL             = "Second record name";
+    public static final String                 KEYED_SECOND_VALUE             = "Second record";
 
-    public static final int                    CLAMP_DEPTH               = 5;
-    public static final String                 ROLES_PAGE_TITLE          = "Operations";
-    public static final java.util.List<String> ROLES_TILE_LABELS         = java.util.List.of("Online", "Alerts", "Flow", "Uptime");
-    public static final java.util.List<String> ROLES_TILE_VALUES         = java.util.List.of("8", "2", "4.2 m3/h", "99.8 %");
-    public static final String                 ROLES_ONLINE_CAPTION      = "+1 since yesterday";
-    public static final String                 ROLES_WARNING_LEAD        = "2 pumps report low pressure.";
-    public static final String                 ROLES_WARNING_DETAIL      = "Pump 3 and pump 7 are below 2.1 bar. Check the supply valves.";
-    public static final String                 ROLES_NOTE_LEAD           = "Maintenance window on Sunday.";
-    public static final String                 ROLES_NOTE_DETAIL         = "All pumps stop between 02:00 and 04:00.";
-    public static final String                 ROLES_PUMPS_TITLE         = "Pumps";
-    public static final String                 ROLES_ASIDE_TITLE         = "About pressure";
-    public static final String                 ROLES_ASIDE_TEXT          = "Pressure is measured at the outlet of each pump.";
-    public static final String                 ROLES_DETAIL_TITLE        = "Pump 3";
-    public static final String                 ROLES_DETAIL_TEXT         = "Pressure 1.9 bar, serviced 2 November 2026.";
-    public static final String                 LEVELS_PAGE_TITLE         = "Pump operations";
-    public static final String                 LEVEL_1_TITLE             = "Pumps";
-    public static final String                 LEVEL_2_TITLE             = "Pump 3 history";
-    public static final String                 LEVEL_3_TITLE             = "Last service";
-    public static final String                 LEVEL_1_ACTION            = "Add pump";
-    public static final java.util.List<String> LEVEL_1_BLOCKS            = java.util.List.of("Eight pumps are online and two need attention.");
-    public static final java.util.List<String> LEVEL_2_BLOCKS            = java.util.List.of("Pump 3 was serviced twice this year.");
-    public static final java.util.List<String> LEVEL_3_BLOCKS            = java.util.List.of("Date: 2 November 2026", "Technician: A. Meyer", "Result: seal replaced");
+    public static final int                    CLAMP_DEPTH                    = 5;
+    public static final String                 ROLES_PAGE_TITLE               = "Operations";
+    public static final java.util.List<String> ROLES_TILE_LABELS              = java.util.List.of("Online", "Alerts", "Flow", "Uptime");
+    public static final java.util.List<String> ROLES_TILE_VALUES              = java.util.List.of("8", "2", "4.2 m3/h", "99.8 %");
+    public static final String                 ROLES_ONLINE_CAPTION           = "+1 since yesterday";
+    public static final String                 ROLES_WARNING_LEAD             = "2 pumps report low pressure.";
+    public static final String                 ROLES_WARNING_DETAIL           = "Pump 3 and pump 7 are below 2.1 bar. Check the supply valves.";
+    public static final String                 ROLES_NOTE_LEAD                = "Maintenance window on Sunday.";
+    public static final String                 ROLES_NOTE_DETAIL              = "All pumps stop between 02:00 and 04:00.";
+    public static final String                 ROLES_PUMPS_TITLE              = "Pumps";
+    public static final String                 ROLES_ASIDE_TITLE              = "About pressure";
+    public static final String                 ROLES_ASIDE_TEXT               = "Pressure is measured at the outlet of each pump.";
+    public static final String                 ROLES_DETAIL_TITLE             = "Pump 3";
+    public static final String                 ROLES_DETAIL_TEXT              = "Pressure 1.9 bar, serviced 2 November 2026.";
+    public static final String                 LEVELS_PAGE_TITLE              = "Pump operations";
+    public static final String                 LEVEL_1_TITLE                  = "Pumps";
+    public static final String                 LEVEL_2_TITLE                  = "Pump 3 history";
+    public static final String                 LEVEL_3_TITLE                  = "Last service";
+    public static final String                 LEVEL_1_ACTION                 = "Add pump";
+    public static final java.util.List<String> LEVEL_1_BLOCKS                 = java.util.List.of("Eight pumps are online and two need attention.");
+    public static final java.util.List<String> LEVEL_2_BLOCKS                 = java.util.List.of("Pump 3 was serviced twice this year.");
+    public static final java.util.List<String> LEVEL_3_BLOCKS                 = java.util.List.of("Date: 2 November 2026", "Technician: A. Meyer", "Result: seal replaced");
 
-    public static final String                 TITLE                     = "Create your vault";
-    public static final String                 SUBTITLE                  = "Choose a master password for this device.";
-    public static final String                 ABOUT_TITLE               = "About your vault";
-    public static final String                 ABOUT_FIRST               = "Your vault keeps documents and credentials on this device only.";
-    public static final String                 ABOUT_SECOND              = "Everything in it is encrypted with your master password, which this app never stores.";
-    public static final String                 PASSWORD_TITLE            = "Master password";
-    public static final String                 PASSWORD_SUBTITLE         = "Use at least 12 characters.";
-    public static final String                 ACTION_NAME               = "How it works";
-    public static final String                 PASSWORD_LABEL            = "Master password";
-    public static final String                 CONFIRMATION_LABEL        = "Confirm password";
-    public static final String                 ACKNOWLEDGEMENT_LABEL     = "I understand that the password cannot be recovered";
-    public static final String                 SUBMIT_BUTTON             = "Create vault";
+    public static final String                 TITLE                          = "Create your vault";
+    public static final String                 SUBTITLE                       = "Choose a master password for this device.";
+    public static final String                 ABOUT_TITLE                    = "About your vault";
+    public static final String                 ABOUT_FIRST                    = "Your vault keeps documents and credentials on this device only.";
+    public static final String                 ABOUT_SECOND                   = "Everything in it is encrypted with your master password, which this app never stores.";
+    public static final String                 PASSWORD_TITLE                 = "Master password";
+    public static final String                 PASSWORD_SUBTITLE              = "Use at least 12 characters.";
+    public static final String                 ACTION_NAME                    = "How it works";
+    public static final String                 PASSWORD_LABEL                 = "Master password";
+    public static final String                 CONFIRMATION_LABEL             = "Confirm password";
+    public static final String                 ACKNOWLEDGEMENT_LABEL          = "I understand that the password cannot be recovered";
+    public static final String                 SUBMIT_BUTTON                  = "Create vault";
 
     /**
      * The texts of the unstructured control group of the fixture
      */
-    public static final java.util.List<String> CONTROL_TEXTS             = java.util.List.of("Control text one.", "Control text two.", "Control text three.");
+    public static final java.util.List<String> CONTROL_TEXTS                  = java.util.List.of("Control text one.", "Control text two.", "Control text three.");
 
-    private static final String                PASSWORD_FIELD            = "masterPassword";
-    private static final String                CONFIRMATION_FIELD        = "masterPasswordConfirmation";
-    private static final String                ACKNOWLEDGED_FIELD        = "acknowledged";
+    private static final String                PASSWORD_FIELD                 = "masterPassword";
+    private static final String                CONFIRMATION_FIELD             = "masterPasswordConfirmation";
+    private static final String                ACKNOWLEDGED_FIELD             = "acknowledged";
 
     private final Environment                  environment;
 
     /** The server state of {@link #tableFixture}: the number of the selected pump. */
-    private final AtomicInteger selectedPump;
+    private final AtomicInteger                selectedPump;
 
     @Autowired
     public SectionWalkingSkeletonUI(Environment environment)
@@ -625,7 +625,8 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
         org.omnaest.react4j.component.table.Table pumps = factory.newTable()
                                                                  .withColumnTitles("Pump", "Location", "Status", "Flow", "Pressure", "Last service")
                                                                  .withDensity(org.omnaest.react4j.component.table.Table.Density.COMPACT)
-                                                                 .withHover(true);
+                                                                 .withHover(true)
+                                                                 .withStackedBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD);
         for (int number = 1; number <= TABLE_PUMP_COUNT; number++)
         {
             int pump = number;

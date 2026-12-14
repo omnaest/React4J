@@ -500,6 +500,15 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   `#description` (BOTH); `DescriptionListNode#items` and `ItemNode#content` are STRUCTURAL. Event seam: `DescriptionListEventSeamEndToEndTest` (real `GET /ui` + `POST /ui/event`:
   a button in each of two items fires its own handler). Criteria 3 and 4 do not apply: no enum, no consumer class.
 
+- `Table.withStackedBelow(GridContainer.Breakpoint)` (plan-372 slice K3d, kanban `08948b4b`, section 32; reuses K3a's `Breakpoint`). Additive; `null` switches the reflow off. Below the
+  breakpoint the client draws each row as one stacked record that keeps every field (see "Table stacked records" in `react4j-core-ui/CLAUDE.md`); at and above it, the table as it always was.
+  **Criterion 2b:** `TableNode.OptionsNode` gains `stackedBelow` (the enum name), `@JsonInclude(NON_NULL)`, ABSENT unless asked (`TableImplTest#testStackedBelowIsTheBreakpointNameOnTheNodeAndAbsent...`;
+  the options JSON of a table that never asked is still `{"size":"","responsive":true}`). **Criterion 2a, on both renderers:** a table that never calls it is byte-identical on the client
+  (`Table.test.tsx`, unchanged) and on the static render. **The static render is STRUCTURAL by design, not a missing field:** the choice of form is made by `window.matchMedia` in the browser, and a
+  static HTML page has no media queries and no script, so `TableRendererImpl` always writes the table form (classified with that reason in `RendererFieldParityClassification`, pinned for every
+  breakpoint by `TableStaticRenderTest#testStackedBelowDoesNotChangeTheStaticOutput`). Criterion 3: the enum is the K3a one, mapped by the client's `BREAKPOINT_TOKEN` (an unknown name draws the table);
+  criterion 4: no CSS vocabulary on the API. The user's layout criterion (plan-372 section 16) ruled out sideways scrolling and clipped columns at 400, which is why this exists.
+
 **Worked rejections** (fail at least one criterion, so each needed - and got - its own option evaluation):
 
 - `Modal.Size.FULLSCREEN` (a new enum member) - fails criterion 3: `toBootstrapToken()` would become

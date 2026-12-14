@@ -219,6 +219,21 @@ panel; Enter and Space on the focused link select the pump, and the link still h
 with a selected row. Negative controls: padding or another size on the link, a missing hook class on TABLER, a forced 40px minimum height on every sheet, a selected row without its weight, without its tint, a second
 `aria-current` row and an `aria-selected` row, and a link that holds no focus. A check that selects another pump puts pump 3 back (`selectInitialPump`), because the fixture state is shared by the tests of one context.
 
+**K3d: the pumps table is stacked below md.** The fixture's pumps table calls `withStackedBelow(Breakpoint.MD)`, so at 400 it is stacked records (one per pump, six title/value pairs each, the row menu at the top
+right) and at 1280 the table of K2 and K2b. `TableChecks` changed accordingly and nothing was loosened for 1280: the **phone-width** limbs that measured the table at 400 (compact padding, hover and stripes,
+link baseline and header edge, the selected row's cells, the sideways scroll of the wrapper and the wrapper clipping control) are now desktop-only, the scroll test became
+`testThePumpsTableFitsItsResponsiveWrapperAtDesktopWidthAndIsNoLongerAScrollingTableAtPhoneWidth`, the level 1 surface limb skips the level 1 table when it is stacked, and the **row menu, id, screenshot and axe-at-1280 tests still
+run at 400 and now exercise the records**. `TableStackedChecks` (`TableStacked{Modern,ModernDark,Tabler,TablerDark,Stock}IT`, 16 tests each; stock checks dark through `data-bs-theme`, no screenshots of its own) is the guard of the
+stacked form, at 400 unless stated: every record holds all six fields, visible and inside the viewport, with the six column titles once per record in column order, and `html`, `body`, `main` and the Section have
+`scrollWidth <= clientWidth`; at 1280 a table with the six headers (plus the hidden Actions one) and no records; a resize from 1280 to 400 and back switches the form, an open menu is gone after the switch and Tab still
+reaches a control; ids are unique and every reference resolves in both forms with a menu open (`DomIdProbe`); the row menu of pumps 1, 3 and 8 opens beside its own toggle, unclipped (`OverlayProbes`), `position: fixed`,
+and the toggle is within 24px of the top right of its record; a click on a record's link selects that record alone and the history panel follows; the selected record's text is at weight 600 or more, every other at 400 or
+less, its background differs from every other record's by at least `MIN_PIXEL_DIFFERENCE`, and exactly one record has `aria-current`; axe-core at 400 with a menu open: no `aria-allowed-attr`, nothing critical, every
+serious finding printed with its source (`K3d axe serious [...]`). Negative controls in the same class: a hidden field, a missing title and a list forced wider than the phone; a menu clipped by an overflow list; a toggle
+moved off the top right; a record without weight, without tint and a second `aria-current`; two toggles sharing an id; a role=list with a non-listitem child through axe; a page with neither or both forms.
+**Red first**: with the fixture's `withStackedBelow` removed, `TableStackedModernIT` and `TableStackedTablerIT` ran 32 tests, 8 failures and 14 errors (the 400 field check, selection, menu, axe, resize and the clipping
+and toggle controls, which need the records); green with it. The 400 screenshots in `React4J/docs/tables/` now show the stacked records with the menu open on pump 3.
+
 ### Structure lint dogfood (plan-372 slice K10d)
 
 `SectionFixtureLintChecks` (package `org.omnaest.react4j.sectionlint`, plain surefire, no browser; abstract, so surefire does not run it itself) fetches the real

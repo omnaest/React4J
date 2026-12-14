@@ -17,6 +17,8 @@ export interface TableOptions {
     density?: string;
     hover?: boolean;
     striped?: boolean;
+    /** The enum name of the breakpoint below which rows reflow into stacked records (absent: never). */
+    stackedBelow?: string;
 }
 
 export interface TableRow {
@@ -72,6 +74,10 @@ export class Table extends React.Component<Props, {}> {
     public static TYPE: string = "TABLE";
 
     public render(): JSX.Element {
+        const stackedBelow = this.props.node?.options?.stackedBelow;
+        if (stackedBelow) {
+            return <StackedTable node={this.props.node} breakpoint={stackedBelow} />;
+        }
         const tableSizeClassNameSuffix = this.props.node?.options?.size ? "-" + this.props.node?.options?.size : "";
         return this.props.node?.options?.responsive ? (
             <div className={"table-responsive" + tableSizeClassNameSuffix}>
@@ -119,4 +125,87 @@ export class Table extends React.Component<Props, {}> {
             </table>
         );
     }
+}
+
+/** Bootstrap's breakpoint infixes by the server's `GridContainer.Breakpoint` name, the ONE total mapping (an unknown name gives undefined and the table form). */
+const BREAKPOINT_TOKEN: { [breakpoint: string]: string } = { SM: "sm", MD: "md", LG: "lg", XL: "xl", XXL: "xxl" };
+
+/** Bootstrap 5's documented breakpoint widths, used only when the served sheet does not define `--bs-breakpoint-<bp>`. */
+const BREAKPOINT_FALLBACK_PX: { [token: string]: number } = { sm: 576, md: 768, lg: 992, xl: 1200, xxl: 1400 };
+
+/**
+ * The width in px from which the table form shows. Read from the served sheet's `--bs-breakpoint-<bp>` custom property (so a themed sheet that moves a
+ * breakpoint is followed), else Bootstrap's documented value. Undefined for an unknown breakpoint name.
+ */
+export function stackedBelowWidth(breakpoint: string): { px: number; source: "sheet" | "fallback" } | undefined {
+    const token = BREAKPOINT_TOKEN[breakpoint];
+    if (!token) {
+        return undefined;
+    }
+    const raw = typeof document !== "undefined" && typeof getComputedStyle === "function"
+        ? getComputedStyle(document.documentElement).getPropertyValue("--bs-breakpoint-" + token).trim()
+        : "";
+    const match = /^(\d+(?:\.\d+)?)px$/.exec(raw);
+    return match ? { px: parseFloat(match[1]), source: "sheet" } : { px: BREAKPOINT_FALLBACK_PX[token], source: "fallback" };
+}
+
+/** True while the viewport is at or above the breakpoint. Without `matchMedia` (a test renderer, a very old browser) the table form is the answer. */
+function useTableFormShows(breakpoint: string): boolean {
+    const width = stackedBelowWidth(breakpoint);
+    const query = width ? "(min-width: " + width.px + "px)" : undefined;
+    const hasMatchMedia = typeof window !== "undefined" && typeof window.matchMedia === "function";
+    const [shows, setShows] = React.useState<boolean>(() => (query && hasMatchMedia ? window.matchMedia(query).matches : true));
+    React.useEffect(() => {
+        if (!query || !hasMatchMedia) {
+            setShows(true);
+            return undefined;
+        }
+        const list = window.matchMedia(query);
+        const onChange = () => setShows(list.matches);
+        onChange();
+        if (list.addEventListener) {
+            list.addEventListener("change", onChange);
+            return () => list.removeEventListener("change", onChange);
+        }
+        list.addListener(onChange);
+        return () => list.removeListener(onChange);
+    }, [query, hasMatchMedia]);
+    return shows;
+}
+
+/**
+ * A table that reflows (plan-372 K3d). ONE DOM at a time: the table at and above the breakpoint, below it `div[role=list]` with one `div[role=listitem]`
+ * record per row, each holding a `dl.row` of `dt` (the column title) and `dd` (the cell) pairs in column order, so no field is dropped and no id or handler
+ * exists twice. The row menu sits at the top right of its record; a selected row keeps `fw-semibold` and `aria-current` and gets the tint.
+ */
+function StackedTable(props: { node: TableNode; breakpoint: string }): JSX.Element {
+    const tableForm = useTableFormShows(props.breakpoint);
+    const node = props.node;
+    if (tableForm) {
+        const options = { ...node.options!, stackedBelow: undefined };
+        return <Table node={{ ...node, options }} />;
+    }
+    return (
+        <div role="list">
+            {
+                node.rows.map((row, index) => (
+                    <div key={index}
+                         className={"react4j-table-record border-bottom py-2 d-flex align-items-start gap-2" + (row.selected ? " bg-body-tertiary fw-semibold" : "")}
+                         role="listitem" aria-current={row.selected ? "true" : undefined}>
+                        <dl className="row gx-2 mb-0 flex-grow-1">
+                            {
+                                row.cells.map((cell, cellIndex) => (
+                                    <React.Fragment key={cellIndex}>
+                                        <dt className="col-5 text-body-secondary fw-normal">{I18nRenderer.render(node.columnTitles[cellIndex])}</dt>
+                                        <dd className="col-7 mb-1 text-break">{Renderer.render(cell.content)}</dd>
+                                    </React.Fragment>
+                                ))
+                            }
+                        </dl>
+                        {row.actions ? <div className="flex-shrink-0">{Renderer.render(row.actions)}</div> : null}
+                    </div>
+                ))
+            }
+        </div>
+    );
 }

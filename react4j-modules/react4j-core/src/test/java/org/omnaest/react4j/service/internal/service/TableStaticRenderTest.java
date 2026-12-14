@@ -81,6 +81,20 @@ public class TableStaticRenderTest
     }
 
     /**
+     * plan-372 K3d: the reflow is a browser decision (matchMedia); a static page has no media queries, so a table that asks for it renders the default table form, byte for
+     * byte, for every breakpoint.
+     */
+    @Test
+    public void testStackedBelowDoesNotChangeTheStaticOutput() throws Exception
+    {
+        String expected = this.render(this.tableWith(table -> table));
+        for (org.omnaest.react4j.domain.GridContainer.Breakpoint breakpoint : org.omnaest.react4j.domain.GridContainer.Breakpoint.values())
+        {
+            assertEquals(expected, this.render(this.tableWith(table -> table.withStackedBelow(breakpoint))), "static output for " + breakpoint);
+        }
+    }
+
+    /**
      * Table.tsx lines 32-34: a table with a size (and the default responsiveness) is wrapped in {@code div.table-responsive-<size>}.
      */
     @Test

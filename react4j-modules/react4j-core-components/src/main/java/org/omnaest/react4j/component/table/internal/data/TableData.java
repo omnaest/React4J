@@ -17,20 +17,22 @@ import lombok.Singular;
 public class TableData
 {
     @Default
-    private List<I18nText> columnTitles = Collections.emptyList();
+    private List<I18nText>                                      columnTitles = Collections.emptyList();
 
     @Singular("addRow")
-    private List<RowImpl>  rows;
+    private List<RowImpl>                                       rows;
 
     @Default
-    private boolean        responsive   = true;
+    private boolean                                             responsive   = true;
 
     @Default
-    private String         size         = "";
+    private String                                              size         = "";
 
-    private Table.Density  density;
+    private Table.Density                                       density;
 
-    private boolean        hover;
+    private boolean                                             hover;
 
-    private boolean        striped;
+    private boolean                                             striped;
+
+    private org.omnaest.react4j.domain.GridContainer.Breakpoint stackedBelow;
 }

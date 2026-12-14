@@ -82,6 +82,11 @@ public class TableNode extends AbstractNode
         @JsonProperty
         @JsonInclude(JsonInclude.Include.NON_NULL)
         private Boolean striped;
+
+        /** The enum name of the breakpoint below which the rows reflow into stacked records (plan-372 K3d); absent for a table that never asked. */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private String  stackedBelow;
     }
 
     public static class RowNode extends AbstractNode

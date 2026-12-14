@@ -127,6 +127,10 @@ final class RendererFieldParityClassification
                              + "a cell is no breakpoint span, so honouring them would add wrappers around every cell of every grid. Pinned by "
                              + "GridContainerStaticRenderTest#testBreakpointSpansAndHiddenBelowDoNotChangeTheStaticOutput",
                    "GridContainerNode.CellNode#spans", "GridContainerNode.CellNode#hiddenBelow");
+        structural(declared, "documented structural difference of the static render, not a missing field (plan-372 K3d): Table#withStackedBelow javadoc. The reflow is chosen by "
+                             + "the viewport width through window.matchMedia in the client, and a static HTML page has no media queries and no script, so the static render "
+                             + "always writes the table form. Pinned by TableStaticRenderTest#testStackedBelowDoesNotChangeTheStaticOutput",
+                   "TableNode.OptionsNode#stackedBelow");
         structural(declared, "documented structural difference of the static render, not a missing field: ScrollbarContainer#scrollToBottomOnUpdate javadoc. "
                              + "Scrolling is client side script and a static render is a single snapshot without script",
                    "ScrollbarContainerNode#scrollToBottomOnUpdate");
