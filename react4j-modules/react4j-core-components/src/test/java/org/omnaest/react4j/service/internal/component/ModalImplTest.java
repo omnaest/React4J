@@ -13,6 +13,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,8 @@ import org.omnaest.react4j.domain.EventHandler;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.Modal.Size;
 import org.omnaest.react4j.domain.UIComponent;
+import org.omnaest.react4j.domain.i18n.I18nText;
+import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Node;
 import org.omnaest.react4j.domain.rendering.UIComponentRenderer;
 import org.omnaest.react4j.domain.rendering.UIComponentRenderer.EventHandlerRegistrationSupport;
@@ -82,6 +85,48 @@ public class ModalImplTest
         assertTrue(((ModalNode) node).isCentered());
         assertTrue(((ModalNode) node).isVisible());
         assertTrue(((ModalNode) node).isFullscreen());
+    }
+
+    private ComponentContext newContextResolvingToSourceText()
+    {
+        LocalizedTextResolverService resolver = mock(LocalizedTextResolverService.class);
+        when(resolver.apply(any(I18nText.class), any(Location.class))).thenAnswer(invocation -> new I18nTextValue(Map.of(LocalizedTextResolverService.DEFAULT_LOCALE_KEY,
+                                                                                                                         invocation.<I18nText>getArgument(0)
+                                                                                                                                   .getDefaultText())));
+        ComponentContext context = mock(ComponentContext.class);
+        when(context.getTextResolver()).thenReturn(resolver);
+        return context;
+    }
+
+    /** kanban b7766818: a modal without a title is named by the framework label "Dialog" */
+    @Test
+    public void testAnUntitledModalCarriesTheFrameworkLabelDialogAsItsAccessibleName()
+    {
+        ModalImpl modal = new ModalImpl(this.newContextResolvingToSourceText());
+
+        ModalNode node = (ModalNode) modal.asRenderer()
+                                          .render(mock(RenderingProcessor.class), mock(Location.class), Optional.empty());
+
+        assertNotNull(node.getDialogLabel());
+        assertEquals("Dialog", node.getDialogLabel()
+                                   .getLocaleToText()
+                                   .get(LocalizedTextResolverService.DEFAULT_LOCALE_KEY));
+    }
+
+    /** kanban b7766818: a titled modal is named by its title, so its node carries no label and its JSON is unchanged (criterion 2b) */
+    @Test
+    public void testATitledModalCarriesNoDialogLabelAndNoKeyInItsJson() throws Exception
+    {
+        ModalImpl modal = new ModalImpl(this.newContextResolvingToSourceText());
+        modal.withTitle("Delete Pump 3?");
+
+        ModalNode node = (ModalNode) modal.asRenderer()
+                                          .render(mock(RenderingProcessor.class), mock(Location.class), Optional.empty());
+
+        assertNull(node.getDialogLabel());
+        assertFalse(new com.fasterxml.jackson.databind.ObjectMapper().disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
+                                                                     .writeValueAsString(node)
+                                                                     .contains("dialogLabel"));
     }
 
     @Test

@@ -42,6 +42,7 @@ import com.microsoft.playwright.options.WaitForSelectorState;
  * ticked; ticked, it removes the pump and shows a note naming it.</li>
  * <li>The empty state with its action once every pump is gone.</li>
  * <li>Keyboard: the link, then the row menu, then the next link, in that order; the menu opens with Enter.</li>
+ * <li>Every open dialog is named by its title (kanban b7766818: {@code aria-labelledby} resolves, axe finds no {@code aria-dialog-name}).</li>
  * <li>Ids unique, nothing scrolls sideways at 400, axe finds no critical violation and no serious {@code color-contrast}, the structure lint and the context
  * id lint are clean.</li>
  * </ul>
@@ -619,6 +620,46 @@ abstract class CrudListTemplateChecks extends ThemeBrowserSupport
         assertEquals(List.of(), failures);
     }
 
+    /**
+     * Kanban b7766818: every open Modal is named. The dialog of the editor and of the delete confirmation carries {@code aria-labelledby} pointing at exactly one
+     * element, its title, and axe finds no {@code aria-dialog-name} violation. Negative control: with the attribute removed from the open dialog the same axe
+     * run reports the violation, so the check can fail.
+     */
+    @Test
+    public void testEveryOpenDialogIsNamedByItsTitleAndAxeFindsNoDialogNameViolation() throws IOException
+    {
+        for (String mode : this.colorModes())
+        {
+            this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+            this.applyColorMode(mode);
+
+            this.pump("Pump 1")
+                .click();
+            Locator editor = this.dialogTitled(String.format(CrudListTemplate.EDIT_TITLE, "Pump 1"));
+            assertEquals(List.of(), this.dialogNameViolations(editor, String.format(CrudListTemplate.EDIT_TITLE, "Pump 1")), "editor, mode " + mode);
+            assertEquals(List.of(), this.axeDialogNameViolations(), "axe on the open editor, mode " + mode);
+            this.page.keyboard()
+                     .press("Escape");
+            this.closed();
+
+            this.openDelete("Pump 1");
+            Locator confirmation = this.dialogTitled(String.format(CrudListTemplate.DELETE_TITLE, "Pump 1"));
+            assertEquals(List.of(), this.dialogNameViolations(confirmation, String.format(CrudListTemplate.DELETE_TITLE, "Pump 1")), "delete dialog, mode " + mode);
+            assertEquals(List.of(), this.axeDialogNameViolations(), "axe on the open delete dialog, mode " + mode);
+
+            // negative control: an unnamed dialog is reported by both probes
+            confirmation.evaluate("dialog => dialog.removeAttribute('aria-labelledby')");
+            assertFalse(this.dialogNameViolations(confirmation, String.format(CrudListTemplate.DELETE_TITLE, "Pump 1"))
+                            .isEmpty(),
+                        "a dialog without aria-labelledby must be reported");
+            assertFalse(this.axeDialogNameViolations()
+                            .isEmpty(),
+                        "axe must report aria-dialog-name for a dialog without a name");
+            this.page.keyboard()
+                     .press("Escape");
+            this.closed();
+        }
+    }
     @Test
     public void testTheStructureLintAndTheContextIdLintAreCleanOverTheRealUiWithAnEditorOpenAndTheAxeGateCanFail() throws IOException
     {
@@ -753,6 +794,40 @@ abstract class CrudListTemplateChecks extends ThemeBrowserSupport
         return violations;
     }
 
+    /**
+     * The dialog is modal, its {@code aria-labelledby} names exactly one element of the document, and that element's text is the title
+     */
+    @SuppressWarnings("unchecked")
+    private List<String> dialogNameViolations(Locator dialog, String expectedTitle)
+    {
+        Map<String, Object> named = (Map<String, Object>) dialog.evaluate("dialog => { const id = dialog.getAttribute('aria-labelledby');"
+                                                                          + " const targets = id ? document.querySelectorAll('[id=\"' + id + '\"]') : [];"
+                                                                          + " return { id: id, count: targets.length, text: targets.length ? targets[0].textContent.trim() : null,"
+                                                                          + " modal: dialog.getAttribute('aria-modal') }; }");
+        List<String> violations = new ArrayList<>();
+        if (!"true".equals(named.get("modal")))
+        {
+            violations.add("the dialog is not aria-modal: " + named);
+        }
+        if (named.get("id") == null || ((Number) named.get("count")).intValue() != 1)
+        {
+            violations.add("aria-labelledby does not name exactly one element: " + named);
+        }
+        else if (!expectedTitle.equals(named.get("text")))
+        {
+            violations.add("the named element does not hold the title '" + expectedTitle + "': " + named);
+        }
+        return violations;
+    }
+
+    private List<String> axeDialogNameViolations() throws IOException
+    {
+        return this.runAxe()
+                   .stream()
+                   .filter(violation -> "aria-dialog-name".equals(violation.get("id")))
+                   .map(violation -> String.valueOf(violation.get("nodes")))
+                   .toList();
+    }
     private void assertCleanPage(String where)
     {
         assertEquals(List.of(), this.duplicateIds(), "duplicate ids: " + where);
@@ -916,7 +991,7 @@ abstract class CrudListTemplateChecks extends ThemeBrowserSupport
         {
             String impact = String.valueOf(violation.get("impact"));
             String id = String.valueOf(violation.get("id"));
-            boolean blocking = "critical".equals(impact) || ("serious".equals(impact) && "color-contrast".equals(id));
+            boolean blocking = "critical".equals(impact) || ("serious".equals(impact) && "color-contrast".equals(id)) || "aria-dialog-name".equals(id);
             String line = "[" + this.expectedThemeSheet() + ", mode " + mode + ", " + view + "] " + impact + " " + id + " " + violation.get("nodes");
             if (blocking)
             {

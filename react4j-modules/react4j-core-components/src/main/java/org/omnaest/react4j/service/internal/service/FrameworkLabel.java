@@ -75,7 +75,9 @@ public enum FrameworkLabel
     /** The accessible name of a password input's visibility toggle while the password is shown (pressing it hides the password). */
     HIDE_PASSWORD("hidePassword", "Hide password"),
     /** The visually hidden header text of the trailing column of a table whose rows have action menus (Table.Row#withActions). */
-    ROW_ACTIONS("rowActions", "Actions");
+    ROW_ACTIONS("rowActions", "Actions"),
+    /** The accessible name of a Modal that has no title (a titled modal is named by its title). */
+    DIALOG("dialog", "Dialog");
 
     private static final UILocale SOURCE_LOCALE = UILocale.of(Locale.ENGLISH);
 

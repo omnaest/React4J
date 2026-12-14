@@ -36,6 +36,7 @@ import org.omnaest.react4j.domain.rendering.node.NodeRendererRegistry;
 import org.omnaest.react4j.domain.support.UIComponentProvider;
 import org.omnaest.react4j.service.internal.nodes.ModalNode;
 import org.omnaest.react4j.service.internal.nodes.handler.ServerHandler;
+import org.omnaest.react4j.service.internal.service.FrameworkLabel;
 import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService;
 
 public class ModalImpl extends AbstractUIComponentAndContentHolder<Modal> implements Modal
@@ -138,6 +139,7 @@ public class ModalImpl extends AbstractUIComponentAndContentHolder<Modal> implem
             {
                 LocalizedTextResolverService textResolver = ModalImpl.this.getTextResolver();
                 ModalNode node = new ModalNode().setTitle(ModalImpl.this.title != null ? textResolver.apply(ModalImpl.this.title, location) : null)
+                                                .setDialogLabel(ModalImpl.this.title == null ? FrameworkLabel.DIALOG.resolve(textResolver) : null)
                                                 .setContent(renderingProcessor.process(ModalImpl.this.content, location))
                                                 .setFooter(Optional.ofNullable(ModalImpl.this.footer)
                                                                    .map(footer -> renderingProcessor.process(footer, location))

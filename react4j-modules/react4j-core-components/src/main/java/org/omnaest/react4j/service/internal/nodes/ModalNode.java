@@ -19,6 +19,7 @@ import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Handler;
 import org.omnaest.react4j.domain.raw.Node;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class ModalNode extends AbstractNode implements Node
@@ -34,6 +35,14 @@ public class ModalNode extends AbstractNode implements Node
 
     @JsonProperty
     private Node          footer;
+
+    /**
+     * The framework label "Dialog", the accessible name of a modal without a title. Present only for an untitled modal, so the node of a titled one is
+     * unchanged.
+     */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private I18nTextValue dialogLabel;
 
     @JsonProperty
     private boolean       visible;
@@ -86,6 +95,17 @@ public class ModalNode extends AbstractNode implements Node
     public ModalNode setFooter(Node footer)
     {
         this.footer = footer;
+        return this;
+    }
+
+    public I18nTextValue getDialogLabel()
+    {
+        return this.dialogLabel;
+    }
+
+    public ModalNode setDialogLabel(I18nTextValue dialogLabel)
+    {
+        this.dialogLabel = dialogLabel;
         return this;
     }
 

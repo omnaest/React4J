@@ -28,8 +28,10 @@ import org.omnaest.react4j.domain.UIComponentFactory;
 import org.omnaest.react4j.domain.UnsortedList;
 import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 import org.omnaest.react4j.template.CrudListTemplate;
+import org.omnaest.react4j.template.DashboardTemplate;
 import org.omnaest.react4j.template.LoginSetupTemplate;
 import org.omnaest.react4j.template.MasterDetailTemplate;
+import org.omnaest.react4j.template.SettingsTemplate;
 import org.omnaest.react4j.template.Template;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -66,7 +68,7 @@ public class TemplateGalleryUI implements ReactUIProvider
     public static final String                            UNKNOWN_MESSAGE   = "Unknown template: ";
 
     private static final List<UIComponentFactoryFunction> REGISTRY          = List.of(new LoginSetupTemplate(), new MasterDetailTemplate(),
-                                                                                      new CrudListTemplate());
+                                                                                      new CrudListTemplate(), new DashboardTemplate(), new SettingsTemplate());
 
     private final String                                  requestedTemplate;
 

@@ -8,8 +8,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.TemplateGalleryUI;
 import org.omnaest.react4j.template.CrudListTemplate;
+import org.omnaest.react4j.template.DashboardTemplate;
 import org.omnaest.react4j.template.LoginSetupTemplate;
 import org.omnaest.react4j.template.MasterDetailTemplate;
+import org.omnaest.react4j.template.SettingsTemplate;
 import org.omnaest.react4j.template.Template;
 
 import com.microsoft.playwright.Locator;
@@ -39,8 +41,8 @@ abstract class TemplateIndexChecks extends ThemeBrowserSupport
         assertEquals(1, this.page.locator("main")
                                  .count(),
                      "exactly one main landmark");
-        // the three templates written down by name, not read from the registry, so that a template left out of the registry is red (plan-372 K7a1)
-        List<Class<?>> templates = List.of(LoginSetupTemplate.class, MasterDetailTemplate.class, CrudListTemplate.class);
+        // the five templates written down by name, not read from the registry, so that a template left out of the registry is red (plan-372 K7a1)
+        List<Class<?>> templates = List.of(LoginSetupTemplate.class, MasterDetailTemplate.class, CrudListTemplate.class, DashboardTemplate.class, SettingsTemplate.class);
         assertEquals(templates.size(), this.page.locator("main li")
                                                 .count(),
                      "one entry per template");

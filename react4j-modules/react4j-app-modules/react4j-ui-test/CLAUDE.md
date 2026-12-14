@@ -15,7 +15,7 @@ Real, compiled, copyable full-screen layouts built only with the React4J API, fo
 
 - **Where they live.** Package `org.omnaest.react4j.template` in this module's main sources, one class per template. Today:
   `LoginSetupTemplate` (name `login-setup`, the first-time master-password screen; its javadoc says how to adapt it and that the login
-  variant drops the confirmation field), `MasterDetailTemplate` (`master-detail`) and `CrudListTemplate` (`crud-list`, see "Crud-list template"). Screenshots of each template are committed under `React4J/docs/templates/<name>/`.
+  variant drops the confirmation field), `MasterDetailTemplate` (`master-detail`), `CrudListTemplate` (`crud-list`, see "Crud-list template") and `DashboardTemplate` (`dashboard`) and `SettingsTemplate` (`settings`) (see "Dashboard and settings templates"). Screenshots of each template are committed under `React4J/docs/templates/<name>/`.
 - **The marker.** `@Template(name, intent)` (same package, runtime retention) names a template and says in one sentence which screen it is
   the starting point for.
 - **A template is a single Spring-free class rooted in `Page`.** It implements `UIComponentFactoryFunction`, its root component is a
@@ -283,13 +283,39 @@ naming the deleted pump and an `EmptyState` with its own "New pump" action when 
 - **Checks:** `CrudListTemplateChecks` (`CrudListTemplate{Modern,ModernDark,Tabler,TablerDark,Stock}IT`, 16 tests; Modern light also writes the delete dialog screenshot; stock writes none) with `@TestMethodOrder`:
   the pristine page is `@Order(0)`, screenshots `@Order(1)`, the test that deletes every pump through the UI and checks the empty state is `@Order(MAX)`, because the pumps are server state shared by the
   tests of one Spring context (`openAt` closes a leftover dialog with Escape). Screenshots: `React4J/docs/templates/crud-list/`.
-- **Known, printed and not gated:** (1) `aria-dialog-name` (serious) on every `Modal`, a framework gap (kanban b7766818); (2) MODERN light `invalid-feedback` colour contrast in the refusal state, printed as
+- **Known, printed and not gated:** (1) `aria-dialog-name` on every `Modal` was a framework gap (kanban b7766818), closed by K7a2 (see below) and now gating; (2) MODERN light `invalid-feedback` colour contrast in the refusal state, printed as
   `K7a1 REFUSAL-STATE FINDING` (kanban 34bb97a9); (3) `document-title` (the test application's empty title).
 - **LoginSetup additions:** the acknowledgement checkbox, tests for its placement, the refusal and the axe/lint runs, `LoginSetupTemplate{Stock,TablerDark}IT`; screenshots gained `modern-dark-phone`,
   `tabler-dark-desktop`, `tabler-dark-phone`, `tabler-light-phone`.
 - **MasterDetail polish:** Cancel is `Variant.LINK`; the phone back action is a `Button.Style.LINK` at natural width (`MasterDetailsImpl`, see the core-components CLAUDE.md); the screenshot test is `@Order(1)` with
   pristine assertions; `backActionViolations` (width above 0.6 of its cell = stretched, a non-transparent background = filled) is asserted at 400 and has its own negative control.
 - **Template index** now lists three templates (`TemplateIndexChecks`).
+
+## Dashboard and settings templates, and the Modal accessible name (plan-372 slice K7a2, kanban 71a8d92d and b7766818)
+
+`DashboardTemplate` (`@Template(name = "dashboard")`) and `SettingsTemplate` (`@Template(name = "settings")`), both registered in `TemplateGalleryUI`, so `TemplateIndexChecks` now lists five templates. Their checks
+share `TemplateScreenChecks` (the abstract base: open at a width and settle, the sideways-scroll / clipped-element / duplicate-id / dangling-reference probes with their negative controls in `assertProbesCanFail`, axe,
+the stock sheet's dark mode through `data-bs-theme`, the screenshots to `React4J/docs/templates/<name>/`); `DashboardTemplate{Modern,ModernDark,Tabler,TablerDark,Stock}IT` and `SettingsTemplate{...}IT` are the five
+presets of each.
+
+- **Every template IT keeps its root.** The template ITs start with `ROOT_KEPT_PROPERTY` (`ui.cache.duration=86400`; `TemplateScreenChecks.ROOT_KEPT_PROPERTY`, also `CrudListTemplateChecks` and `MasterDetailTemplateChecks`): the
+  served root is a cache element that the server builds again after `ui.cache.duration` (10 seconds by default), building it again re-runs the template's `apply`, and that resets the sample data, the selection and the dialog state
+  a test holds across many seconds. Without it a template IT that holds state for more than 10 seconds flakes (found in K7a1: two of three full runs failed), so the precondition is explicit, not left to the timing. A new template IT
+  that keeps server state across seconds takes it too, and waits on the asserted state, never on a sleep.
+- **`dashboard`:** a `WIDE` page "Pump overview": a SUMMARY section of four `StatTile`s (Pumps, Total flow, Needs attention in the DANGER tone and the only toned tile, Last service; the values are computed from the
+  eight sample pumps), then the section "Pumps" with a COMPACT hover table (`withStackedBelow(MD)`, name links that select the pump and move the detail line in the section subtitle, location, status badge, flow and last
+  service inline; the pump in fault is the selected row, bold on a tint, location and last service `Text.Style.MUTED`), then a NOTE section with one sentence. No filled button. The page sits in one rerendering container (the
+  link changes server state). `DashboardTemplateChecks`: the first section is SUMMARY with the four tiles, the table has all five declared columns visible at 1280 (header and every cell inside the viewport, not clipped) and
+  stacked records with all five fields at 400, the emphasis (one `aria-current` row, weight, muted cells), no filled button, the click moves the selection (last, `@Order(MAX)`), ids, clipping, axe and the two lints.
+- **`settings`:** a `DEFAULT` page "Settings" with one section per group (Profile, Notifications, Security, Delete account), each holding ONE `Form` with its own `withContextKey("settings-<group>-r<revision>")` and
+  `withButtonRow()`: Cancel as `Variant.LINK` first (it raises the group's revision, so the form starts again from the stored values), the primary Save last; on/off settings are `CheckboxType.SWITCH` (the committed API has
+  no other on/off element), choices are drop downs; Save stores only its own group and answers with a `VALID` message. Delete account is acknowledged (bold lead, a checkbox, a `DANGER` button that answers with a validation
+  message until the box is ticked). **The field names carry the key too**, with the same comment citing kanban ab00fd37 as the other templates. `SettingsTemplateChecks`: four sections and four forms, Save last
+  (DOM order and right edge) with a negative control, a context key per form in the real `/ui`, the refusal paths, Cancel, the acknowledgement, and **saving one group changes no other group**, asserted on the values the server
+  renders after a reload (`testSavingOneGroupChangesThatGroupsStoredValuesAndNoOtherGroupsEachGroupInTurn`, `@Order(MAX-1)`; the test that deletes the account is `@Order(MAX)`).
+- **`CrudListTemplateChecks` and the Modal name (kanban b7766818):** `testEveryOpenDialogIsNamedByItsTitleAndAxeFindsNoDialogNameViolation` runs on all five presets: the open editor and delete dialogs have
+  `aria-labelledby` naming exactly one element holding the title, `aria-modal`, and axe finds no `aria-dialog-name`, with a negative control (the attribute removed). `aria-dialog-name` is now a blocking axe finding in this class.
+  The framework change: `Modal.tsx` gives the dialog `aria-labelledby` = the title element's id, derived from the node's location (`modalTitleIdOf(target)`, never a fixed or counted id), and a modal with no title an `aria-label` from the new framework label `DIALOG` (`ModalNode.dialogLabel`, present only for an untitled modal; `Modal` has no static HTML renderer, so the React renderer is the only one). Pinned by `Modal.test.tsx`, `ModalImplTest` and `FrameworkLabelTest`.
 
 ## Skill staleness guard (plan-372 slice E1-G)
 

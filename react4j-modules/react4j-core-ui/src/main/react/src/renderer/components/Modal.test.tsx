@@ -65,3 +65,63 @@ describe("Modal", () => {
         expect(classes).toContain("modal-fullscreen");
     });
 });
+
+describe("Modal accessible name (kanban b7766818)", () => {
+    function getDialogElement(): HTMLElement {
+        const dialog = document.body.querySelector("[role=dialog]");
+        expect(dialog).not.toBeNull();
+        return dialog as HTMLElement;
+    }
+
+    test("a titled modal's dialog is labelled by its title element through an id that resolves", () => {
+        render(<Modal node={createNode({ target: ["root", "modal0"], title: { DEFAULT: "Delete Pump 3?" } })} />);
+
+        const dialog = getDialogElement();
+        const labelledBy = dialog.getAttribute("aria-labelledby");
+        expect(labelledBy).toBeTruthy();
+        const matches = document.body.querySelectorAll('[id="' + labelledBy + '"]');
+        expect(matches).toHaveLength(1);
+        expect((matches[0] as HTMLElement).textContent).toBe("Delete Pump 3?");
+        expect(dialog.getAttribute("aria-label")).toBeNull();
+    });
+
+    test("the title id is derived from the node's location, so two modals at different locations never share it", () => {
+        const first = createNode({ target: ["root", "modal0"], title: { DEFAULT: "One" } });
+        const second = createNode({ target: ["root", "modal1"], title: { DEFAULT: "Two" } });
+        render(<><Modal node={first} /><Modal node={second} /></>);
+
+        const dialogs = Array.from(document.body.querySelectorAll("[role=dialog]"));
+        expect(dialogs).toHaveLength(2);
+        const ids = dialogs.map(dialog => dialog.getAttribute("aria-labelledby"));
+        expect(ids[0]).toBeTruthy();
+        expect(ids[0]).not.toEqual(ids[1]);
+        ids.forEach(id => expect(document.body.querySelectorAll('[id="' + id + '"]')).toHaveLength(1));
+    });
+
+    test("the same location gives the same id again (it is derived, not counted)", () => {
+        const node = createNode({ target: ["root", "modal7"], title: { DEFAULT: "Stable" } });
+        const first = render(<Modal node={node} />);
+        const id = getDialogElement().getAttribute("aria-labelledby");
+        expect(id).toBeTruthy();
+        first.unmount();
+        render(<Modal node={node} />);
+        expect(getDialogElement().getAttribute("aria-labelledby")).toEqual(id);
+    });
+
+    test("a modal without a title carries an aria-label from the framework label and no aria-labelledby", () => {
+        render(<Modal node={createNode({ target: ["root", "modal2"], title: { DEFAULT: "" }, dialogLabel: { DEFAULT: "Dialogfenster" } })} />);
+
+        const dialog = getDialogElement();
+        expect(dialog.getAttribute("aria-label")).toBe("Dialogfenster");
+        expect(dialog.getAttribute("aria-labelledby")).toBeNull();
+    });
+
+    test("a modal without a title and from a server that sends no label falls back to the English source text", () => {
+        render(<Modal node={createNode({ target: ["root", "modal3"], title: undefined as any })} />);
+
+        const dialog = getDialogElement();
+        expect(dialog.getAttribute("aria-label")).toBe("Dialog");
+        expect(dialog.getAttribute("aria-labelledby")).toBeNull();
+    });
+});
+
