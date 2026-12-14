@@ -26,9 +26,12 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.apache.commons.lang3.StringUtils;
 import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.component.table.internal.data.TableData;
 import org.omnaest.react4j.component.table.internal.renderer.TableRendererImpl;
+import org.omnaest.react4j.domain.Dropdown;
+import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.UIComponentFactory;
 import org.omnaest.react4j.domain.rendering.UIComponentRenderer;
@@ -37,6 +40,7 @@ import org.omnaest.react4j.domain.support.UIComponentProvider;
 import org.omnaest.react4j.service.internal.component.AbstractUIComponentWithSubComponents;
 import org.omnaest.react4j.service.internal.component.AbstractUIContentHolder;
 import org.omnaest.react4j.service.internal.component.ComponentContext;
+import org.omnaest.react4j.service.internal.component.DropdownImpl;
 import org.omnaest.utils.ClassUtils;
 import org.omnaest.utils.ListUtils;
 
@@ -79,6 +83,27 @@ public class TableImpl extends AbstractUIComponentWithSubComponents<Table> imple
     }
 
     @Override
+    public Table withDensity(Density density)
+    {
+        this.data.density(density);
+        return this;
+    }
+
+    @Override
+    public Table withHover(boolean hover)
+    {
+        this.data.hover(hover);
+        return this;
+    }
+
+    @Override
+    public Table withStriped(boolean striped)
+    {
+        this.data.striped(striped);
+        return this;
+    }
+
+    @Override
     public Table withColumnTitles(String... titles)
     {
         return this.withColumnTitles(Arrays.asList(titles));
@@ -107,7 +132,7 @@ public class TableImpl extends AbstractUIComponentWithSubComponents<Table> imple
     @Override
     public Table addRow(Consumer<Row> rowConsumer)
     {
-        RowImpl row = new RowImpl(this.getUiComponentFactory());
+        RowImpl row = new RowImpl(this.context);
         rowConsumer.accept(row);
         this.data.addRow(row);
         return this;
@@ -184,12 +209,42 @@ public class TableImpl extends AbstractUIComponentWithSubComponents<Table> imple
 
     public static class RowImpl implements Row
     {
-        private UIComponentFactory uiComponentFactory;
-        private List<CellImpl>     cells = new ArrayList<>();
+        private final ComponentContext context;
+        private UIComponentFactory     uiComponentFactory;
+        private List<CellImpl>         cells = new ArrayList<>();
+        private DropdownImpl           actions;
 
-        public RowImpl(UIComponentFactory uiComponentFactory)
+        public RowImpl(ComponentContext context)
         {
-            this.uiComponentFactory = uiComponentFactory;
+            this.context = context;
+            this.uiComponentFactory = context.getUiComponentFactory();
+        }
+
+        @Override
+        public Row withActions(String ariaLabel, Consumer<Dropdown> menu)
+        {
+            if (StringUtils.isBlank(ariaLabel))
+            {
+                throw new IllegalArgumentException("Table.Row#withActions(ariaLabel, menu): the toggle of the row actions shows no text, so the aria label must be given and not blank");
+            }
+            DropdownImpl dropdown = new DropdownImpl(this.context);
+            dropdown.withIcon(StandardIcon.MORE)
+                    .withAriaLabel(ariaLabel);
+            dropdown.asRowActionsToggle();
+            if (menu != null)
+            {
+                menu.accept(dropdown);
+            }
+            this.actions = dropdown;
+            return this;
+        }
+
+        /**
+         * @return the action menu of this row, or {@code null} when it has none
+         */
+        public DropdownImpl getActions()
+        {
+            return this.actions;
         }
 
         @Override

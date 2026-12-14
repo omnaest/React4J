@@ -133,4 +133,105 @@ public class TableStaticRenderTest
     {
         assertEquals(this.render(this.tableWith(table -> table)), this.render(this.tableWith(table -> table.withResponsiveness(true))));
     }
+
+    // ---- plan-372 K2: the options and the row actions, on the static renderer (the unset output is pinned above, before the options existed)
+
+    private static final String HEAD_OPEN = "<table class=\"table";
+
+    /**
+     * Density, hover and striped add their classes INSIDE the class attribute of the table, in the order the client writes them (Table.tsx tableClassName).
+     */
+    @Test
+    public void testDensityHoverAndStripedAddTheirClassesInsideTheClassAttribute() throws Exception
+    {
+        assertTrue(this.render(this.tableWith(table -> table.withDensity(Table.Density.COMPACT)))
+                       .startsWith(HEAD_OPEN + " table-sm\">"));
+        assertTrue(this.render(this.tableWith(table -> table.withHover(true)))
+                       .startsWith(HEAD_OPEN + " table-hover\">"));
+        assertTrue(this.render(this.tableWith(table -> table.withStriped(true)))
+                       .startsWith(HEAD_OPEN + " table-striped\">"));
+        assertTrue(this.render(this.tableWith(table -> table.withDensity(Table.Density.COMPACT)
+                                                            .withHover(true)
+                                                            .withStriped(true)))
+                       .startsWith(HEAD_OPEN + " table-sm table-hover table-striped\">"));
+    }
+
+    /**
+     * REGULAR, null and false add nothing: the output equals the default one, byte for byte.
+     */
+    @Test
+    public void testRegularDensityNullAndFalseFlagsRenderTheDefaultOutput() throws Exception
+    {
+        String plain = this.render(this.tableWith(table -> table));
+
+        assertEquals(plain, this.render(this.tableWith(table -> table.withDensity(Table.Density.REGULAR)
+                                                                     .withHover(false)
+                                                                     .withStriped(false))));
+        assertEquals(plain, this.render(this.tableWith(table -> table.withDensity(null))));
+    }
+
+    /**
+     * Changing only the options leaves the rows and header exactly as they are: the two templates differ in the class attribute only.
+     */
+    @Test
+    public void testAnOptionTableDiffersFromTheDefaultInTheClassAttributeOnly() throws Exception
+    {
+        String plain = this.render(this.tableWith(table -> table));
+
+        assertEquals(this.withoutIndentation(plain).replace("<table class=\"table\">", "<table class=\"table table-sm table-hover\">"),
+                     this.withoutIndentation(this.render(this.tableWith(table -> table.withDensity(Table.Density.COMPACT)
+                                                                                      .withHover(true)))));
+    }
+
+    /** The second template indents the list lines as written; the default template has always had its first list item indented one level too far. */
+    private String withoutIndentation(String html)
+    {
+        return html.replaceAll(">\\s+<", "><");
+    }
+
+    private ReactUIServiceImpl actionTable(boolean secondRowHasActions)
+    {
+        ReactUIServiceImpl uiService = this.newUiService();
+        uiService.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newTable()
+                                                                                              .withColumnTitles("Col")
+                                                                                              .addRow(row -> row.addCellContent(f -> f.newText()
+                                                                                                                                      .addText("one"))
+                                                                                                                .withActions("Actions for \"one\"",
+                                                                                                                             menu -> menu.addItem(item -> item.withText("Edit"))))
+                                                                                              .addRow(row ->
+                                                                                              {
+                                                                                                  row.addCellContent(f -> f.newText()
+                                                                                                                           .addText("two"));
+                                                                                                  if (secondRowHasActions)
+                                                                                                  {
+                                                                                                      row.withActions("Actions for two", menu -> menu.addItem(item -> item.withText("Edit")));
+                                                                                                  }
+                                                                                              })));
+        return uiService;
+    }
+
+    /**
+     * Complete markup of a table with row actions: a visually hidden header cell, a text-end cell with the icon-only toggle (named by the caller, without the
+     * menu) per row, and an EMPTY trailing cell for a row that has none.
+     */
+    @Test
+    public void testRowActionsRenderAHiddenHeaderAToggleCellAndAnEmptyCellForARowWithoutActions() throws Exception
+    {
+        assertEquals("<table class=\"table\">\n\t<thead>\n\t\t<tr>\n\t\t\t<th scope=\"col\">Col</th>\n\t\t\t<th scope=\"col\"><span class=\"visually-hidden\">Actions</span></th>\n"
+                     + "\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t<tr>\n\t\t\t<td><span>one</span></td>\n"
+                     + "\t\t\t<td class=\"text-end\"><button type=\"button\" class=\"btn btn-outline-secondary btn-sm\" aria-label=\"Actions for &quot;one&quot;\">"
+                     + "<i class=\"fas fa-ellipsis-v react4j-row-actions-glyph\" aria-hidden=\"true\"></i></button></td>\n\t\t</tr>\n"
+                     + "\t\t<tr>\n\t\t\t<td><span>two</span></td>\n\t\t\t<td class=\"text-end\"></td>\n\t\t</tr>\n\t</tbody>\n</table>",
+                     this.render(this.actionTable(false)));
+    }
+
+    @Test
+    public void testTheStaticRenderShowsOneToggleCellPerRowThatAskedAndNeverTheMenu() throws Exception
+    {
+        String html = this.render(this.actionTable(true));
+
+        assertEquals(2, html.split("<button type=\"button\"", -1).length - 1);
+        assertFalse(html.contains("dropdown-menu"), html);
+        assertFalse(html.contains("Edit"), "the static render has no menu, so no item: " + html);
+    }
 }

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import org.omnaest.react4j.component.page.Page;
+import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.component.table.Table.TableSize;
 import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
@@ -471,6 +472,49 @@ final class RendererFieldParityCases
                                              .addRowTextContent(List.of("zqcell"))
                                              .withSize(TableSize.SMALL)
                                              .withDisabledResponsiveness()));
+        // --- plan-372 K2: the options of Table and the row action menu (the static render shows the toggle cell, without the menu)
+        cases.add(selector("TableNode.OptionsNode#density", "table.table-sm", //
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))
+                                             .withDensity(Table.Density.COMPACT),
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))));
+        cases.add(selector("TableNode.OptionsNode#hover", "table.table-hover", //
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))
+                                             .withHover(true),
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))));
+        cases.add(selector("TableNode.OptionsNode#striped", "table.table-striped", //
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))
+                                             .withStriped(true),
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))));
+        cases.add(selector("TableNode.RowNode#actions", "td.text-end button.btn-outline-secondary.btn-sm", //
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRow(row -> row.addCellContent(f -> f.newText()
+                                                                                     .addText("zqcell"))
+                                                               .withActions("zqactions", menu -> menu.addItem(item -> item.withText("zqedit")))),
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))));
+        cases.add(selector("TableNode#rowActionsLabel", "th > span.visually-hidden", //
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRow(row -> row.addCellContent(f -> f.newText()
+                                                                                     .addText("zqcell"))
+                                                               .withActions("zqactions", menu -> menu.addItem(item -> item.withText("zqedit")))),
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))));
         cases.add(selector("AnkerNode#title", "a[title=\"zqankertitle\"]", //
                            factory -> factory.newAnker()
                                              .withLink("zqanker")

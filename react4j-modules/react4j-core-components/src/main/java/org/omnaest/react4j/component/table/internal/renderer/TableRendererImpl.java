@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.apache.commons.text.StringEscapeUtils;
+import org.omnaest.react4j.component.table.Table.Density;
 import org.omnaest.react4j.component.table.internal.TableImpl.CellImpl;
 import org.omnaest.react4j.component.table.internal.TableImpl.RowImpl;
 import org.omnaest.react4j.component.table.internal.data.TableData;
@@ -22,6 +23,10 @@ import org.omnaest.react4j.domain.rendering.node.NodeRenderType;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderer;
 import org.omnaest.react4j.domain.rendering.node.NodeRendererRegistry;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderingProcessor;
+import org.omnaest.react4j.service.internal.component.DropdownImpl;
+import org.omnaest.react4j.service.internal.component.IconMarkup;
+import org.omnaest.react4j.service.internal.nodes.DropdownNode;
+import org.omnaest.react4j.service.internal.service.FrameworkLabel;
 import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService;
 import org.omnaest.utils.MapperUtils;
 import org.omnaest.utils.element.bi.BiElement;
@@ -47,11 +52,15 @@ public class TableRendererImpl implements UIComponentRenderer
     public Node render(RenderingProcessor renderingProcessor, Location location, Optional<Data> persistenceData)
     {
         return TableNode.builder()
+                        .rowActionsLabel(this.data.getRows()
+                                                  .stream()
+                                                  .anyMatch(row -> row.getActions() != null) ? FrameworkLabel.ROW_ACTIONS.resolve(this.textResolver) : null)
                         .columnTitles(this.textResolver.apply(this.data.getColumnTitles(), location))
                         .rows(this.data.getRows()
                                        .stream()
                                        .map(MapperUtils.withIntCounter())
-                                       .map(rowAndIndex -> new TableNode.RowNode().setCells(rowAndIndex.getFirst()
+                                       .map(rowAndIndex -> new TableNode.RowNode().setActions(this.renderActions(renderingProcessor, location, rowAndIndex))
+                                                                                  .setCells(rowAndIndex.getFirst()
                                                                                                        .getCells()
                                                                                                        .stream()
                                                                                                        .map(MapperUtils.withIntCounter())
@@ -62,8 +71,28 @@ public class TableRendererImpl implements UIComponentRenderer
                         .options(OptionsNode.builder()
                                             .responsive(this.data.isResponsive())
                                             .size(this.data.getSize())
+                                            .density(this.data.getDensity() != null && this.data.getDensity() != Density.REGULAR ? this.data.getDensity()
+                                                                                                                                            .name()
+                                                    : null)
+                                            .hover(this.data.isHover() ? Boolean.TRUE : null)
+                                            .striped(this.data.isStriped() ? Boolean.TRUE : null)
                                             .build())
                         .build();
+    }
+
+    private Node renderActions(RenderingProcessor renderingProcessor, Location location, BiElement<RowImpl, Integer> rowAndIndex)
+    {
+        DropdownImpl actions = rowAndIndex.getFirst()
+                                          .getActions();
+        return actions != null ? renderingProcessor.process(actions, this.createActionsLocation(location, rowAndIndex)) : null;
+    }
+
+    private Location createActionsLocation(Location location, BiElement<RowImpl, Integer> rowAndIndex)
+    {
+        return Optional.ofNullable(location)
+                       .map(iLocation -> iLocation.and("row" + rowAndIndex.getSecond())
+                                                  .and("actions"))
+                       .orElse(null);
     }
 
     private Function<BiElement<CellImpl, Integer>, CellNode> createCellRenderer(RenderingProcessor renderingProcessor, Location location, BiElement<RowImpl, Integer> rowAndIndex)
@@ -93,27 +122,77 @@ public class TableRendererImpl implements UIComponentRenderer
             @Override
             public String render(TableNode node, NodeRenderingProcessor nodeRenderingProcessor)
             {
-                String table = TemplateUtils.builder()
-                                            .useTemplateClassResource(this.getClass(), "/render/templates/html/table.html")
-                                            .add("columns", node.getColumnTitles()
-                                                                .stream()
-                                                                .map(nodeRenderingProcessor::render)
-                                                                .collect(Collectors.toList()))
-                                            .add("rows", node.getRows()
+                String extraClasses = this.resolveExtraClasses(node);
+                boolean hasRowActions = this.hasRowActions(node);
+                // A table that asks for nothing keeps table.html, byte for byte: an FTL tag on its first line changes how FreeMarker strips the list
+                // indentation below it (plan-320 S13 template trap), so the options live in a second template that only the tables that use them reach.
+                String template = extraClasses.isEmpty() && !hasRowActions ? "/render/templates/html/table.html" : "/render/templates/html/table_with_options.html";
+                var builder = TemplateUtils.builder()
+                                           .useTemplateClassResource(this.getClass(), template);
+                if (!extraClasses.isEmpty())
+                {
+                    builder = builder.add("extraClasses", extraClasses);
+                }
+                if (hasRowActions)
+                {
+                    builder = builder.add("rowActionsLabel", Optional.ofNullable(node.getRowActionsLabel())
+                                                                     .map(nodeRenderingProcessor::render)
+                                                                     .orElse(FrameworkLabel.ROW_ACTIONS.sourceText()))
+                                     .add("actionCells", node.getRows()
                                                              .stream()
-                                                             .map(rowNode -> rowNode.getCells()
-                                                                                    .stream()
-                                                                                    .map(CellNode::getContent)
-                                                                                    .map(nodeRenderingProcessor::render)
-                                                                                    .collect(Collectors.toList()))
-                                                             .collect(Collectors.toList()))
-                                            .build()
-                                            .get();
-                // The wrapper is added here and not in the template: an FTL tag before the first text of a template changes how FreeMarker strips the
+                                                             .map(row -> row.getActions() instanceof DropdownNode dropdown ? this.renderToggleCell(dropdown) : "")
+                                                             .collect(Collectors.toList()));
+                }
+                String table = builder.add("columns", node.getColumnTitles()
+                                                          .stream()
+                                                          .map(nodeRenderingProcessor::render)
+                                                          .collect(Collectors.toList()))
+                                      .add("rows", node.getRows()
+                                                       .stream()
+                                                       .map(rowNode -> rowNode.getCells()
+                                                                              .stream()
+                                                                              .map(CellNode::getContent)
+                                                                              .map(nodeRenderingProcessor::render)
+                                                                              .collect(Collectors.toList()))
+                                                       .collect(Collectors.toList()))
+                                      .build()
+                                      .get(); // The wrapper is added here and not in the template: an FTL tag before the first text of a template changes how FreeMarker strips the
                 // indentation of the list lines below it, which would change the whitespace of every existing table (plan-261 policy criterion 2a).
                 return this.resolveResponsiveWrapperClass(node)
                            .map(wrapperClass -> "<div class=\"" + wrapperClass + "\">" + table + "</div>")
                            .orElse(table);
+            }
+
+            /**
+             * The extra classes the options add inside the class attribute: empty for the default options, so the output is unchanged.
+             */
+            private String resolveExtraClasses(TableNode node)
+            {
+                OptionsNode options = node.getOptions();
+                if (options == null)
+                {
+                    return "";
+                }
+                return Stream.of(options.getDensity() != null ? Density.valueOf(options.getDensity())
+                                                                       .toCssClass()
+                        : "", Boolean.TRUE.equals(options.getHover()) ? "table-hover" : "", Boolean.TRUE.equals(options.getStriped()) ? "table-striped" : "")
+                             .filter(token -> !token.isEmpty())
+                             .collect(Collectors.joining(" "));
+            }
+
+            /**
+             * The trailing actions column: a toggle cell per row WITHOUT the menu (the static render has no interaction), present only when a row has actions.
+             */
+            private boolean hasRowActions(TableNode node)
+            {
+                return node.getRows()
+                           .stream()
+                           .anyMatch(row -> row.getActions() != null);
+            }
+            private String renderToggleCell(DropdownNode dropdown)
+            {
+                return "<button type=\"button\" class=\"btn btn-outline-secondary btn-sm\" aria-label=\"" + StringEscapeUtils.escapeHtml4(dropdown.getAriaLabel()) + "\">"
+                       + IconMarkup.decorated(dropdown.getIcon(), "react4j-row-actions-glyph") + "</button>";
             }
 
             /**
@@ -141,17 +220,26 @@ public class TableRendererImpl implements UIComponentRenderer
     @Override
     public Stream<ParentLocationAndComponent> getSubComponents(Location parentLocation)
     {
-        return this.data.getRows()
-                        .stream()
-                        .map(MapperUtils.withIntCounter())
-                        .flatMap(rowAndIndex -> rowAndIndex.getFirst()
-                                                           .getCells()
-                                                           .stream()
-                                                           .map(MapperUtils.withIntCounter())
-                                                           .map(cellAndIndex -> ParentLocationAndComponent.of(this.createCellLocation(parentLocation,
-                                                                                                                                      rowAndIndex,
-                                                                                                                                      cellAndIndex),
-                                                                                                              cellAndIndex.getFirst()
-                                                                                                                          .getContent())));
+        Stream<ParentLocationAndComponent> cells = this.data.getRows()
+                                                            .stream()
+                                                            .map(MapperUtils.withIntCounter())
+                                                            .flatMap(rowAndIndex -> rowAndIndex.getFirst()
+                                                                                               .getCells()
+                                                                                               .stream()
+                                                                                               .map(MapperUtils.withIntCounter())
+                                                                                               .map(cellAndIndex -> ParentLocationAndComponent.of(this.createCellLocation(parentLocation,
+                                                                                                                                                                          rowAndIndex,
+                                                                                                                                                                          cellAndIndex),
+                                                                                                                                                  cellAndIndex.getFirst()
+                                                                                                                                                              .getContent())));
+        Stream<ParentLocationAndComponent> actions = this.data.getRows()
+                                                              .stream()
+                                                              .map(MapperUtils.withIntCounter())
+                                                              .filter(rowAndIndex -> rowAndIndex.getFirst()
+                                                                                                .getActions() != null)
+                                                              .map(rowAndIndex -> ParentLocationAndComponent.of(this.createActionsLocation(parentLocation, rowAndIndex),
+                                                                                                                rowAndIndex.getFirst()
+                                                                                                                           .getActions()));
+        return Stream.concat(cells, actions);
     }
 }

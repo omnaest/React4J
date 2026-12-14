@@ -90,6 +90,20 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
     public static final String                 EMPTY_STATE_ACTION        = "Add pump";
 
     /**
+     * Together with {@link #PROFILE}: serve {@link #tableFixture}, a Pumps section (level 1) holding a COMPACT table of eight pumps with hover and a row action menu
+     * (plan-372 K2), the panel "Pump 3 history" (level 2) with a striped regular table and the group "Last service" (level 3) with a table, so that every level draws
+     * a table on its own surface. The table is wide enough to scroll inside its responsive wrapper at 400px.
+     */
+    public static final String                 TABLE_PROFILE             = "tableFixture";
+    public static final String                 TABLE_PAGE_TITLE          = "Monitoring";
+    public static final String                 TABLE_SECTION_TITLE       = "Pumps";
+    public static final String                 TABLE_PANEL_TITLE         = "Pump 3 history";
+    public static final String                 TABLE_GROUP_TITLE         = "Last service";
+    public static final int                    TABLE_PUMP_COUNT          = 8;
+    public static final String                 TABLE_ACTIONS_LABEL       = "Actions for pump ";
+    public static final java.util.List<String> TABLE_MENU_ITEMS          = java.util.List.of("Edit", "Restart", "Delete");
+
+    /**
      * Together with {@link #PROFILE}: serve {@link #buttonRowFixture}, a narrow sign-in page whose form has two password inputs with a visibility toggle and a
      * button row of two buttons, the second of which marks the first password invalid (plan-372 K4, {@code FormButtonRowChecks}).
      */
@@ -182,6 +196,10 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
         else if (this.environment.acceptsProfiles(Profiles.of(EMPTY_STATE_PROFILE)))
         {
             reactUI.addNewComponent(this::emptyStateFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(TABLE_PROFILE)))
+        {
+            reactUI.addNewComponent(this::tableFixture);
         }
         else
         {
@@ -464,6 +482,56 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
                                                                    .withAction(factory.newButton()
                                                                                       .withName(EMPTY_STATE_ACTION)
                                                                                       .withStyle(Button.Style.PRIMARY))));
+    }
+
+    /**
+     * A monitoring screen: the section "Pumps" holds a compact, hoverable table of eight pumps (six columns, so that it scrolls sideways inside its responsive
+     * wrapper on a phone) whose every row has an action menu (Edit, Restart, a divider, Delete); inside it the panel "Pump 3 history" holds a striped regular
+     * table and the group "Last service" a plain one.
+     */
+    private Page tableFixture(UIComponentFactory factory)
+    {
+        org.omnaest.react4j.component.table.Table pumps = factory.newTable()
+                                                                 .withColumnTitles("Pump", "Location", "Status", "Flow", "Pressure", "Last service")
+                                                                 .withDensity(org.omnaest.react4j.component.table.Table.Density.COMPACT)
+                                                                 .withHover(true);
+        for (int number = 1; number <= TABLE_PUMP_COUNT; number++)
+        {
+            int pump = number;
+            pumps.addRow(row -> row.addCellContent(f -> f.newText()
+                                                         .addText("Pump " + pump))
+                                   .addCellContent(f -> f.newText()
+                                                         .addText("Hall " + (1 + pump % 3)))
+                                   .addCellContent(f -> f.newText()
+                                                         .addText(pump == 3 ? "Needs attention" : "Online"))
+                                   .addCellContent(f -> f.newText()
+                                                         .addText((3 + pump % 4) + "." + pump + " m3/h"))
+                                   .addCellContent(f -> f.newText()
+                                                         .addText("2." + (pump % 10) + " bar"))
+                                   .addCellContent(f -> f.newText()
+                                                         .addText("" + pump + " November 2026"))
+                                   .withActions(TABLE_ACTIONS_LABEL + pump, menu -> menu.addItem(item -> item.withText(TABLE_MENU_ITEMS.get(0)))
+                                                                                        .addItem(item -> item.withText(TABLE_MENU_ITEMS.get(1)))
+                                                                                        .addDivider()
+                                                                                        .addItem(item -> item.withText(TABLE_MENU_ITEMS.get(2)))));
+        }
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle(TABLE_PAGE_TITLE)
+                      .addSection(section -> section.withTitle(TABLE_SECTION_TITLE)
+                                                    .addContent(pumps)
+                                                    .addSection(panel -> panel.withTitle(TABLE_PANEL_TITLE)
+                                                                              .addContent(factory.newTable()
+                                                                                                 .withColumnTitles("Date", "Event")
+                                                                                                 .withStriped(true)
+                                                                                                 .addRowTextContent(java.util.List.of("2 March 2026", "Filter changed"))
+                                                                                                 .addRowTextContent(java.util.List.of("2 June 2026", "Pressure checked"))
+                                                                                                 .addRowTextContent(java.util.List.of("2 November 2026", "Seal replaced")))
+                                                                              .addSection(group -> group.withTitle(TABLE_GROUP_TITLE)
+                                                                                                        .addContent(factory.newTable()
+                                                                                                                           .withColumnTitles("Item", "Result")
+                                                                                                                           .addRowTextContent(java.util.List.of("Seal", "Replaced"))
+                                                                                                                           .addRowTextContent(java.util.List.of("Filter", "Clean"))))));
     }
 
     private org.omnaest.react4j.component.table.Table table(UIComponentFactory factory)

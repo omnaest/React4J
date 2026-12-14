@@ -5,6 +5,19 @@ import { RenderingSupportContext } from "../support/RenderingSupportContext";
 import { Handler, HandlerFactory } from "../handler/Handler";
 import { I18nRenderer, I18nTextValue } from "./I18nText";
 import { Dropdown as BSDropdown } from "react-bootstrap";
+import Anchor from "@restart/ui/Anchor";
+
+/**
+ * The element of an ordinary dropdown item: react-bootstrap's own default (the restart-ui Anchor, which is a link or, without a real href, an element with role=button),
+ * without the ria-selected that react-bootstrap writes on it for the active state. ria-selected is not allowed on role=button, which axe reports as
+ * aria-allowed-attr (critical, defect 8fbafc2a) on every open dropdown menu. The active state stays visible (the item's ctive class is react-bootstrap's, from the
+ * same prop) and is announced with ria-current, a global attribute that every role allows.
+ */
+const DropdownItemElement = React.forwardRef<HTMLAnchorElement, any>(function DropdownItemElement(props, ref) {
+    const { "aria-selected": selected, ...rest } = props;
+    const active = selected === true || selected === "true";
+    return <Anchor ref={ref} {...rest} aria-current={active ? "true" : undefined} />;
+});
 
 export interface DropdownItemNode {
     kind: string;
@@ -31,6 +44,7 @@ export function renderDropdownItem(item: DropdownItemNode, index: number): JSX.E
                 <RenderingSupportContext.Consumer key={index}>
                     {(renderingSupport: RenderingSupport | undefined) => (
                         <BSDropdown.Item
+                            as={DropdownItemElement}
                             href={item.link || undefined}
                             active={item.active}
                             disabled={item.disabled}

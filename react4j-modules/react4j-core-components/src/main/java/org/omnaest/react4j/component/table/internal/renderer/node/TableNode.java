@@ -21,6 +21,7 @@ import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Node;
 import org.omnaest.react4j.service.internal.nodes.AbstractNode;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.AllArgsConstructor;
@@ -50,6 +51,11 @@ public class TableNode extends AbstractNode
     @JsonProperty
     private OptionsNode         options;
 
+    /** The visually hidden header text of the trailing actions column; present only when at least one row has an action menu. */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private I18nTextValue       rowActionsLabel;
+
     @Data
     @Builder
     public static class OptionsNode
@@ -61,6 +67,21 @@ public class TableNode extends AbstractNode
         @JsonProperty
         @Default
         private boolean responsive = true;
+
+        /** The enum name of a density other than the default; absent for the default. */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private String  density;
+
+        /** 	rue for hover rows; absent otherwise. */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private Boolean hover;
+
+        /** 	rue for striped rows; absent otherwise. */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private Boolean striped;
     }
 
     public static class RowNode extends AbstractNode
@@ -70,6 +91,11 @@ public class TableNode extends AbstractNode
 
         @JsonProperty
         private List<CellNode> cells;
+
+        /** The action menu of the row (a DROPDOWN node); absent for a row without one. */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private Node           actions;
 
         @Override
         public String getType()
@@ -85,6 +111,17 @@ public class TableNode extends AbstractNode
         public RowNode setCells(List<CellNode> cells)
         {
             this.cells = cells;
+            return this;
+        }
+
+        public Node getActions()
+        {
+            return this.actions;
+        }
+
+        public RowNode setActions(Node actions)
+        {
+            this.actions = actions;
             return this;
         }
 

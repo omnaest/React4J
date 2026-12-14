@@ -421,6 +421,22 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   the control's `type` in the browser, never calls the server and never touches the value (see "Form button row and visibility toggle" in
   `react4j-core-ui/CLAUDE.md`). Renderer parity: `Form` has no static renderer, so no parity case applies.
 
+- `Table.withDensity(Table.Density)`, `Table.withHover(boolean)`, `Table.withStriped(boolean)` and `Table.Row.withActions(String ariaLabel, Consumer<Dropdown> menu)`
+  (plan-372 slice K2, kanban `bcd233e2`, section 29). All additive. **Criterion 2b:** `TableNode.OptionsNode` gains `density` (the enum name, absent for `REGULAR` and unset),
+  `hover` and `striped` (`Boolean`, `@JsonInclude(NON_NULL)`, absent unless `true`); `TableNode` gains `rowActionsLabel` and `RowNode` gains `actions`, both NON_NULL and absent
+  when no row asked (`TableImplTest` pins every absence). **Criterion 2a, on both renderers** (the static `TableRendererImpl` and `Table.tsx`): a table that never calls the new
+  methods renders byte-identically (pinned BEFORE the change by `TableStaticRenderTest` and `Table.test.tsx`, complete markup). **Template trap respected by a second
+  template:** `table.html` is untouched (an FTL tag on its line 1 shifts the whitespace of every table), and a table with options or actions renders through
+  `table_with_options.html`. **Criterion 3:** `enum Density { REGULAR, COMPACT }` maps through ONE method, `Density.toCssClass()` (`REGULAR` none, `COMPACT` Bootstrap's `table-sm`),
+  and `DENSITY_CLASS` in `Table.tsx`; both pinned over every member. Criterion 4: no CSS vocabulary on the API. **Row actions:** adds one last cell `td.text-end` with an
+  icon-only Dropdown (MORE icon, the caller's aria label, small outline-secondary toggle) whose menu is filled by the consumer; a header cell `th > span.visually-hidden` with
+  `FrameworkLabel.ROW_ACTIONS` ("Actions"); a row without actions in a table that has some gets an empty trailing cell; a null or blank aria label throws, naming
+  `Table.Row#withActions`. The menu is positioned with popper's `fixed` strategy through the INTERNAL node flag `DropdownNode.rowActions` (set by
+  `DropdownImpl.asRowActionsToggle()`, not public API): `.table-responsive` clips an absolutely positioned menu. The static renderer renders the toggle cell without a menu
+  (a static render has no channel back to `POST /ui/event`). The Dropdown is located under `row<N>/actions` (`TableRendererImpl.createActionsLocation`, used by `render` and
+  `getSubComponents` alike); `TableRowActionsEventSeamEndToEndTest` in `react4j-core` clicks an item through the real `GET /ui` + `POST /ui/event`. Parity cases
+  `TableNode.OptionsNode#density|hover|striped`, `TableNode.RowNode#actions` and `TableNode#rowActionsLabel`, all BOTH.
+
 **Worked rejections** (fail at least one criterion, so each needed - and got - its own option evaluation):
 
 - `Modal.Size.FULLSCREEN` (a new enum member) - fails criterion 3: `toBootstrapToken()` would become

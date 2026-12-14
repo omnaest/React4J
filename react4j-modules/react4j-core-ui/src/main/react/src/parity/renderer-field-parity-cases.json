@@ -5125,6 +5125,522 @@
       }
     },
     {
+      "key" : "TableNode#rowActionsLabel",
+      "classification" : "BOTH",
+      "selector" : "th > span.visually-hidden",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ],
+                    "actions" : {
+                      "target" : null,
+                      "uiContextIds" : [ ],
+                      "uiContextData" : null,
+                      "type" : "DROPDOWN",
+                      "presentation" : "BUTTON",
+                      "title" : null,
+                      "style" : null,
+                      "drop" : null,
+                      "items" : [
+                        {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "DROPDOWN_ITEM",
+                          "kind" : "LINK",
+                          "text" : {
+                            "DEFAULT" : "zqedit",
+                            "en-US" : "zqedit"
+                          },
+                          "link" : null,
+                          "active" : false,
+                          "disabled" : false,
+                          "onClick" : null
+                        }
+                      ],
+                      "icon" : "ellipsis-v",
+                      "ariaLabel" : "zqactions",
+                      "rowActions" : true
+                    }
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true
+                },
+                "rowActionsLabel" : {
+                  "DEFAULT" : "Actions",
+                  "en" : "Actions"
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key" : "TableNode.OptionsNode#density",
+      "classification" : "BOTH",
+      "selector" : "table.table-sm",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true,
+                  "density" : "COMPACT"
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key" : "TableNode.OptionsNode#hover",
+      "classification" : "BOTH",
+      "selector" : "table.table-hover",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true,
+                  "hover" : true
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      }
+    },
+    {
       "key" : "TableNode.OptionsNode#responsive",
       "classification" : "BOTH",
       "selector" : "div.table-responsive-sm",
@@ -5346,6 +5862,361 @@
                 "options" : {
                   "size" : "sm",
                   "responsive" : true
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key" : "TableNode.OptionsNode#striped",
+      "classification" : "BOTH",
+      "selector" : "table.table-striped",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true,
+                  "striped" : true
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key" : "TableNode.RowNode#actions",
+      "classification" : "BOTH",
+      "selector" : "td.text-end button.btn-outline-secondary.btn-sm",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ],
+                    "actions" : {
+                      "target" : null,
+                      "uiContextIds" : [ ],
+                      "uiContextData" : null,
+                      "type" : "DROPDOWN",
+                      "presentation" : "BUTTON",
+                      "title" : null,
+                      "style" : null,
+                      "drop" : null,
+                      "items" : [
+                        {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "DROPDOWN_ITEM",
+                          "kind" : "LINK",
+                          "text" : {
+                            "DEFAULT" : "zqedit",
+                            "en-US" : "zqedit"
+                          },
+                          "link" : null,
+                          "active" : false,
+                          "disabled" : false,
+                          "onClick" : null
+                        }
+                      ],
+                      "icon" : "ellipsis-v",
+                      "ariaLabel" : "zqactions",
+                      "rowActions" : true
+                    }
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true
+                },
+                "rowActionsLabel" : {
+                  "DEFAULT" : "Actions",
+                  "en" : "Actions"
                 }
               }
             ]

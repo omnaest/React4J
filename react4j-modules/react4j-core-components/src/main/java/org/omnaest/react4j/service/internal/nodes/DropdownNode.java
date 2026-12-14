@@ -53,6 +53,22 @@ public class DropdownNode extends AbstractNode implements Node
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String                 ariaLabel;
 
+    /** Internal: true for the action menu of a table row, absent otherwise (see DropdownImpl#asRowActionsToggle). */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean                rowActions;
+
+    public Boolean getRowActions()
+    {
+        return this.rowActions;
+    }
+
+    public DropdownNode setRowActions(Boolean rowActions)
+    {
+        this.rowActions = rowActions;
+        return this;
+    }
+
     public String getIcon()
     {
         return this.icon;

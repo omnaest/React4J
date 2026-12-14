@@ -106,6 +106,7 @@ final class RendererFieldParityClassification
              "CardNode#footer", "CardNode#image", "CardNode#adjust", "CardNode#fullHeight", "CardNode#ariaLabel");
         both(declared, "JumbotronNode#fullWidth", "UnsortedListNode#enableBulletPoints", "GridContainerNode#unlimitedColumns",
              "ScrollbarContainerNode#announcedUpdates", "TableNode.OptionsNode#size", "TableNode.OptionsNode#responsive", "AnkerNode#title");
+        both(declared, "TableNode.OptionsNode#density", "TableNode.OptionsNode#hover", "TableNode.OptionsNode#striped", "TableNode.RowNode#actions", "TableNode#rowActionsLabel");
         both(declared, "StreamingTextNode#text");
         both(declared, "PageNode#title", "PageNode#subtitle", "PageNode#width");
         both(declared, "SectionNode#title", "SectionNode#subtitle", "SectionNode#headingId", "SectionNode#level", "SectionNode#role");

@@ -73,7 +73,9 @@ public enum FrameworkLabel
     /** The accessible name of a password input's visibility toggle while the password is hidden (pressing it shows the password). */
     SHOW_PASSWORD("showPassword", "Show password"),
     /** The accessible name of a password input's visibility toggle while the password is shown (pressing it hides the password). */
-    HIDE_PASSWORD("hidePassword", "Hide password");
+    HIDE_PASSWORD("hidePassword", "Hide password"),
+    /** The visually hidden header text of the trailing column of a table whose rows have action menus (Table.Row#withActions). */
+    ROW_ACTIONS("rowActions", "Actions");
 
     private static final UILocale SOURCE_LOCALE = UILocale.of(Locale.ENGLISH);
 

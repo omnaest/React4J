@@ -1,0 +1,766 @@
+package org.omnaest.react4j.browser.theme;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.imageio.ImageIO;
+
+import org.junit.jupiter.api.Test;
+import org.omnaest.react4j.SectionWalkingSkeletonUI;
+
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ReducedMotion;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
+
+/**
+ * Plan-372 K2 (cards bcd233e2, a64b59c7, 8fbafc2a), the sheet and behaviour guard of the table options ({@code withDensity}, {@code withHover},
+ * {@code withStriped}), of the row action menu ({@code Row.withActions}) and of the table surface inside a Section, in a real browser, on MODERN, TABLER and
+ * stock Bootstrap, light and dark (stock dark through the attribute {@code data-bs-theme}, see {@link #extraColorModes()}), at 1280 and at 400. The fixture is
+ * {@value SectionWalkingSkeletonUI#TABLE_PROFILE} of {@link SectionWalkingSkeletonUI}: a Pumps section whose COMPACT, hoverable table of eight pumps has a row
+ * menu per row, holding a level 2 panel with a striped table and a level 3 group with a table.
+ * <ul>
+ * <li>COMPACT cell padding is smaller than the regular padding of another table of the same page;</li>
+ * <li>the hovered row and a striped row paint a different background than a plain row (pixel of the cell, so a box-shadow tint counts);</li>
+ * <li>the open row menu of the last row is visible, inside the viewport and not clipped by the responsive wrapper (every edge midpoint, {@link OverlayProbes});</li>
+ * <li>the menu opens with Enter and with Space on the toggle, its items are reached with the arrow keys and Escape returns the focus to the toggle;</li>
+ * <li>the table cells inside a level 1, 2 and 3 section equal the surface of the section, and the row rules stay visible;</li>
+ * <li>the eight-row COMPACT table fits a 1280x800 viewport;</li>
+ * <li>the ids are unique per row and every id reference resolves, with a menu open;</li>
+ * <li>axe-core finds no {@code aria-allowed-attr} violation and no critical one over the page with an open menu (the open item used to carry
+ * {@code aria-selected} on {@code role=button}, defect 8fbafc2a); serious findings are printed with their source.</li>
+ * </ul>
+ * Every limb has a negative control in this class (testing P13): the same probe, run on a page made to violate the property, must report it.
+ */
+abstract class TableChecks extends ThemeBrowserSupport
+{
+    static final int            DESKTOP_WIDTH        = 1280;
+    static final int            PHONE_WIDTH          = 400;
+    static final int            VIEWPORT_HEIGHT      = 900;
+    static final int            FIT_HEIGHT           = 800;
+    /** The least summed per-channel difference (0 to 765) between two painted pixels that counts as "visibly different". */
+    static final int            MIN_PIXEL_DIFFERENCE = 6;
+
+    private static final Path   SCREENSHOT_DIRECTORY = Paths.get("..", "..", "..", "docs", "tables");
+    /** axe-core of the core-ui module (a dev dependency of its CRA toolchain), read from its node_modules. */
+    private static final Path   AXE_SCRIPT           = Paths.get("..", "..", "react4j-core-ui", "src", "main", "react", "node_modules", "axe-core", "axe.min.js");
+
+    private static final String NO_MOTION_STYLE      = "*, *::before, *::after { animation: none !important; transition: none !important;"
+                                                       + " caret-color: transparent !important; scroll-behavior: auto !important; }";
+    private static final String SETTLED_JS           = "document.querySelector('.App')?.getAttribute('data-inflight-count') === '0'";
+
+    private static final String LEVEL_1              = SectionLevelsChecks.LEVEL_1;
+    private static final String LEVEL_2              = SectionLevelsChecks.LEVEL_2;
+    private static final String LEVEL_3              = SectionLevelsChecks.LEVEL_3;
+
+    private static final String PUMPS_TABLE          = "main table.table-sm";
+    private static final String HISTORY_TABLE        = "main table.table-striped";
+
+    private static final String COLOR_HELPERS_JS     = " const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });"
+                                                       + " const rgba = c => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1);"
+                                                       + "   const d = ctx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };"
+                                                       + " const effective = el => { const layers = []; for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor);"
+                                                       + "   if (c[3] > 0) { layers.push(c); if (c[3] >= 0.999) { break; } } }"
+                                                       + "   let base = [255, 255, 255]; layers.reverse().forEach(c => { base = base.map((v, i) => v * (1 - c[3]) + c[i] * c[3]); }); return base; };";
+
+    private static final String PADDING_JS           = "() => { const pad = sel => { const cell = document.querySelector(sel + ' tbody td'); if (!cell) { return null; }"
+                                                       + " const cs = getComputedStyle(cell); return { top: parseFloat(cs.paddingTop), left: parseFloat(cs.paddingLeft) }; };"
+                                                       + " return { compact: pad('main table.table-sm'), regular: pad('main table.table-striped') }; }";
+
+    private static final String SURFACE_JS           = "(sel) => {" + COLOR_HELPERS_JS
+                                                       + " const section = document.querySelector(sel); if (!section) { return { found: false }; }"
+                                                       + " const table = section.querySelector('table'); if (!table) { return { found: false }; }"
+                                                       + " const surface = effective(section);"
+                                                       + " const cells = Array.from(table.querySelectorAll('th, td')).map(c => { const cs = getComputedStyle(c);"
+                                                       + "   const border = rgba(cs.borderBottomColor); const bg = effective(c);"
+                                                       + "   const painted = [0, 1, 2].map(i => surface[i] * (1 - border[3]) + border[i] * border[3]);"
+                                                       + "   return { tag: c.tagName.toLowerCase(), bg: bg.map(Math.round), rule: painted.map(Math.round), ruleWidth: parseFloat(cs.borderBottomWidth) }; });"
+                                                       + " return { found: true, surface: surface.map(Math.round), cells: cells }; }";
+
+    protected abstract String expectedThemeSheet();
+
+    /**
+     * The stem of the screenshot files ({@code tables-modern-light}), or null for a sheet that gets none.
+     */
+    protected abstract String screenshotStem();
+
+    /**
+     * Colour modes to check besides the one the page is served in, each applied as {@code data-bs-theme} on the root element (stock Bootstrap has no colour mode
+     * of its own, but its 5.3 sheet has the dark variables).
+     */
+    protected List<String> extraColorModes()
+    {
+        return List.of();
+    }
+
+    // ---- freshness and denominators
+
+    @Test
+    public void testTheServedBundleHoldsTheTableOptionsAndTheRowActions()
+    {
+        String indexHtml = this.fetchServedIndexHtml();
+        assertTrue(indexHtml.contains("/css/theme/" + this.expectedThemeSheet() + "?"), "freshness: the served page must link " + this.expectedThemeSheet());
+        Matcher bundle = Pattern.compile("src=\"(/static/js/main\\.[0-9a-f]+\\.js)\"")
+                                .matcher(indexHtml);
+        assertTrue(bundle.find(), "the served page references no main bundle: " + indexHtml);
+        String script = this.page.request()
+                                 .get(this.baseUrl() + bundle.group(1))
+                                 .text();
+        for (String token : List.of("table-sm", "table-hover", "table-striped", "dropdown-menu", "btn-outline-secondary"))
+        {
+            assertTrue(script.contains(token), "freshness: the served bundle " + bundle.group(1) + " lacks '" + token + "', a stale bundle was served");
+        }
+    }
+
+    @Test
+    public void testTheFixtureHoldsWhatTheChecksAreAbout()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+
+        assertEquals(SectionWalkingSkeletonUI.TABLE_PUMP_COUNT, this.page.locator(PUMPS_TABLE + " tbody tr")
+                                                                         .count());
+        assertEquals(SectionWalkingSkeletonUI.TABLE_PUMP_COUNT, this.page.locator(PUMPS_TABLE + " tbody button.dropdown-toggle")
+                                                                         .count(),
+                     "one row menu toggle per pump");
+        assertEquals(1, this.page.locator("main table.table-hover")
+                                 .count());
+        assertEquals(1, this.page.locator(HISTORY_TABLE)
+                                 .count());
+        assertTrue(this.page.locator("main .table-responsive")
+                            .count() >= 3,
+                   "every table sits in its responsive wrapper");
+        assertEquals(1, this.page.locator(LEVEL_1)
+                                 .count());
+        assertEquals(1, this.page.locator(LEVEL_2)
+                                 .count());
+        assertEquals(1, this.page.locator(LEVEL_3)
+                                 .count());
+        assertEquals(1, this.page.locator("main h1")
+                                 .count());
+    }
+
+    // ---- density
+
+    @Test
+    public void testCompactCellPaddingIsSmallerThanRegularCellPadding()
+    {
+        this.checkEverywhere(DESKTOP_WIDTH, () -> paddingViolations(this.paddings()));
+        this.checkEverywhere(PHONE_WIDTH, () -> paddingViolations(this.paddings()));
+    }
+
+    @Test
+    public void testThePaddingProbeReportsACompactTableThatIsAsLooseAsARegularOne()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("table.table-sm > :not(caption) > * > * { padding: 3rem !important; }"));
+
+        List<String> violations = paddingViolations(this.paddings());
+
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.contains("not smaller")),
+                   "a compact table with regular padding is reported: " + violations);
+    }
+
+    // ---- hover and stripe
+
+    @Test
+    public void testTheHoveredRowAndAStripedRowPaintADifferentBackgroundThanAPlainRow()
+    {
+        this.checkEverywhere(DESKTOP_WIDTH, () -> this.hoverAndStripeViolations());
+        this.checkEverywhere(PHONE_WIDTH, () -> this.hoverAndStripeViolations());
+    }
+
+    @Test
+    public void testTheBackgroundProbeReportsATableWithoutHoverAndATableWithoutStripes()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.page.evaluate("() => { document.querySelector('main table.table-hover').classList.remove('table-hover');"
+                           + " document.querySelector('main table.table-striped').classList.remove('table-striped'); }");
+
+        List<String> violations = this.backgroundViolations(true, true);
+
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.startsWith("hover")),
+                   "a table without table-hover is reported: " + violations);
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.startsWith("stripe")),
+                   "a table without table-striped is reported: " + violations);
+    }
+
+    // ---- the row menu
+
+    @Test
+    public void testTheOpenRowMenuIsVisibleInsideTheViewportAndNotClippedByTheResponsiveWrapper()
+    {
+        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        {
+            for (String mode : this.colorModes())
+            {
+                this.openAt(width, VIEWPORT_HEIGHT);
+                this.applyColorMode(mode);
+
+                Locator menu = this.openRowMenu(SectionWalkingSkeletonUI.TABLE_PUMP_COUNT);
+
+                assertEquals(null, this.menuDetachedFromToggle(SectionWalkingSkeletonUI.TABLE_PUMP_COUNT), "the row menu opens at its own toggle (width " + width + ", mode " + mode + ")");
+                OverlayProbes.assertMenuVisibleInsideViewportAndUnclipped(menu, SectionWalkingSkeletonUI.TABLE_MENU_ITEMS.get(0), SectionWalkingSkeletonUI.TABLE_MENU_ITEMS.get(2));
+                assertEquals("fixed", computedStyle(menu, "position"), "the row menu is positioned fixed (width " + width + ", mode " + mode + ")");
+            }
+        }
+    }
+
+    @Test
+    public void testTheTableScrollsSidewaysInsideItsResponsiveWrapperAtPhoneWidthOnly()
+    {
+        this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
+        assertTrue(this.wrapperOverflows(), "the pumps table is wider than its wrapper at 400");
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        assertTrue(!this.wrapperOverflows(), "the pumps table fits its wrapper at 1280");
+    }
+
+    @Test
+    public void testTheClippingProbeReportsAMenuThatTheResponsiveWrapperClips()
+    {
+        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        {
+            this.openAt(width, VIEWPORT_HEIGHT);
+            this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main .table-responsive, main .table-responsive-sm { transform: translateZ(0) !important; max-height: 150px !important; overflow: auto !important; }"));
+            Locator menu = this.openRowMenu(SectionWalkingSkeletonUI.TABLE_PUMP_COUNT);
+
+            assertThrows(AssertionError.class, () -> OverlayProbes.assertMenuVisibleInsideViewportAndUnclipped(menu, SectionWalkingSkeletonUI.TABLE_MENU_ITEMS.get(0),
+                                                                                                               SectionWalkingSkeletonUI.TABLE_MENU_ITEMS.get(2)),
+                         "a menu clipped by the responsive wrapper must be reported at width " + width);
+        }
+    }
+
+    // ---- keyboard
+
+    @Test
+    public void testTheRowMenuOpensWithEnterAndWithSpaceAndItsItemsAreReachedWithTheArrowKeys()
+    {
+        for (String key : new String[] {"Enter", "Space"})
+        {
+            this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+            Locator toggle = this.rowToggle(1);
+            toggle.focus();
+            assertEquals("false", toggle.getAttribute("aria-expanded"), "closed before the key " + key);
+
+            this.page.keyboard()
+                     .press(key);
+
+            assertEquals("true", toggle.getAttribute("aria-expanded"), "the menu opens with " + key);
+            Locator menu = this.page.locator("main .dropdown-menu.show");
+            menu.waitFor(new Locator.WaitForOptions().setTimeout(10000));
+            // from the toggle, ArrowDown moves into the menu, then on from item to item; the divider is skipped
+            this.page.keyboard()
+                     .press("ArrowDown");
+            assertEquals("Edit", this.focusedText(), "first item after " + key);
+            this.page.keyboard()
+                     .press("ArrowDown");
+            assertEquals("Restart", this.focusedText());
+            this.page.keyboard()
+                     .press("ArrowDown");
+            assertEquals("Delete", this.focusedText(), "the divider is skipped");
+            this.page.keyboard()
+                     .press("ArrowUp");
+            assertEquals("Restart", this.focusedText());
+
+            this.page.keyboard()
+                     .press("Escape");
+
+            assertEquals("false", toggle.getAttribute("aria-expanded"), "Escape closes the menu");
+            assertEquals(Boolean.TRUE, toggle.evaluate("e => e === document.activeElement"), "the focus returns to the toggle");
+        }
+    }
+
+    @Test
+    public void testTheKeyboardProbeSeesAMenuThatIsNotOpenAndAFocusThatIsNotInTheMenu()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        Locator toggle = this.rowToggle(1);
+
+        // no key pressed: the same predicates the test above relies on report "closed" and "focus outside the menu"
+        assertEquals("false", toggle.getAttribute("aria-expanded"));
+        assertEquals(0, this.page.locator("main .dropdown-menu.show")
+                                 .count());
+        assertNotEquals("Edit", this.focusedText());
+        // a key on something that is not a toggle opens nothing
+        this.page.locator("main h1")
+                 .evaluate("e => { e.tabIndex = -1; e.focus(); }");
+        this.page.keyboard()
+                 .press("Enter");
+        assertEquals(0, this.page.locator("main .dropdown-menu.show")
+                                 .count());
+    }
+
+    // ---- the surface
+
+    @Test
+    public void testTheCellsOfATableInsideALevel1And2And3SectionTakeTheSurfaceOfTheSectionAndKeepTheirRowRules()
+    {
+        this.checkEverywhere(DESKTOP_WIDTH, () -> this.surfaceViolations());
+        this.checkEverywhere(PHONE_WIDTH, () -> this.surfaceViolations());
+    }
+
+    @Test
+    public void testTheSurfaceProbeReportsCellsThatPaintAnotherSurfaceAndRulesThatAreNotThere()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(".react4j-section table { --bs-table-bg: rgb(255, 0, 0) !important; }"
+                                                                       + " .react4j-section td, .react4j-section th { border-bottom-color: transparent !important; }"));
+
+        List<String> violations = this.surfaceViolations();
+
+        for (String level : List.of("level 1", "level 2", "level 3"))
+        {
+            assertTrue(violations.stream()
+                                 .anyMatch(violation -> violation.contains(level) && violation.contains(" paint ")),
+                       level + " cells on another surface are reported: " + violations);
+            assertTrue(violations.stream()
+                                 .anyMatch(violation -> violation.contains(level) && violation.contains("rule")),
+                       level + " missing rules are reported: " + violations);
+        }
+    }
+
+    // ---- fit
+
+    @Test
+    public void testTheEightRowCompactTableFitsAViewportOf1280By800()
+    {
+        this.openAt(DESKTOP_WIDTH, FIT_HEIGHT);
+
+        double bottom = this.pumpsBottom();
+
+        assertTrue(bottom <= FIT_HEIGHT, "the pumps table must end inside a 1280x" + FIT_HEIGHT + " viewport, it ends at " + bottom);
+        System.out.println("K2 fit " + this.expectedThemeSheet() + ": the eight-row COMPACT table ends at " + bottom + "px of " + FIT_HEIGHT);
+    }
+
+    @Test
+    public void testTheFitProbeReportsATableThatIsTooTallForTheViewport()
+    {
+        this.openAt(DESKTOP_WIDTH, FIT_HEIGHT);
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main table.table-sm td, main table.table-sm th { padding: 2rem .5rem !important; }"));
+
+        assertTrue(this.pumpsBottom() > FIT_HEIGHT, "a table with 2rem cells does not fit and the probe says so");
+    }
+
+    // ---- ids
+
+    @Test
+    public void testEveryRowHasItsOwnToggleIdAndEveryIdReferenceResolvesWithAMenuOpen()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.openRowMenu(2);
+
+        assertEquals(List.of(), DomIdProbe.duplicateIdsInMain(this.page));
+        assertEquals(List.of(), DomIdProbe.idReferenceViolationsInMain(this.page));
+        @SuppressWarnings("unchecked")
+        List<String> ids = (List<String>) this.page.evaluate("() => Array.from(document.querySelectorAll('main table.table-sm tbody button.dropdown-toggle')).map(b => b.id)");
+        assertEquals(SectionWalkingSkeletonUI.TABLE_PUMP_COUNT, ids.stream()
+                                                                   .filter(id -> !id.isBlank())
+                                                                   .distinct()
+                                                                   .count(),
+                     "the eight toggles carry eight distinct ids: " + ids);
+    }
+
+    @Test
+    public void testTheIdProbeReportsTwoTogglesThatShareAnId()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.page.evaluate("() => { const toggles = document.querySelectorAll('main table.table-sm tbody button.dropdown-toggle'); toggles[1].id = toggles[0].id; }");
+
+        assertEquals(1, DomIdProbe.duplicateIdsInMain(this.page)
+                                  .size(),
+                     "the shared id is reported");
+    }
+
+    // ---- accessibility (axe-core)
+
+    @Test
+    public void testAxeFindsNoAriaAllowedAttrAndNoCriticalViolationOverThePageWithAnOpenRowMenu() throws IOException
+    {
+        for (String mode : this.colorModes())
+        {
+            this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+            this.applyColorMode(mode);
+            this.openRowMenu(2);
+
+            List<Map<String, Object>> violations = this.runAxe();
+
+            List<String> critical = new ArrayList<>();
+            for (Map<String, Object> violation : violations)
+            {
+                String line = violation.get("id") + " (" + violation.get("impact") + ") " + violation.get("nodes");
+                if ("serious".equals(violation.get("impact")))
+                {
+                    System.out.println("K2 axe serious [" + this.expectedThemeSheet() + ", mode " + mode + "]: " + line);
+                }
+                if ("critical".equals(violation.get("impact")) || "aria-allowed-attr".equals(violation.get("id")))
+                {
+                    critical.add(line);
+                }
+            }
+            assertEquals(List.of(), critical, "axe must report no aria-allowed-attr and nothing critical with an open row menu (mode " + mode + ")");
+        }
+    }
+
+    @Test
+    public void testAxeReportsAnAriaSelectedOnARoleButtonSoTheAxeCheckCanFail() throws IOException
+    {
+        this.page.setContent("<main><h1>x</h1><div class='dropdown-menu show'><a class='dropdown-item' role='button' href='#' aria-selected='false'>Edit</a></div></main>");
+
+        List<Map<String, Object>> violations = this.runAxe();
+
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> "aria-allowed-attr".equals(violation.get("id"))),
+                   "the old item markup is reported: " + violations);
+    }
+
+    // ---- screenshots
+
+    @Test
+    public void testTheScreenshotsWithOneRowMenuOpenAreWrittenAtDesktopAndPhoneWidth() throws IOException
+    {
+        if (this.screenshotStem() == null)
+        {
+            return;
+        }
+        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        {
+            this.openAt(width, VIEWPORT_HEIGHT);
+            this.openRowMenu(3);
+            Path target = SCREENSHOT_DIRECTORY.resolve(this.screenshotStem() + "-" + width + ".png")
+                                              .normalize();
+            Files.createDirectories(target.getParent());
+            Files.write(target, this.page.screenshot(new Page.ScreenshotOptions().setFullPage(true)
+                                                                                 .setAnimations(ScreenshotAnimations.DISABLED)
+                                                                                 .setCaret(ScreenshotCaret.HIDE)));
+            assertTrue(Files.size(target) > 3_000, "screenshot is suspiciously small: " + target);
+        }
+    }
+
+    // ---- probes
+
+    static List<String> paddingViolations(Map<String, Object> paddings)
+    {
+        List<String> violations = new ArrayList<>();
+        @SuppressWarnings("unchecked")
+        Map<String, Object> compact = (Map<String, Object>) paddings.get("compact");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> regular = (Map<String, Object>) paddings.get("regular");
+        if (compact == null || regular == null)
+        {
+            return List.of("the page holds no compact or no regular table: " + paddings);
+        }
+        for (String side : List.of("top", "left"))
+        {
+            double c = ((Number) compact.get(side)).doubleValue();
+            double r = ((Number) regular.get(side)).doubleValue();
+            if (!(c < r))
+            {
+                violations.add("the compact " + side + " padding " + c + "px is not smaller than the regular " + r + "px");
+            }
+        }
+        return violations;
+    }
+
+    private Map<String, Object> paddings()
+    {
+        @SuppressWarnings("unchecked")
+        Map<String, Object> paddings = (Map<String, Object>) this.page.evaluate(PADDING_JS);
+        return paddings;
+    }
+
+    private List<String> hoverAndStripeViolations()
+    {
+        return this.backgroundViolations(true, true);
+    }
+
+    /**
+     * Hover: the first body cell of the second pumps row while the pointer is over it against the first body cell of the first row (plain, pointer elsewhere).
+     * Stripe: the first body cell of the first and of the second row of the history table (odd and even). Pixels of the cell's top left corner, which holds no
+     * text and no border, so that a tint drawn as a box-shadow counts as it does on screen.
+     */
+    private List<String> backgroundViolations(boolean checkHover, boolean checkStripe)
+    {
+        List<String> violations = new ArrayList<>();
+        if (checkHover)
+        {
+            this.page.mouse()
+                     .move(0, 0);
+            int plain = this.pixelOf(this.page.locator(PUMPS_TABLE + " tbody tr")
+                                              .nth(0)
+                                              .locator("td")
+                                              .first());
+            Locator hoveredRow = this.page.locator(PUMPS_TABLE + " tbody tr")
+                                          .nth(1);
+            hoveredRow.hover();
+            int hovered = this.pixelOf(hoveredRow.locator("td")
+                                                 .first());
+            this.page.mouse()
+                     .move(0, 0);
+            if (difference(plain, hovered) < MIN_PIXEL_DIFFERENCE)
+            {
+                violations.add("hover: the hovered row paints " + hex(hovered) + " like the plain row " + hex(plain));
+            }
+            System.out.println("K2 hover " + this.expectedThemeSheet() + ": plain " + hex(plain) + ", hovered " + hex(hovered));
+        }
+        if (checkStripe)
+        {
+            this.page.mouse()
+                     .move(0, 0);
+            int odd = this.pixelOf(this.page.locator("main table.table tbody tr")
+                                            .filter(new Locator.FilterOptions().setHasText("Filter changed"))
+                                            .locator("td")
+                                            .first());
+            int even = this.pixelOf(this.page.locator("main table.table tbody tr")
+                                             .filter(new Locator.FilterOptions().setHasText("Pressure checked"))
+                                             .locator("td")
+                                             .first());
+            if (difference(odd, even) < MIN_PIXEL_DIFFERENCE)
+            {
+                violations.add("stripe: the striped row paints " + hex(odd) + " like the plain row " + hex(even));
+            }
+            System.out.println("K2 stripe " + this.expectedThemeSheet() + ": first row " + hex(odd) + ", second row " + hex(even));
+        }
+        return violations;
+    }
+
+    private List<String> surfaceViolations()
+    {
+        List<String> violations = new ArrayList<>();
+        String[][] levels = {{"level 1", LEVEL_1}, {"level 2", LEVEL_2}, {"level 3", LEVEL_3}};
+        for (String[] level : levels)
+        {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> measured = (Map<String, Object>) this.page.evaluate(SURFACE_JS, level[1]);
+            if (!Boolean.TRUE.equals(measured.get("found")))
+            {
+                violations.add(level[0] + ": no section with a table found for " + level[1]);
+                continue;
+            }
+            @SuppressWarnings("unchecked")
+            List<Number> surface = (List<Number>) measured.get("surface");
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> cells = (List<Map<String, Object>>) measured.get("cells");
+            int wrongSurface = 0;
+            int missingRule = 0;
+            int headerCells = 0;
+            String headerBand = null;
+            String firstWrong = null;
+            for (Map<String, Object> cell : cells)
+            {
+                @SuppressWarnings("unchecked")
+                List<Number> bg = (List<Number>) cell.get("bg");
+                @SuppressWarnings("unchecked")
+                List<Number> rule = (List<Number>) cell.get("rule");
+                // the header band: Tabler draws a deliberate header strip (thead th, its own tertiary surface); the header must stay visible, so it is reported, not required to equal the surface
+                if ("th".equals(cell.get("tag")))
+                {
+                    headerCells++;
+                    if (channelDifference(bg, surface) > 1)
+                    {
+                        headerBand = bg.toString();
+                    }
+                }
+                else if (channelDifference(bg, surface) > 1)
+                {
+                    wrongSurface++;
+                    firstWrong = firstWrong == null ? cell.get("tag") + " " + bg : firstWrong;
+                }
+                if (((Number) cell.get("ruleWidth")).doubleValue() < 1 || channelDifference(rule, surface) < MIN_PIXEL_DIFFERENCE)
+                {
+                    missingRule++;
+                }
+            }
+            if (wrongSurface > 0)
+            {
+                violations.add(level[0] + ": " + wrongSurface + " of " + cells.size() + " cells paint another surface than the section's " + surface + " (first: " + firstWrong + ")");
+            }
+            if (missingRule > 0)
+            {
+                violations.add(level[0] + ": " + missingRule + " of " + cells.size() + " cells have no visible row rule against the surface " + surface);
+            }
+            System.out.println("K2 surface " + this.expectedThemeSheet() + " " + level[0] + ": section " + surface + ", cells " + cells.size() + ", wrong " + wrongSurface + ", no rule " + missingRule
+                               + ", header cells " + headerCells + ", header band " + headerBand);
+        }
+        return violations;
+    }
+
+    private static int channelDifference(List<Number> a, List<Number> b)
+    {
+        int sum = 0;
+        for (int index = 0; index < 3; index++)
+        {
+            sum += Math.abs(a.get(index)
+                             .intValue()
+                            - b.get(index)
+                               .intValue());
+        }
+        return sum;
+    }
+
+    private static int difference(int a, int b)
+    {
+        return Math.abs(((a >> 16) & 0xFF) - ((b >> 16) & 0xFF)) + Math.abs(((a >> 8) & 0xFF) - ((b >> 8) & 0xFF)) + Math.abs((a & 0xFF) - (b & 0xFF));
+    }
+
+    private static String hex(int rgb)
+    {
+        return String.format("#%06x", rgb & 0xFFFFFF);
+    }
+
+    private int pixelOf(Locator cell)
+    {
+        try
+        {
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(cell.screenshot()));
+            return image.getRGB(2, 2);
+        }
+        catch (IOException e)
+        {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private double pumpsBottom()
+    {
+        return ((Number) this.page.evaluate("() => document.querySelector('main .table-responsive').getBoundingClientRect().bottom")).doubleValue();
+    }
+
+    private boolean wrapperOverflows()
+    {
+        return Boolean.TRUE.equals(this.page.evaluate("() => { const w = document.querySelector('main .table-responsive'); return w.scrollWidth > w.clientWidth + 1; }"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> runAxe() throws IOException
+    {
+        assertTrue(Files.exists(AXE_SCRIPT), "axe-core is read from the core-ui node_modules (built before this module): " + AXE_SCRIPT.toAbsolutePath()
+                                                                                                                                       .normalize());
+        this.page.evaluate(Files.readString(AXE_SCRIPT));
+        Object result = this.page.evaluate("async () => { const r = await window.axe.run(document); return r.violations.map(v => ({ id: v.id, impact: v.impact,"
+                                           + " nodes: v.nodes.map(n => n.target.join(' ') + ' :: ' + n.html.substring(0, 160)) })); }");
+        return (List<Map<String, Object>>) result;
+    }
+
+    // ---- plumbing
+
+    private Locator rowToggle(int pump)
+    {
+        return this.page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(SectionWalkingSkeletonUI.TABLE_ACTIONS_LABEL + pump)
+                                                                               .setExact(true));
+    }
+
+    /**
+     * Opens the menu of the given pump and returns it
+     */
+    private Locator openRowMenu(int pump)
+    {
+        this.rowToggle(pump)
+            .click();
+        Locator menu = this.page.locator("main .dropdown-menu.show");
+        menu.waitFor(new Locator.WaitForOptions().setTimeout(10000));
+        this.page.evaluate("async () => { const m = document.querySelector('main .dropdown-menu.show'); const at = () => { const b = m.getBoundingClientRect(); return b.left + ',' + b.top; };"
+                           + " let previous = at(); for (let i = 0; i < 30; i++) { await new Promise(f => requestAnimationFrame(f)); await new Promise(f => requestAnimationFrame(f));"
+                           + " const current = at(); if (current === previous) { return true; } previous = current; } return false; }");
+        return menu;
+    }
+
+    /**
+     * Where the open menu of the pump sits against its toggle: the menu must touch the toggle (a gap of at most 16px above or below, and the two overlap sideways)
+     */
+    private String menuDetachedFromToggle(int pump)
+    {
+        com.microsoft.playwright.options.BoundingBox toggle = this.rowToggle(pump)
+                                                                  .boundingBox();
+        com.microsoft.playwright.options.BoundingBox menu = this.page.locator("main .dropdown-menu.show")
+                                                                     .boundingBox();
+        double toggleLeft = toggle.x;
+        double toggleRight = toggle.x + toggle.width;
+        double toggleTop = toggle.y;
+        double toggleBottom = toggle.y + toggle.height;
+        double menuLeft = menu.x;
+        double menuRight = menu.x + menu.width;
+        double menuTop = menu.y;
+        double menuBottom = menu.y + menu.height;
+        boolean sideways = menuRight >= toggleLeft - 1 && menuLeft <= toggleRight + 1;
+        boolean vertical = Math.abs(menuTop - toggleBottom) <= 16 || Math.abs(menuBottom - toggleTop) <= 16;
+        String debug = (String) this.page.evaluate("() => { const m = document.querySelector('main .dropdown-menu.show'); let s = 'style=' + m.getAttribute('style') + ' class=' + m.className + ' placement=' + m.getAttribute('data-popper-placement') + ' | ';"
+                                                   + " for (let e = m.parentElement; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.transform !== 'none' || c.filter !== 'none' || c.contain !== 'none' || c.willChange !== 'auto' || c.perspective !== 'none' || c.overflowX !== 'visible')"
+                                                   + " { s += e.tagName + '.' + e.className + ' tf=' + c.transform + ' ov=' + c.overflowX + ' cn=' + c.contain + ' ; '; } } return s + ' scrollY=' + window.scrollY + ' vv=' + window.innerWidth; }");
+        System.out.println("K2 menu debug: " + debug);
+        return sideways && vertical ? null
+                : "the open menu (" + menuLeft + ".." + menuRight + " x " + menuTop + ".." + menuBottom + ") is not beside its toggle (" + toggleLeft + ".." + toggleRight + " x "
+                  + toggleTop + ".." + toggleBottom + ")";
+    }
+
+    private String focusedText()
+    {
+        return (String) this.page.evaluate("() => (document.activeElement && document.activeElement.textContent || '').trim()");
+    }
+
+    private interface Probe
+    {
+        List<String> violations();
+    }
+
+    private void checkEverywhere(int width, Probe probe)
+    {
+        List<String> violations = new ArrayList<>();
+        for (String mode : this.colorModes())
+        {
+            this.openAt(width, VIEWPORT_HEIGHT);
+            this.applyColorMode(mode);
+            violations.addAll(probe.violations()
+                                   .stream()
+                                   .map(violation -> "[" + this.expectedThemeSheet() + ", mode " + mode + ", width " + width + "] " + violation)
+                                   .toList());
+        }
+        assertEquals(List.of(), violations);
+    }
+
+    /** The served colour mode (null) and each extra one. */
+    private List<String> colorModes()
+    {
+        List<String> modes = new ArrayList<>();
+        modes.add(null);
+        modes.addAll(this.extraColorModes());
+        return modes;
+    }
+
+    private void applyColorMode(String mode)
+    {
+        if (mode != null)
+        {
+            this.page.evaluate("mode => document.documentElement.setAttribute('data-bs-theme', mode)", mode);
+        }
+    }
+
+    private void openAt(int width, int height)
+    {
+        this.page.emulateMedia(new Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.REDUCE));
+        this.page.setViewportSize(width, height);
+        this.page.navigate(this.baseUrl() + "/");
+        this.page.locator("h1.react4j-page-title")
+                 .waitFor(new Locator.WaitForOptions().setTimeout(15000));
+        this.page.waitForFunction(SETTLED_JS);
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(NO_MOTION_STYLE));
+        this.page.evaluate("document.fonts.ready.then(() => true)");
+    }
+}

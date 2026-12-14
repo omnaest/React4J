@@ -4,7 +4,7 @@ import { Node } from "../Renderer";
 import { I18nRenderer, I18nTextValue } from "./I18nText";
 import { DropdownItemNode, renderDropdownItem } from "./DropdownItem";
 import { hasVisibleText, renderSlotIcon } from "./Icon";
-import { DropdownButton as BSDropdownButton, NavDropdown as BSNavDropdown } from "react-bootstrap";
+import { Dropdown as BSDropdown, DropdownButton as BSDropdownButton, NavDropdown as BSNavDropdown } from "react-bootstrap";
 
 export interface DropdownNode extends Node {
     presentation: string;
@@ -16,6 +16,8 @@ export interface DropdownNode extends Node {
     icon?: string;
     /** The accessible name of the toggle; absent when the toggle is named by its title. */
     ariaLabel?: string;
+    /** Internal: the dropdown is the action menu of a table row (Table.Row#withActions); absent for every other dropdown. */
+    rowActions?: boolean;
 }
 
 export interface Props {
@@ -53,11 +55,51 @@ function renderToggleContent(node: DropdownNode): React.ReactNode {
     );
 }
 
+/**
+ * The menu of a table row is positioned with popper's fixed strategy: the row sits in .table-responsive (overflow-x: auto, which makes overflow-y auto as well),
+ * which clips an absolutely positioned menu, while a fixed one is not clipped by an overflow ancestor (the same reason as in NavigationBar.tsx; react4j-core-ui/CLAUDE.md,
+ * defect class "overlay clipped"). react-bootstrap's DropdownButton does not pass a popper config on, so the parts are composed here.
+ *
+ * Two more entries, each measured rather than assumed (1280x900, a table row of the fixture):
+ * - `settle`: popper measured the toggle once, when the menu mounted, and the menu then sat where that first measurement put it, nowhere near the toggle
+ *   (toggle at y 469, menu at y 732; after a resize event the same page put it right under the toggle). The modifier re-measures two frames after the
+ *   menu opened, when the layout is final. Without it the menu of a lower row opened detached from its row at desktop width.
+ * - `adaptive: false`: popper then anchors the fixed menu with `top` and `left` in viewport coordinates and never measures the `html` element for a
+ *   `bottom` or `right` anchor, which a fixed element does not need.
+ */
+const SETTLE_MODIFIER = {
+    name: "react4jSettle",
+    enabled: true,
+    phase: "main" as const,
+    fn: () => undefined,
+    effect: ({ instance }: { instance: { forceUpdate: () => void } }) => {
+        let second = 0;
+        const first = requestAnimationFrame(() => {
+            second = requestAnimationFrame(() => instance.forceUpdate());
+        });
+        return () => {
+            cancelAnimationFrame(first);
+            cancelAnimationFrame(second);
+        };
+    },
+};
+
+const FIXED_POPPER_CONFIG = { strategy: "fixed" as const, modifiers: [SETTLE_MODIFIER, { name: "computeStyles", options: { adaptive: false } }] };
+
 export class Dropdown extends React.Component<Props, {}> {
     public static TYPE: string = "DROPDOWN";
 
     public render(): JSX.Element {
         const node = this.props.node;
+
+        if (node.rowActions) {
+            return (
+                <BSDropdown align="end">
+                    <BSDropdown.Toggle variant="outline-secondary" size="sm">{renderToggleContent(node)}</BSDropdown.Toggle>
+                    <BSDropdown.Menu popperConfig={FIXED_POPPER_CONFIG}>{node.items.map(renderDropdownItem)}</BSDropdown.Menu>
+                </BSDropdown>
+            );
+        }
 
         if (node.presentation === "NAV") {
             return (

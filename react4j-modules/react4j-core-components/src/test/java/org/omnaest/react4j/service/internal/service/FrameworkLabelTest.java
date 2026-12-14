@@ -55,7 +55,9 @@ public class FrameworkLabelTest
         assertEquals("Hide password", FrameworkLabel.HIDE_PASSWORD.sourceText());
         assertEquals("showPassword", FrameworkLabel.SHOW_PASSWORD.key());
         assertEquals("hidePassword", FrameworkLabel.HIDE_PASSWORD.key());
-        assertEquals(15, FrameworkLabel.values().length, "a new member needs its own pinned text above");
+        assertEquals("Actions", FrameworkLabel.ROW_ACTIONS.sourceText());
+        assertEquals("rowActions", FrameworkLabel.ROW_ACTIONS.key());
+        assertEquals(16, FrameworkLabel.values().length, "a new member needs its own pinned text above");
     }
 
     @Test

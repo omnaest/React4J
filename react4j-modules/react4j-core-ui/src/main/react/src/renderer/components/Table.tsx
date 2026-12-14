@@ -6,15 +6,23 @@ export interface TableNode extends Node {
     columnTitles: I18nTextValue[];
     rows: TableRow[];
     options?: TableOptions;
+    /** The visually hidden header text of the trailing actions column; the column exists when a row carries `actions`. */
+    rowActionsLabel?: I18nTextValue;
 }
 
 export interface TableOptions {
     size: "sm" | "md" | "lg" | "xl" | "xxl";
     responsive: boolean;
+    /** The enum name of a density other than the default (absent for the default). */
+    density?: string;
+    hover?: boolean;
+    striped?: boolean;
 }
 
 export interface TableRow {
     cells: TableCell[];
+    /** The action menu of the row (a DROPDOWN node); absent for a row without one. */
+    actions?: Node;
 }
 
 export interface TableCell {
@@ -23,6 +31,33 @@ export interface TableCell {
 
 export interface Props {
     node: TableNode;
+}
+
+/**
+ * The ONE mapping from a server density (the enum name) to its Bootstrap class; the server's `Table.Density#toCssClass` is the same table. An absent or
+ * unknown density adds nothing, like REGULAR.
+ */
+export const DENSITY_CLASS: { [density: string]: string } = {
+    REGULAR: "",
+    COMPACT: "table-sm"
+};
+
+/** The English of the header text of the actions column; the node's framework label (ROW_ACTIONS) wins, this is the fallback of a server that predates it. */
+const ROW_ACTIONS_ENGLISH = "Actions";
+
+export function tableClassName(options?: TableOptions): string {
+    const tokens = ["table"];
+    const density = options?.density ? DENSITY_CLASS[options.density] : "";
+    if (density) {
+        tokens.push(density);
+    }
+    if (options?.hover) {
+        tokens.push("table-hover");
+    }
+    if (options?.striped) {
+        tokens.push("table-striped");
+    }
+    return tokens.join(" ");
 }
 
 export class Table extends React.Component<Props, {}> {
@@ -38,14 +73,20 @@ export class Table extends React.Component<Props, {}> {
     }
 
     public renderTable(): JSX.Element {
+        const hasRowActions = this.props.node.rows.some(row => !!row.actions);
         return (
-            <table className="table">
+            <table className={tableClassName(this.props.node?.options)}>
                 <thead>
                     <tr>
                         {
                             this.props.node.columnTitles.map((title, index) => (
                                 <th key={index} scope="col">{I18nRenderer.render(title)}</th>
                             ))
+                        }
+                        {
+                            hasRowActions ? (
+                                <th scope="col"><span className="visually-hidden">{I18nRenderer.renderLabel(this.props.node.rowActionsLabel, ROW_ACTIONS_ENGLISH)}</span></th>
+                            ) : null
                         }
                     </tr>
                 </thead>
@@ -57,6 +98,11 @@ export class Table extends React.Component<Props, {}> {
                                     row.cells.map((cell, cellIndex) => (
                                         <td key={cellIndex}>{Renderer.render(cell.content)}</td>
                                     ))
+                                }
+                                {
+                                    hasRowActions ? (
+                                        <td className="text-end">{row.actions ? Renderer.render(row.actions) : null}</td>
+                                    ) : null
                                 }
                             </tr>
                         ))

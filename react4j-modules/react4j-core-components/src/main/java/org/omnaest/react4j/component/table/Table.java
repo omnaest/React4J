@@ -21,6 +21,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
+import org.omnaest.react4j.domain.Dropdown;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 import org.omnaest.react4j.domain.support.UIContentHolder;
@@ -59,6 +60,27 @@ public interface Table extends UIComponent<Table>
         public Row addCellContent(UIComponentFactoryFunction factory);
 
         public <E> Row addCells(Stream<E> elements, BiConsumer<Cell, E> cellAndElementConsumer);
+
+        /**
+         * Gives the row an action menu: ONE extra last cell, right-aligned, holding an icon-only dropdown (the {@code MORE} icon on a small outline toggle).
+         * The caller adds the items to the {@link Dropdown} it is handed. The menu is positioned fixed, so the scrolling wrapper of a
+         * {@link Table#withResponsiveness(boolean) responsive} table does not clip it.
+         * <p>
+         * In a table where at least one row has actions, the header gets a trailing column whose text is visually hidden (the framework label "Actions",
+         * translated like every framework text), and every row WITHOUT actions gets an empty trailing cell, so the columns stay aligned. A table without
+         * any row action renders exactly as before.
+         * <p>
+         * The static HTML render shows the toggle cell without the menu (it has no interaction).
+         *
+         * @param ariaLabel
+         *            the accessible name of the toggle, which shows no text (name the row, for example "Actions for pump 3")
+         * @param menu
+         *            adds the items of the menu; {@code null} adds none
+         * @return this
+         * @throws IllegalArgumentException
+         *             naming {@code Table.Row#withActions} when the aria label is {@code null} or blank
+         */
+        public Row withActions(String ariaLabel, Consumer<Dropdown> menu);
     }
 
     public static interface Cell extends UIContentHolder<Cell>
@@ -114,6 +136,54 @@ public interface Table extends UIComponent<Table>
      */
     public Table withDisabledResponsiveness();
 
+    /**
+     * How tightly the cells are set: {@link Density#COMPACT} renders {@code table-sm} (half the cell padding), {@link Density#REGULAR} (the default) and
+     * {@code null} add nothing.
+     *
+     * @param density
+     *            the density, or {@code null} for the default
+     * @return this
+     */
+    public Table withDensity(Density density);
+
+    /**
+     * Highlights the row under the pointer ({@code table-hover}). Default is {@code false}.
+     *
+     * @param hover
+     *            {@code true} to highlight the hovered row
+     * @return this
+     */
+    public Table withHover(boolean hover);
+
+    /**
+     * Shades every second body row ({@code table-striped}). Default is {@code false}.
+     *
+     * @param striped
+     *            {@code true} for zebra stripes
+     * @return this
+     */
+    public Table withStriped(boolean striped);
+
     public Table fromDataTable(org.omnaest.utils.table.Table table);
+
+    /**
+     * The cell padding of a table. Every member maps to its Bootstrap class through {@link #toCssClass()}, which is total: a new member must say what it renders.
+     */
+    public static enum Density
+    {
+        REGULAR, COMPACT;
+
+        /**
+         * @return the class this density adds to the table, empty for none
+         */
+        public String toCssClass()
+        {
+            return switch (this)
+            {
+                case REGULAR -> "";
+                case COMPACT -> "table-sm";
+            };
+        }
+    }
 
 }

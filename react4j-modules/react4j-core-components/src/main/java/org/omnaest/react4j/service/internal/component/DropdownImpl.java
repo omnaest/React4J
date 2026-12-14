@@ -49,6 +49,7 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
     private Drop                   drop;
     private StandardIcon           icon;
     private String                 ariaLabel;
+    private boolean                rowActions;
     private List<DropdownItemImpl> items        = new ArrayList<>();
 
     public DropdownImpl(ComponentContext context)
@@ -91,6 +92,18 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
     public Dropdown withAriaLabel(String ariaLabel)
     {
         this.ariaLabel = ariaLabel;
+        return this;
+    }
+
+    /**
+     * Marks this dropdown as the action menu of a table row (see {@code Table.Row#withActions}): the client draws a small outline toggle, aligns the menu to
+     * the end and positions it fixed, so that the scrolling wrapper of a responsive table does not clip it. Internal: not part of the {@link Dropdown} API.
+     *
+     * @return this
+     */
+    public DropdownImpl asRowActionsToggle()
+    {
+        this.rowActions = true;
         return this;
     }
 
@@ -153,6 +166,7 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
                 return new DropdownNode().setPresentation(DropdownImpl.this.presentation.name())
                                          .setIcon(DropdownImpl.this.icon != null ? DropdownImpl.this.icon.get() : null)
                                          .setAriaLabel(DropdownImpl.this.ariaLabel)
+                                         .setRowActions(DropdownImpl.this.rowActions ? Boolean.TRUE : null)
                                          .setTitle(DropdownImpl.this.title != null ? textResolver.apply(DropdownImpl.this.title, location) : null)
                                          .setStyle(DropdownImpl.this.style != null ? DropdownImpl.this.style.name()
                                                                                                             .toLowerCase()
@@ -188,8 +202,14 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
     @Override
     public UIComponentProvider<Dropdown> asTemplateProvider()
     {
-        return () -> new DropdownImpl(this.context, this.presentation, this.title, this.style, this.drop, this.items.stream()
-                                                                                                                    .collect(Collectors.toList())).withIcon(this.icon)
-                                                                                                                                                  .withAriaLabel(this.ariaLabel);
+        return () ->
+        {
+            DropdownImpl copy = new DropdownImpl(this.context, this.presentation, this.title, this.style, this.drop, this.items.stream()
+                                                                                                                               .collect(Collectors.toList()));
+            copy.withIcon(this.icon)
+                .withAriaLabel(this.ariaLabel);
+            copy.rowActions = this.rowActions;
+            return copy;
+        };
     }
 }

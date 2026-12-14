@@ -180,6 +180,22 @@ stack at 1280 and to one line at 400, reports the violation. The served bundle i
 (not kept): 0 critical; the only finding is the serious `document-title` (the test application serves an empty `<title>`), the same as for every earlier fixture. The template screenshots
 under `React4J/docs/templates/login-setup/` were refreshed by `LoginSetupTemplate*IT`.
 
+### Table fixture and guards (plan-372 slice K2, kanban bcd233e2)
+
+A further additional profile of the same provider, **`tableFixture`** (`SectionWalkingSkeletonUI#tableFixture`, provider set unchanged), serves a WIDE page "Monitoring" with the level 1 section
+"Pumps" holding the "Pumps" table (eight rows, six columns, `COMPACT`, `withHover`, a row-actions menu per row with Edit, Restart and Delete, in `.table-responsive`), the level 2 panel
+"Pump 3 history" with a table and the level 3 group "Last service" with a table. `TableChecks` (`Table{Modern,ModernDark,Tabler,TablerDark,Stock}IT`, 20 tests each; stock checks dark through
+`data-bs-theme` and writes no screenshots) measures, at 1280 and 400: compact cell padding below regular; hover and stripe backgrounds differ from a plain row (a real pixel of the cell
+screenshot, because Bootstrap draws both as box-shadow tints); the open row menu inside the viewport, unclipped with every edge midpoint reachable (`OverlayProbes`) **and beside its own toggle**
+(`menuDetachedFromToggle`), inside the responsive wrapper at 400; the cells of a table in a level 1, 2 and 3 section equal the section surface (`th` cells are reported separately: Tabler draws a
+tinted header strip on purpose, measured 250 against 255 / 245 in light and 38 against 30 in dark at level 2 and 3) and keep a visible row rule; Enter and Space open the menu and the arrow keys
+move through its items; the 8-row table fits a 1280x800 viewport (bottom 505.9px on MODERN light); axe-core 4.7.0 over the page with an open row menu has no `aria-allowed-attr` and nothing
+critical, every serious finding printed with its source (only `document-title`, the test application's empty `<title>`). Every limb has a negative control in the same class. **Red first:** with
+`DropdownItem.tsx` at HEAD axe reported `aria-allowed-attr (critical)` on `<a ... aria-selected="false" role="button">`; with no `custom.css` rule the surface check failed on levels 2 and 3 on MODERN
+and stock (cells [247,248,250] against the panel [241,243,246]); the menu-beside-its-toggle check failed at 1280 (toggle at y 469, menu at y 732) before the popper settle modifier.
+Screenshots (one row menu open): `React4J/docs/tables/tables-<modern|tabler>-<light|dark>-<1280|400>.png`; the K10b `docs/sections/levels-modern-*.png` were refreshed because their tables now take the
+surface. `TableFixtureLintTest` is the K10d dogfood class for this fixture (clean).
+
 ### Structure lint dogfood (plan-372 slice K10d)
 
 `SectionFixtureLintChecks` (package `org.omnaest.react4j.sectionlint`, plain surefire, no browser; abstract, so surefire does not run it itself) fetches the real

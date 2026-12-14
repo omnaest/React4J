@@ -3,6 +3,7 @@ package org.omnaest.react4j.component.table.internal.data;
 import java.util.Collections;
 import java.util.List;
 
+import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.component.table.internal.TableImpl.RowImpl;
 import org.omnaest.react4j.domain.i18n.I18nText;
 
@@ -26,4 +27,10 @@ public class TableData
 
     @Default
     private String         size         = "";
+
+    private Table.Density  density;
+
+    private boolean        hover;
+
+    private boolean        striped;
 }
