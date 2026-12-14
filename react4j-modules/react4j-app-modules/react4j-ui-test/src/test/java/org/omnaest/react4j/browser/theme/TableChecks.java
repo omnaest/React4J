@@ -399,6 +399,9 @@ abstract class TableChecks extends ThemeBrowserSupport
             this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
             this.applyColorMode(mode);
             this.openRowMenu(2);
+            assertEquals(1, this.page.locator("main table tr[aria-current=true]")
+                                     .count(),
+                         "the page axe runs over holds a selected row (K2b: aria-allowed-attr must hold for aria-current too)");
 
             List<Map<String, Object>> violations = this.runAxe();
 
@@ -452,6 +455,361 @@ abstract class TableChecks extends ThemeBrowserSupport
                                                                                  .setCaret(ScreenshotCaret.HIDE)));
             assertTrue(Files.size(target) > 3_000, "screenshot is suspiciously small: " + target);
         }
+    }
+
+    // ---- K2b: the name link and the selected row
+
+    /** Within this many pixels the link text sits on the baseline of the cells beside it and on the left edge of its column header (plan-372 section 32). */
+    static final double         ALIGNMENT_TOLERANCE = 1.0;
+    /** The selected row is set in at least this font weight (semibold), a plain row in at most {@link #MAX_PLAIN_WEIGHT}: the cue that is not colour (plan-372 section 32, R4 answer). */
+    static final int            MIN_SELECTED_WEIGHT = 600;
+    static final int            MAX_PLAIN_WEIGHT    = 400;
+    private static final String LINK_ALIGNMENT_JS   = "(row) => {"
+                                                      + " const tr = document.querySelectorAll('main table.table-sm tbody tr')[row];"
+                                                      + " const link = tr.querySelector('td:first-child button'); const neighbour = tr.querySelector('td:nth-child(2) span');"
+                                                      + " const header = document.querySelector('main table.table-sm thead th:first-child');"
+                                                      + " const baselineOf = el => { const probe = document.createElement('span');"
+                                                      + "   probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.insertBefore(probe, el.firstChild);"
+                                                      + "   const y = probe.getBoundingClientRect().bottom; probe.remove(); return y; };"
+                                                      + " const leftOf = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().left; };"
+                                                      + " return { linkBaseline: baselineOf(link), neighbourBaseline: baselineOf(neighbour), linkLeft: leftOf(link), headerLeft: leftOf(header),"
+                                                      + "   linkHeight: link.getBoundingClientRect().height, lineHeight: parseFloat(getComputedStyle(neighbour.closest('td')).lineHeight) * Math.max(1, new Set(Array.from((r => { r.selectNodeContents(link); return r; })(document.createRange()).getClientRects()).map(q => Math.round(q.top))).size), linkClass: link.className, linkPadding: getComputedStyle(link).paddingLeft + '/' + getComputedStyle(link).borderLeftWidth,"
+                                                      + "   style: (el => { const c = getComputedStyle(el); return [c.display, c.fontSize, c.lineHeight, c.fontWeight, c.verticalAlign, c.height, c.minHeight, c.alignItems].join(' | '); })(link),"
+                                                      + "   neighbourStyle: (el => { const c = getComputedStyle(el.closest('td')); return [c.display, c.fontSize, c.lineHeight, c.fontWeight, c.verticalAlign, c.height].join(' | '); })(neighbour) }; }";
+
+    private static final String SELECTED_ROW_JS     = "(row) => {"
+                                                      + " const rows = Array.from(document.querySelectorAll('main table.table-sm tbody tr')); const tr = rows[row];"
+                                                      + " const weights = r => Array.from(r.querySelectorAll('td')).map(c => parseInt(getComputedStyle(c).fontWeight, 10));"
+                                                      + " const others = rows.filter((r, i) => i !== row);"
+                                                      + " return { active: tr.classList.contains('table-active'), current: tr.getAttribute('aria-current'), ariaSelected: tr.getAttribute('aria-selected'),"
+                                                      + "   selectedWeight: Math.min(...weights(tr)), plainWeight: Math.max(...others.flatMap(weights)),"
+                                                      + "   currentRows: document.querySelectorAll('main tr[aria-current=\"true\"]').length, ariaSelectedAnywhere: document.querySelectorAll('main [aria-selected]').length }; }";
+    private static final String RING_JS             = "(sel) => { const el = document.querySelector(sel); const cs = getComputedStyle(el);"
+                                                      + " return { focused: document.activeElement === el, focusVisible: el.matches(':focus-visible'), shadow: cs.boxShadow,"
+                                                      + "   outline: cs.outlineStyle + ' ' + cs.outlineWidth, hasShadow: cs.boxShadow !== 'none',"
+                                                      + "   hasOutline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 }; }";
+
+    static List<String> alignmentViolations(Map<String, Object> measured)
+    {
+        List<String> violations = new ArrayList<>();
+        double baselineGap = Math.abs(number(measured, "linkBaseline") - number(measured, "neighbourBaseline"));
+        if (baselineGap > ALIGNMENT_TOLERANCE)
+        {
+            violations.add("baseline: the link text sits " + baselineGap + "px away from the baseline of the cell beside it (" + measured + ")");
+        }
+        double edgeGap = Math.abs(number(measured, "linkLeft") - number(measured, "headerLeft"));
+        if (edgeGap > ALIGNMENT_TOLERANCE)
+        {
+            violations.add("left edge: the link text starts " + edgeGap + "px away from the text of its column header (" + measured + ")");
+        }
+        double heightExcess = number(measured, "linkHeight") - number(measured, "lineHeight");
+        if (heightExcess > ALIGNMENT_TOLERANCE)
+        {
+            violations.add("height: the link box is " + heightExcess + "px taller than the line of the cells beside it, so it inflates its row (" + measured + ")");
+        }
+        return violations;
+    }
+
+    static List<String> selectedRowViolations(Map<String, Object> measured)
+    {
+        List<String> violations = new ArrayList<>();
+        if (!Boolean.TRUE.equals(measured.get("active")))
+        {
+            violations.add("the selected row lacks table-active");
+        }
+        if (!"true".equals(measured.get("current")))
+        {
+            violations.add("the selected row lacks aria-current=\"true\"");
+        }
+        if (measured.get("ariaSelected") != null || number(measured, "ariaSelectedAnywhere") > 0)
+        {
+            violations.add("aria-selected is written, which a plain table row does not allow");
+        }
+        if (number(measured, "currentRows") != 1)
+        {
+            violations.add("aria-current=\"true\" is on " + measured.get("currentRows") + " rows, not on exactly one");
+        }
+        if (number(measured, "selectedWeight") < MIN_SELECTED_WEIGHT || number(measured, "plainWeight") > MAX_PLAIN_WEIGHT)
+        {
+            violations.add("the selection is not set in a heavier weight: the selected row's cells compute " + measured.get("selectedWeight") + ", the other rows' up to " + measured.get("plainWeight")
+                           + " (at least " + MIN_SELECTED_WEIGHT + " against at most " + MAX_PLAIN_WEIGHT + "): a row that differs by its background only is colour alone");
+        }
+        return violations;
+    }
+
+    /** The painted background of the selected row (a pixel of its first cell) differs from the one of a plain row. */
+    private List<String> selectionBackgroundViolations()
+    {
+        int selected = this.pixelOf(this.page.locator(PUMPS_TABLE + " tbody tr")
+                                             .nth(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP - 1)
+                                             .locator("td")
+                                             .nth(1));
+        int plain = this.pixelOf(this.page.locator(PUMPS_TABLE + " tbody tr")
+                                          .nth(0)
+                                          .locator("td")
+                                          .nth(1));
+        System.out.println("K2b selection background " + this.expectedThemeSheet() + ": selected " + hex(selected) + ", plain " + hex(plain));
+        return difference(selected, plain) < MIN_PIXEL_DIFFERENCE ? List.of("the selected row paints " + hex(selected) + " like a plain row " + hex(plain)) : List.of();
+    }
+    static List<String> ringViolations(Map<String, Object> measured)
+    {
+        List<String> violations = new ArrayList<>();
+        if (!Boolean.TRUE.equals(measured.get("focused")))
+        {
+            violations.add("the link does not hold the focus");
+        }
+        else if (!Boolean.TRUE.equals(measured.get("focusVisible")) || (!Boolean.TRUE.equals(measured.get("hasShadow")) && !Boolean.TRUE.equals(measured.get("hasOutline"))))
+        {
+            violations.add("the focused link shows no focus ring (" + measured + ")");
+        }
+        return violations;
+    }
+
+    private static double number(Map<String, Object> measured, String key)
+    {
+        return ((Number) measured.get(key)).doubleValue();
+    }
+
+    private Locator nameLink(int pump)
+    {
+        return this.page.locator(PUMPS_TABLE + " tbody tr")
+                        .nth(pump - 1)
+                        .locator("td")
+                        .first()
+                        .locator("button");
+    }
+
+    private void waitUntilSelected(int pump)
+    {
+        this.page.waitForFunction("n => document.querySelectorAll('main table.table-sm tbody tr')[n - 1].getAttribute('aria-current') === 'true'", pump);
+        this.page.waitForFunction(SETTLED_JS);
+    }
+
+    /** Puts the server state back to the pump the other checks of this class expect. */
+    private void selectInitialPump()
+    {
+        if (!"true".equals(this.page.locator(PUMPS_TABLE + " tbody tr")
+                                    .nth(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP - 1)
+                                    .getAttribute("aria-current")))
+        {
+            this.nameLink(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP)
+                .click();
+            this.waitUntilSelected(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> measure(String script, Object argument)
+    {
+        return (Map<String, Object>) this.page.evaluate(script, argument);
+    }
+
+    @Test
+    public void testTheServedBundleHoldsTheNameLinkAndTheSelectedRow()
+    {
+        Matcher bundle = Pattern.compile("src=\"(/static/js/main\\.[0-9a-f]+\\.js)\"")
+                                .matcher(this.fetchServedIndexHtml());
+        assertTrue(bundle.find());
+        String script = this.page.request()
+                                 .get(this.baseUrl() + bundle.group(1))
+                                 .text();
+        for (String token : List.of("p-0 border-0 align-baseline text-start", "table-active fw-semibold"))
+        {
+            assertTrue(script.contains(token), "freshness: the served bundle lacks '" + token + "', a stale bundle was served");
+        }
+    }
+
+    @Test
+    public void testThePumpNamesAreLinksAndPump3IsTheSelectedRowAtFirst()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+
+        assertEquals(SectionWalkingSkeletonUI.TABLE_PUMP_COUNT, this.page.locator(PUMPS_TABLE + " tbody td:first-child > button.btn.btn-link")
+                                                                         .count());
+        assertEquals(1, this.page.locator("main table tr[aria-current=true]")
+                                 .count());
+        assertEquals("true", this.page.locator(PUMPS_TABLE + " tbody tr")
+                                      .nth(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP - 1)
+                                      .getAttribute("aria-current"));
+        assertEquals(0, this.page.locator("main table [aria-selected]")
+                                 .count());
+        assertEquals(1, this.page.getByText(SectionWalkingSkeletonUI.tablePanelTitle(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP), new Page.GetByTextOptions().setExact(true))
+                                 .count());
+    }
+
+    @Test
+    public void testTheLinkTextSitsOnTheBaselineOfItsRowAndOnTheLeftEdgeOfItsColumnHeaderAtDesktopAndPhoneWidth()
+    {
+        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        {
+            this.checkEverywhere(width, () ->
+            {
+                List<String> violations = new ArrayList<>();
+                for (int row : new int[] {0, 2, 7})
+                {
+                    Map<String, Object> measured = this.measure(LINK_ALIGNMENT_JS, row);
+                    System.out.println("K2b alignment " + this.expectedThemeSheet() + " row " + row + ": " + measured);
+                    violations.addAll(alignmentViolations(measured));
+                }
+                return violations;
+            });
+        }
+    }
+
+    @Test
+    public void testTheAlignmentProbeReportsALinkWithPaddingAndALinkOnAnotherBaseline()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.page.evaluate("() => { document.querySelectorAll('main table.table-sm tbody td:first-child button').forEach(b => { b.style.setProperty('padding-left', '8px', 'important'); }); }");
+        assertTrue(alignmentViolations(this.measure(LINK_ALIGNMENT_JS, 1)).stream()
+                                                                          .anyMatch(violation -> violation.startsWith("left edge")),
+                   "padding on the link moves its text off the header edge");
+
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.page.evaluate("() => { document.querySelectorAll('main table.table-sm tbody td:first-child button').forEach(b => { b.style.setProperty('font-size', '2.5rem', 'important'); b.style.setProperty('line-height', '2', 'important'); }); }");
+        assertTrue(alignmentViolations(this.measure(LINK_ALIGNMENT_JS, 1)).stream()
+                                                                          .anyMatch(violation -> violation.startsWith("baseline")),
+                   "a link set in another size sits on another baseline");
+    }
+
+    @Test
+    public void testTheSelectedRowIsTintedAndSetInASemiboldWeightWhileEveryOtherRowIsRegularAtDesktopAndPhoneWidth()
+    {
+        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        {
+            this.checkEverywhere(width, () ->
+            {
+                Map<String, Object> measured = this.measure(SELECTED_ROW_JS, SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP - 1);
+                System.out.println("K2b selected " + this.expectedThemeSheet() + " width " + width + ": " + measured);
+                List<String> violations = new ArrayList<>(selectedRowViolations(measured));
+                violations.addAll(this.selectionBackgroundViolations());
+                return violations;
+            });
+        }
+    }
+
+    @Test
+    public void testTheAlignmentProbeReportsALinkWithoutTheHookClassOnTablerAndALinkWithAMinimumHeightOnEverySheet()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        assertEquals(List.of(), alignmentViolations(this.measure(LINK_ALIGNMENT_JS, 1)), "the real page is clean, so the controls below change something");
+
+        this.page.evaluate("() => document.querySelectorAll('main table.table-sm tbody td:first-child button').forEach(b => b.classList.remove('react4j-inline-link'))");
+        List<String> withoutHook = alignmentViolations(this.measure(LINK_ALIGNMENT_JS, 1));
+        if (this.expectedThemeSheet()
+                .contains("tabler"))
+        {
+            assertTrue(withoutHook.stream()
+                                  .anyMatch(violation -> violation.startsWith("baseline")),
+                       "without the hook class Tabler's btn minimum height moves the link off the baseline: " + withoutHook);
+        }
+        assertTrue(this.page.evaluate("() => document.querySelectorAll('main table.table-sm tbody td:first-child button.react4j-inline-link').length")
+                            .equals(0),
+                   "the control really removed the hook class");
+
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.page.evaluate("() => document.querySelectorAll('main table.table-sm tbody td:first-child button').forEach(b => b.style.setProperty('min-height', '40px', 'important'))");
+        List<String> tall = alignmentViolations(this.measure(LINK_ALIGNMENT_JS, 1));
+        assertTrue(tall.stream()
+                       .anyMatch(violation -> violation.startsWith("height")),
+                   "a link with a 40px minimum height inflates its row and is reported: " + tall);
+    }
+    @Test
+    public void testTheSelectionProbeReportsARowThatDiffersByItsBackgroundOnlyAndATintThatIsGoneAndASecondCurrentRowAndAnAriaSelected()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        int row = SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP - 1;
+        assertEquals(List.of(), selectedRowViolations(this.measure(SELECTED_ROW_JS, row)), "the real page is clean, so the controls below change something");
+        assertEquals(List.of(), this.selectionBackgroundViolations());
+
+        this.page.evaluate("(row) => document.querySelectorAll('main table.table-sm tbody tr')[row].classList.remove('fw-semibold')", row);
+        assertTrue(selectedRowViolations(this.measure(SELECTED_ROW_JS, row)).stream()
+                                                                            .anyMatch(violation -> violation.contains("not set in a heavier weight")),
+                   "a row that differs by its background only is reported");
+
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.page.evaluate("(row) => document.querySelectorAll('main table.table-sm tbody tr')[row].classList.remove('table-active')", row);
+        assertTrue(this.selectionBackgroundViolations()
+                       .size() == 1,
+                   "a selected row painted like a plain row is reported");
+
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.page.evaluate("() => { document.querySelectorAll('main table.table-sm tbody tr')[0].setAttribute('aria-current', 'true'); document.querySelectorAll('main table.table-sm tbody tr')[1].setAttribute('aria-selected', 'true'); }");
+        List<String> violations = selectedRowViolations(this.measure(SELECTED_ROW_JS, row));
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.contains("not on exactly one")),
+                   "two current rows are reported: " + violations);
+        assertTrue(violations.stream()
+                             .anyMatch(violation -> violation.contains("aria-selected")),
+                   "an aria-selected row is reported: " + violations);
+    }
+    @Test
+    public void testAClickOnAPumpNameSelectsThatRowAloneAndTheHistoryPanelFollows()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        try
+        {
+            this.nameLink(6)
+                .click();
+            this.waitUntilSelected(6);
+
+            assertEquals(List.of("6"),
+                         this.page.evaluate("() => Array.from(document.querySelectorAll('main table.table-sm tbody tr')).map((tr, i) => tr.getAttribute('aria-current') === 'true' ? String(i + 1) : null).filter(Boolean)"));
+            assertEquals(1, this.page.locator("main table tr[aria-current=true]")
+                                     .count());
+            assertEquals(1, this.page.getByText(SectionWalkingSkeletonUI.tablePanelTitle(6), new Page.GetByTextOptions().setExact(true))
+                                     .count());
+            assertEquals(0, this.page.getByText(SectionWalkingSkeletonUI.tablePanelTitle(3), new Page.GetByTextOptions().setExact(true))
+                                     .count());
+            assertEquals(List.of(), selectedRowViolations(this.measure(SELECTED_ROW_JS, 5)));
+            assertEquals(List.of(), this.page.evaluate("() => Array.from(document.querySelectorAll('main [id]')).map(e => e.id).filter((id, i, all) => all.indexOf(id) !== i)"),
+                         "no id occurs twice after the row was re-rendered");
+        }
+        finally
+        {
+            this.selectInitialPump();
+        }
+    }
+
+    @Test
+    public void testTheNameLinkActivatesWithEnterAndWithSpaceAndKeepsAVisibleFocusRing()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        try
+        {
+            assertTrue(ringViolations(this.measure(RING_JS, PUMPS_TABLE + " tbody tr:nth-child(5) td:first-child button")).size() > 0,
+                       "control: a link that holds no focus is reported by the ring probe");
+
+            this.focusByKeyboard(5);
+            assertEquals(List.of(), ringViolations(this.measure(RING_JS, PUMPS_TABLE + " tbody tr:nth-child(5) td:first-child button")), "the focused link shows a ring");
+            this.page.keyboard()
+                     .press("Enter");
+            this.waitUntilSelected(5);
+            assertEquals(List.of(), ringViolations(this.measure(RING_JS, PUMPS_TABLE + " tbody tr:nth-child(5) td:first-child button")), "after Enter the link still holds the focus and shows a ring");
+
+            this.focusByKeyboard(7);
+            this.page.keyboard()
+                     .press("Space");
+            this.waitUntilSelected(7);
+            assertEquals(1, this.page.locator("main table tr[aria-current=true]")
+                                     .count());
+            assertEquals(List.of(), ringViolations(this.measure(RING_JS, PUMPS_TABLE + " tbody tr:nth-child(7) td:first-child button")), "after Space the link still holds the focus and shows a ring");
+        }
+        finally
+        {
+            this.selectInitialPump();
+        }
+    }
+
+    /** Moves the focus onto the name link of the pump through the keyboard, so that :focus-visible applies. */
+    private void focusByKeyboard(int pump)
+    {
+        this.nameLink(pump)
+            .focus();
+        this.page.keyboard()
+                 .press("Shift+Tab");
+        this.page.keyboard()
+                 .press("Tab");
     }
 
     // ---- probes

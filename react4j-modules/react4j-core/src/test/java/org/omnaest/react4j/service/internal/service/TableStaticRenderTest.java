@@ -234,4 +234,58 @@ public class TableStaticRenderTest
         assertFalse(html.contains("dropdown-menu"), html);
         assertFalse(html.contains("Edit"), "the static render has no menu, so no item: " + html);
     }
+
+    // ---- plan-372 K2b: the name link and the selected row (the unset output is pinned above and unchanged)
+
+    private ReactUIServiceImpl rowsTable(UnaryOperator<Table.Row> firstRow, UnaryOperator<Table.Row> secondRow)
+    {
+        ReactUIServiceImpl uiService = this.newUiService();
+        uiService.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newTable()
+                                                                                              .withColumnTitles("Col")
+                                                                                              .addRow(row -> firstRow.apply(row))
+                                                                                              .addRow(row -> secondRow.apply(row))));
+        return uiService;
+    }
+
+    private Table.Row textCell(Table.Row row, String text)
+    {
+        return row.addCellContent(f -> f.newText()
+                                        .addText(text));
+    }
+
+    /** Complete markup: the selected row carries table-active, fw-semibold and aria-current, no cell carries a class, the other row nothing. */
+    @Test
+    public void testTheSelectedRowCarriesTheActiveSemiboldClassesAndTheCurrentMarkAndOnlyThatRow() throws Exception
+    {
+        assertEquals("<table class=\"table\">\n\t<thead>\n\t\t<tr>\n\t\t\t<th scope=\"col\">Col</th>\n\t\t</tr>\n\t</thead>\n\t<tbody>\n"
+                     + "\t\t<tr>\n\t\t\t<td><span>one</span></td>\n\t\t</tr>\n"
+                     + "\t\t<tr class=\"table-active fw-semibold\" aria-current=\"true\">\n\t\t\t<td><span>two</span></td>\n\t\t\t<td><span>second cell</span></td>\n\t\t</tr>\n"
+                     + "\t</tbody>\n</table>",
+                     this.render(this.rowsTable(row -> this.textCell(row, "one"), row -> this.textCell(this.textCell(row.withSelected(true), "two"), "second cell"))));
+    }
+
+    @Test
+    public void testASelectedRowNeverWritesAriaSelectedAndFalseRendersTheDefaultTemplateOutput() throws Exception
+    {
+        String html = this.render(this.rowsTable(row -> this.textCell(row.withSelected(true), "one"), row -> this.textCell(row, "two")));
+
+        assertFalse(html.contains("aria-selected"), "aria-selected is not allowed on a table row: " + html);
+        assertEquals(this.render(this.rowsTable(row -> this.textCell(row, "one"), row -> this.textCell(row, "two"))),
+                     this.render(this.rowsTable(row -> this.textCell(row.withSelected(false), "one"), row -> this.textCell(row, "two"))));
+    }
+
+    /** Complete markup of a name link: a BUTTON with the five link tokens, the text, and no handler (a static render has no channel back to the server). */
+    @Test
+    public void testALinkCellRendersTheInlineLinkButtonWithoutAHandler() throws Exception
+    {
+        String html = this.render(this.rowsTable(row -> row.addCell(cell -> cell.withLink("Pump <3>", () ->
+        {
+        })), row -> this.textCell(row, "two")));
+
+        assertEquals("<table class=\"table\">\n\t<thead>\n\t\t<tr>\n\t\t\t\t\t\t<th scope=\"col\">Col</th>\n\t\t</tr>\n\t</thead>\n\t<tbody>\n"
+                     + "\t\t<tr>\n\t\t\t<td><button type=\"button\" class=\"btn btn-link p-0 border-0 align-baseline text-start react4j-inline-link\">Pump &lt;3&gt;</button></td>\n\t\t</tr>\n"
+                     + "\t\t<tr>\n\t\t\t<td><span>two</span></td>\n\t\t</tr>\n\t</tbody>\n</table>",
+                     html);
+        assertFalse(html.contains("onclick"), html);
+    }
 }

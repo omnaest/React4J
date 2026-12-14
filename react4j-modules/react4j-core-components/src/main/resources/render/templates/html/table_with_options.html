@@ -11,7 +11,7 @@
 	</thead>
 	<tbody>
 		<#list rows as row>
-		<tr>
+		<tr<#if selectedRows?? && selectedRows[row_index]> class="table-active fw-semibold" aria-current="true"</#if>>
 			<#list row as cell>
 			<td>${cell}</td>
 			</#list>

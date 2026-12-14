@@ -97,6 +97,22 @@ public class TableNode extends AbstractNode
         @JsonInclude(JsonInclude.Include.NON_NULL)
         private Node           actions;
 
+        /** True for the selected row; absent otherwise. */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private Boolean        selected;
+
+        public Boolean getSelected()
+        {
+            return this.selected;
+        }
+
+        public RowNode setSelected(Boolean selected)
+        {
+            this.selected = selected;
+            return this;
+        }
+
         @Override
         public String getType()
         {

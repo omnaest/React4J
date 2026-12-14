@@ -22,6 +22,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.omnaest.react4j.domain.Dropdown;
+import org.omnaest.react4j.domain.EventHandler;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 import org.omnaest.react4j.domain.support.UIContentHolder;
@@ -81,11 +82,38 @@ public interface Table extends UIComponent<Table>
          *             naming {@code Table.Row#withActions} when the aria label is {@code null} or blank
          */
         public Row withActions(String ariaLabel, Consumer<Dropdown> menu);
+
+        /**
+         * Marks the row as the selected one: it is drawn with Bootstrap's {@code table-active} background and a semibold weight (so the selection is not shown by colour alone), and carries
+         * {@code aria-current="true"}. No border or padding is added, so the text of the selected row stays on the left edge and baseline of the other rows. Default is {@code false}, which renders exactly as before.
+         * <p>
+         * {@code aria-selected} is deliberately not used: it is not allowed on a plain table row.
+         *
+         * @param selected
+         *            {@code true} for the selected row
+         * @return this
+         */
+        public Row withSelected(boolean selected);
     }
 
     public static interface Cell extends UIContentHolder<Cell>
     {
-
+        /**
+         * Makes the cell content the name of the record as an inline control: a link-styled BUTTON (not an anchor, because it is an action that selects the
+         * record) with no padding and no border, so its text sits on the baseline of the neighbouring cells and its left edge on the left edge of the column
+         * header. It replaces any content set before.
+         * <p>
+         * The click reaches the handler through the ordinary event path, like a {@code Button}. The static HTML render shows the control without a handler.
+         *
+         * @param text
+         *            the visible name, translated like every other text
+         * @param onClick
+         *            what the click does (for example mark the row as {@link Row#withSelected(boolean) selected}); {@code null} renders a control without one
+         * @return this
+         * @throws IllegalArgumentException
+         *             naming {@code Table.Cell#withLink} when the text is {@code null} or blank
+         */
+        public Cell withLink(String text, EventHandler onClick);
     }
 
     @Getter

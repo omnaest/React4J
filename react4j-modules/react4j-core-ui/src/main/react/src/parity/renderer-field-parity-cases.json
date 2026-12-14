@@ -6509,6 +6509,167 @@
       }
     },
     {
+      "key" : "TableNode.RowNode#selected",
+      "classification" : "BOTH",
+      "selector" : "tr.table-active",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ],
+                    "selected" : true
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "TABLE",
+                "columnTitles" : [
+                  {
+                    "DEFAULT" : "zqcolumn",
+                    "en-US" : "zqcolumn"
+                  }
+                ],
+                "rows" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "ROW",
+                    "cells" : [
+                      {
+                        "target" : null,
+                        "uiContextIds" : [ ],
+                        "uiContextData" : null,
+                        "type" : "CELL",
+                        "content" : {
+                          "target" : null,
+                          "uiContextIds" : [ ],
+                          "uiContextData" : null,
+                          "type" : "TEXT",
+                          "texts" : [
+                            {
+                              "DEFAULT" : "zqcell",
+                              "en-US" : "zqcell"
+                            }
+                          ],
+                          "style" : null,
+                          "emphasis" : null
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "options" : {
+                  "size" : "",
+                  "responsive" : true
+                }
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      }
+    },
+    {
       "key" : "TextNode#style",
       "classification" : "BOTH",
       "selector" : "span.lead.react4j-text-lead",

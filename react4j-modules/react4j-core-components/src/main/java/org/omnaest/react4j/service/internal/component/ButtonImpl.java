@@ -43,6 +43,7 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
     private EventHandler eventHandler;
     private String       ariaLabel;
     private StandardIcon icon;
+    private boolean      inlineLink;
 
     public ButtonImpl(ComponentContext context)
     {
@@ -85,6 +86,16 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
         return this;
     }
 
+    /**
+     * Internal (not on {@link Button}): makes this button the inline name link of a table row: link style without padding or border, baseline aligned
+     * with the text around it ({@code Table.Cell#withLink}).
+     */
+    public ButtonImpl asInlineLink()
+    {
+        this.inlineLink = true;
+        return this;
+    }
+
     @Override
     public UIComponentRenderer asRenderer()
     {
@@ -107,6 +118,10 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
                                                   .setIcon(ButtonImpl.this.icon != null ? ButtonImpl.this.icon.get() : null)
                                                   .setStyle(ButtonImpl.this.style.name()
                                                                                  .toLowerCase());
+                if (ButtonImpl.this.inlineLink)
+                {
+                    node.setInlineLink(Boolean.TRUE);
+                }
                 if (ButtonImpl.this.eventHandler != null)
                 {
                     node.setOnClick(ButtonImpl.this.emitOnClickHandler(renderingProcessor, Target.from(location)));
@@ -147,8 +162,14 @@ public class ButtonImpl extends AbstractUIComponent<Button> implements Button
     @Override
     public UIComponentProvider<Button> asTemplateProvider()
     {
-        return () -> new ButtonImpl(this.context, this.name, this.style, this.eventHandler).withAriaLabel(this.ariaLabel)
-                                                                                           .withIcon(this.icon);
+        return () ->
+        {
+            ButtonImpl copy = new ButtonImpl(this.context, this.name, this.style, this.eventHandler);
+            copy.withAriaLabel(this.ariaLabel)
+                .withIcon(this.icon);
+            copy.inlineLink = this.inlineLink;
+            return copy;
+        };
     }
 
     /**

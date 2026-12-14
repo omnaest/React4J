@@ -517,6 +517,15 @@ final class RendererFieldParityCases
                            factory -> factory.newTable()
                                              .withColumnTitles("zqcolumn")
                                              .addRowTextContent(List.of("zqcell"))));
+        cases.add(selector("TableNode.RowNode#selected", "tr.table-active", //
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRow(row -> row.withSelected(true)
+                                                               .addCellContent(f -> f.newText()
+                                                                                     .addText("zqcell"))),
+                           factory -> factory.newTable()
+                                             .withColumnTitles("zqcolumn")
+                                             .addRowTextContent(List.of("zqcell"))));
         cases.add(selector("TableNode#rowActionsLabel", "th > span.visually-hidden", //
                            factory -> factory.newTable()
                                              .withColumnTitles("zqcolumn")

@@ -44,6 +44,22 @@ public class ButtonNode extends AbstractNode implements Node
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String        icon;
 
+    /** Internal: true for the name link of a table row, absent otherwise (see ButtonImpl#asInlineLink). */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean       inlineLink;
+
+    public Boolean getInlineLink()
+    {
+        return this.inlineLink;
+    }
+
+    public ButtonNode setInlineLink(Boolean inlineLink)
+    {
+        this.inlineLink = inlineLink;
+        return this;
+    }
+
     public String getIcon()
     {
         return this.icon;

@@ -150,3 +150,45 @@ test("two rows render two toggles with distinct ids", () => {
     const ids = toggles.map(toggle => toggle.id);
     expect(ids[0]).not.toEqual(ids[1]);
 });
+// ---- plan-372 K2b: the selected row and the name link
+
+const LINK_CELL = {
+    type: "CELL",
+    content: { target: ["row0", "cell0"], type: "BUTTON", name: { DEFAULT: "Pump 3" }, style: "link", inlineLink: true }
+};
+const tokens = (element: Element | null): string[] => (element?.getAttribute("class") ?? "").split(/\s+/).filter(Boolean).sort();
+
+test("the selected row is complete: table-active, semibold and aria-current, no cell marked, and no other row", () => {
+    const rows = [
+        { type: "ROW", cells: [TEXT_CELL, TEXT_CELL] },
+        { type: "ROW", selected: true, cells: [TEXT_CELL, TEXT_CELL] }
+    ];
+    expect(html({ ...BASE, rows, options: { size: "", responsive: false } })).toBe(
+        '<table class="table"><thead><tr><th scope="col">Col</th></tr></thead><tbody>' +
+            "<tr><td><span>cell</span></td><td><span>cell</span></td></tr>" +
+            '<tr class="table-active fw-semibold" aria-current="true"><td><span>cell</span></td><td><span>cell</span></td></tr>' +
+            "</tbody></table>"
+    );
+});
+
+test("a row that is not selected, or selected false, renders exactly as before and never writes aria-selected", () => {
+    const plain = html({ ...BASE });
+    expect(plain).toBe(PLAIN_TABLE);
+    expect(html({ ...BASE, rows: [{ type: "ROW", selected: false, cells: [TEXT_CELL] }] })).toBe(PLAIN_TABLE);
+    expect(html({ ...BASE, rows: [{ type: "ROW", selected: true, cells: [TEXT_CELL] }] })).not.toContain("aria-selected");
+});
+
+test("a link cell renders the inline link button with the five link tokens and the Tabler hook and no handler", () => {
+    const container = render(<>{Renderer.render({ target: [], type: "TABLE", ...BASE, rows: [{ type: "ROW", cells: [LINK_CELL] }] } as unknown as Node)}</>).container;
+    const button = container.querySelector("td > button");
+    expect(button?.getAttribute("type")).toBe("button");
+    expect(tokens(button)).toEqual(["align-baseline", "border-0", "btn", "btn-link", "p-0", "react4j-inline-link", "text-start"]);
+    expect(button?.textContent).toBe("Pump 3");
+    expect(button?.hasAttribute("disabled")).toBe(false);
+});
+
+test("a button without inlineLink keeps its own classes (no link tokens leak onto an ordinary button)", () => {
+    const plainButton = { type: "CELL", content: { target: ["row0", "cell0"], type: "BUTTON", name: { DEFAULT: "Open" }, style: "link" } };
+    const container = render(<>{Renderer.render({ target: [], type: "TABLE", ...BASE, rows: [{ type: "ROW", cells: [plainButton] }] } as unknown as Node)}</>).container;
+    expect(tokens(container.querySelector("td > button"))).toEqual(["btn", "btn-link"]);
+});

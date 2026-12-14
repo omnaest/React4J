@@ -24,6 +24,7 @@ import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.rendering.RenderableUIComponent;
 import org.omnaest.react4j.domain.rendering.components.RenderingProcessor;
 import org.omnaest.react4j.service.internal.component.ComponentContext;
+import org.omnaest.react4j.service.internal.nodes.ButtonNode;
 import org.omnaest.react4j.service.internal.nodes.DropdownNode;
 import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService;
 import org.omnaest.utils.MapUtils;
@@ -245,5 +246,133 @@ public class TableImplTest
                                       .toList();
 
         assertEquals(List.of("root/row0/actions", "root/row1/actions"), locations);
+    }
+
+    // ---- the name link and the selected row (K2b)
+
+    @Test
+    public void testARowThatNeverAsksIsNotSelectedAndItsJsonHasNoSelectedKey() throws Exception
+    {
+        TableImpl table = new TableImpl(this.newContext());
+        table.addRow(row -> row.addCell(cell ->
+        {
+        }));
+        table.addRow(row -> row.withSelected(false));
+
+        TableNode node = this.render(table);
+
+        assertNull(node.getRows()
+                       .get(0)
+                       .getSelected());
+        assertNull(node.getRows()
+                       .get(1)
+                       .getSelected());
+        assertFalse(this.mapper.writeValueAsString(node)
+                               .contains("selected"));
+    }
+
+    @Test
+    public void testOnlyTheSelectedRowCarriesSelectedTrueInItsJson() throws Exception
+    {
+        TableImpl table = new TableImpl(this.newContext());
+        table.addRow(row -> row.withSelected(false));
+        table.addRow(row -> row.withSelected(true));
+
+        TableNode node = this.render(table);
+
+        assertNull(node.getRows()
+                       .get(0)
+                       .getSelected());
+        assertEquals(Boolean.TRUE, node.getRows()
+                                       .get(1)
+                                       .getSelected());
+        assertTrue(this.mapper.writeValueAsString(node.getRows()
+                                                      .get(1))
+                              .contains("\"selected\":true"));
+    }
+
+    @Test
+    public void testALinkCellRendersAnInlineLinkButtonNodeAndAnOrdinaryCellDoesNot() throws Exception
+    {
+        TableImpl table = new TableImpl(this.newContext());
+        table.addRow(row -> row.addCell(cell -> cell.withLink("Pump 3", () ->
+        {
+        })));
+        table.addRow(row -> row.addCell(cell ->
+        {
+        }));
+
+        TableNode node = this.render(table);
+
+        assertNull(node.getRows()
+                       .get(1)
+                       .getCells()
+                       .get(0)
+                       .getContent());
+        assertFalse(this.mapper.writeValueAsString(node.getRows()
+                                                       .get(1))
+                               .contains("inlineLink"));
+
+        ButtonNode link = (ButtonNode) node.getRows()
+                                           .get(0)
+                                           .getCells()
+                                           .get(0)
+                                           .getContent();
+        assertEquals(Boolean.TRUE, link.getInlineLink());
+        assertEquals("link", link.getStyle());
+        assertEquals("Pump 3", link.getName()
+                                   .getLocaleToText()
+                                   .get(LocalizedTextResolverService.DEFAULT_LOCALE_KEY));
+        assertTrue(this.mapper.writeValueAsString(link)
+                              .contains("\"inlineLink\":true"));
+    }
+
+    @Test
+    public void testANullOrBlankLinkTextThrowsAndNamesTheMethod()
+    {
+        TableImpl table = new TableImpl(this.newContext());
+        for (String text : new String[] {null, "", "   "})
+        {
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class, () -> table.addRow(row -> row.addCell(cell -> cell.withLink(text, null))));
+            assertTrue(thrown.getMessage()
+                             .contains("Table.Cell#withLink"),
+                       "the message names the method: " + thrown.getMessage());
+        }
+    }
+
+    @Test
+    public void testTwoLinkCellsGetDistinctLocationsPerRowAndCell()
+    {
+        TableImpl table = new TableImpl(this.newContext());
+        table.addRow(row -> row.addCell(cell -> cell.withLink("One", null)));
+        table.addRow(row -> row.addCell(cell -> cell.withLink("Two", null)));
+
+        List<String> locations = table.asRenderer()
+                                      .getSubComponents(Location.of("root"))
+                                      .map(parentAndComponent -> String.join("/", parentAndComponent.getParentLocation()
+                                                                                                    .get()))
+                                      .toList();
+
+        assertEquals(List.of("root/row0/cell0", "root/row1/cell0"), locations);
+    }
+
+    @Test
+    public void testALinkAndTheSelectedFlagSurviveTemplating() throws Exception
+    {
+        TableImpl table = new TableImpl(this.newContext());
+        table.addRow(row -> row.withSelected(true)
+                               .addCell(cell -> cell.withLink("Pump 3", null)));
+
+        TableNode node = this.render((TableImpl) table.asTemplateProvider()
+                                                      .get());
+
+        assertEquals(Boolean.TRUE, node.getRows()
+                                       .get(0)
+                                       .getSelected());
+        assertEquals(Boolean.TRUE, ((ButtonNode) node.getRows()
+                                                     .get(0)
+                                                     .getCells()
+                                                     .get(0)
+                                                     .getContent()).getInlineLink());
     }
 }

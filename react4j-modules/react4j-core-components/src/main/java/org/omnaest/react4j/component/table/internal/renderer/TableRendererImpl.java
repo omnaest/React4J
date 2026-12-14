@@ -25,6 +25,7 @@ import org.omnaest.react4j.domain.rendering.node.NodeRendererRegistry;
 import org.omnaest.react4j.domain.rendering.node.NodeRenderingProcessor;
 import org.omnaest.react4j.service.internal.component.DropdownImpl;
 import org.omnaest.react4j.service.internal.component.IconMarkup;
+import org.omnaest.react4j.service.internal.nodes.ButtonNode;
 import org.omnaest.react4j.service.internal.nodes.DropdownNode;
 import org.omnaest.react4j.service.internal.service.FrameworkLabel;
 import org.omnaest.react4j.service.internal.service.LocalizedTextResolverService;
@@ -60,6 +61,8 @@ public class TableRendererImpl implements UIComponentRenderer
                                        .stream()
                                        .map(MapperUtils.withIntCounter())
                                        .map(rowAndIndex -> new TableNode.RowNode().setActions(this.renderActions(renderingProcessor, location, rowAndIndex))
+                                                                                  .setSelected(rowAndIndex.getFirst()
+                                                                                                          .isSelected() ? Boolean.TRUE : null)
                                                                                   .setCells(rowAndIndex.getFirst()
                                                                                                        .getCells()
                                                                                                        .stream()
@@ -126,9 +129,20 @@ public class TableRendererImpl implements UIComponentRenderer
                 boolean hasRowActions = this.hasRowActions(node);
                 // A table that asks for nothing keeps table.html, byte for byte: an FTL tag on its first line changes how FreeMarker strips the list
                 // indentation below it (plan-320 S13 template trap), so the options live in a second template that only the tables that use them reach.
-                String template = extraClasses.isEmpty() && !hasRowActions ? "/render/templates/html/table.html" : "/render/templates/html/table_with_options.html";
+                boolean hasSelectedRow = node.getRows()
+                                             .stream()
+                                             .anyMatch(row -> Boolean.TRUE.equals(row.getSelected()));
+                String template = extraClasses.isEmpty() && !hasRowActions && !hasSelectedRow ? "/render/templates/html/table.html"
+                        : "/render/templates/html/table_with_options.html";
                 var builder = TemplateUtils.builder()
                                            .useTemplateClassResource(this.getClass(), template);
+                if (hasSelectedRow)
+                {
+                    builder = builder.add("selectedRows", node.getRows()
+                                                              .stream()
+                                                              .map(row -> Boolean.TRUE.equals(row.getSelected()))
+                                                              .collect(Collectors.toList()));
+                }
                 if (!extraClasses.isEmpty())
                 {
                     builder = builder.add("extraClasses", extraClasses);
@@ -152,7 +166,7 @@ public class TableRendererImpl implements UIComponentRenderer
                                                        .map(rowNode -> rowNode.getCells()
                                                                               .stream()
                                                                               .map(CellNode::getContent)
-                                                                              .map(nodeRenderingProcessor::render)
+                                                                              .map(content -> this.renderCellContent(content, nodeRenderingProcessor))
                                                                               .collect(Collectors.toList()))
                                                        .collect(Collectors.toList()))
                                       .build()
@@ -189,6 +203,24 @@ public class TableRendererImpl implements UIComponentRenderer
                            .stream()
                            .anyMatch(row -> row.getActions() != null);
             }
+            /**
+             * A cell's content, except the name link ({@code Table.Cell#withLink}): a BUTTON node has no static renderer of its own (a static render has no
+             * channel back to the server, and registering one would change every button), so the table writes the link control, without a handler, exactly as
+             * {@code Button.tsx} renders it.
+             */
+            private String renderCellContent(Node content, NodeRenderingProcessor nodeRenderingProcessor)
+            {
+                if (content instanceof ButtonNode button && Boolean.TRUE.equals(button.getInlineLink()))
+                {
+                    return "<button type=\"button\" class=\"btn btn-link p-0 border-0 align-baseline text-start react4j-inline-link\">"
+                           + Optional.ofNullable(button.getName())
+                                     .map(nodeRenderingProcessor::render)
+                                     .orElse("")
+                           + "</button>";
+                }
+                return nodeRenderingProcessor.render(content);
+            }
+
             private String renderToggleCell(DropdownNode dropdown)
             {
                 return "<button type=\"button\" class=\"btn btn-outline-secondary btn-sm\" aria-label=\"" + StringEscapeUtils.escapeHtml4(dropdown.getAriaLabel()) + "\">"

@@ -167,3 +167,45 @@ test("a Button whose round trip FAILS still becomes usable again", async () => {
     // needs to retry - which is why handleEvent resolves rather than rejects when a round trip fails.
     expect(button).not.toBeDisabled();
 });
+
+// ---- plan-372 K2b: the inline name link of a table row keeps the keyboard focus while its round trip runs
+
+describe("inline link button while its round trip is running", () => {
+    const handler = { type: "SERVER", target: ["row0", "cell0"] } as unknown as ButtonNode["onClick"];
+
+    function pendingRoundTrip(): () => void {
+        let resolve: () => void = () => undefined;
+        mockedSendEvent.mockImplementation(() => new Promise<never>((done) => { resolve = () => done(undefined as never); }));
+        return () => resolve();
+    }
+
+    test("an inline link stays enabled (aria-disabled) and keeps the focus, and a second click is ignored", async () => {
+        const finish = pendingRoundTrip();
+        render(<Button node={{ ...createNode(handler), style: "link", inlineLink: true }} />);
+        const button = screen.getByRole("button");
+        button.focus();
+
+        fireEvent.click(button);
+
+        expect(button.hasAttribute("disabled")).toBe(false);
+        expect(button.getAttribute("aria-disabled")).toBe("true");
+        expect(document.activeElement).toBe(button);
+        fireEvent.click(button);
+        expect(mockedSendEvent).toHaveBeenCalledTimes(1);
+        await act(async () => finish());
+        expect(button.getAttribute("aria-disabled")).toBeNull();
+        expect(document.activeElement).toBe(button);
+    });
+
+    test("an ordinary button is still disabled while busy (control: the inline link rule does not leak)", async () => {
+        const finish = pendingRoundTrip();
+        render(<Button node={createNode(handler)} />);
+        const button = screen.getByRole("button");
+
+        fireEvent.click(button);
+
+        expect(button.hasAttribute("disabled")).toBe(true);
+        expect(button.getAttribute("aria-disabled")).toBeNull();
+        await act(async () => finish());
+    });
+});

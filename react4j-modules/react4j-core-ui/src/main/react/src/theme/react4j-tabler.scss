@@ -68,3 +68,12 @@
 .react4j-empty-state-title {
   font-size: tabler.$h2-font-size !important;
 }
+
+// 8. The table name link (plan-372 K2b, Table.Cell#withLink) is a 'btn btn-link' with the utilities 'p-0 border-0 align-baseline text-start' and the hook class
+//    'react4j-inline-link'. Tabler's '.btn' is 'display: inline-flex; align-items: center' with a 'min-height' of 40px, so the 14px / 20px link text sat 5px below the
+//    baseline of the text of the cells beside it (206 against 201, rows 0, 2 and 7, at 1280 and 400) and every row of a COMPACT table that holds a link grew to 49px.
+//    Bootstrap's own btn-link has no minimum height, and the modern and the stock sheet measured 0.0px (TableChecks, kanban bcd233e2). No utility resets a minimum
+//    height, so the hook drops it on this sheet only. Scoped to the hook, which only the table name link carries.
+.react4j-inline-link {
+  min-height: 0;
+}

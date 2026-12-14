@@ -13,6 +13,8 @@ export interface ButtonNode extends Node {
     ariaLabel?: string;
     /** The Font Awesome key of the icon shown before the text; absent when the button has none. */
     icon?: string;
+    /** Internal: true for the name link of a table row (`Table.Cell#withLink`); absent for every other button. */
+    inlineLink?: boolean;
     onClick?: Handler;
 }
 
@@ -23,6 +25,12 @@ export interface Props {
 interface State {
     busy: boolean;
 }
+
+/**
+ * The utilities that turn a `btn-link` into an inline name link, plus the unstyled hook `react4j-inline-link` (Tabler gives `.btn` a 40px minimum height, see
+ * react4j-tabler.scss item 8); only the table name link (`inlineLink`) carries them, and the server's static table render writes the same tokens.
+ */
+export const INLINE_LINK_CLASS = "p-0 border-0 align-baseline text-start react4j-inline-link";
 
 /**
  * A button that shows, and enforces, that it is waiting on the server.
@@ -71,8 +79,13 @@ export class Button extends React.Component<Props, State> {
                         // react-bootstrap builds "btn-<variant>" itself, so pass the bare token. An unset style stays
                         // "" (not undefined, which react-bootstrap would default to "primary") so no btn-* class is added.
                         variant={this.props.node.style || ""}
+                        // The table name link: no padding or border, so its text sits on the baseline and the left edge of the cells around it.
+                        className={this.props.node.inlineLink ? INLINE_LINK_CLASS : undefined}
                         aria-label={this.props.node.ariaLabel || undefined}
-                        disabled={this.state.busy}
+                        // A busy inline link stays enabled (aria-disabled, clicks ignored): a focused button that becomes disabled loses the keyboard focus, and the
+                        // link of a table row is activated with Enter or Space and must still hold the focus when the round trip is over.
+                        disabled={this.props.node.inlineLink ? undefined : this.state.busy}
+                        aria-disabled={this.props.node.inlineLink && this.state.busy ? true : undefined}
                         // Tells assistive technology that this control is working, which a visual spinner
                         // conveys to everyone else. Without it the button simply goes quiet and unresponsive.
                         aria-busy={this.state.busy || undefined}
@@ -95,6 +108,9 @@ export class Button extends React.Component<Props, State> {
     }
 
     private handleClick(event: React.MouseEvent<HTMLButtonElement>, busyScope: { reportBusy(busy: boolean): void }, renderingSupport?: RenderingSupport): void {
+        if (this.props.node.inlineLink && this.state.busy) {
+            return;
+        }
         this.setState({ busy: true });
         busyScope.reportBusy(true);
 

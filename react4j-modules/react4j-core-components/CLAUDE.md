@@ -437,6 +437,24 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   `getSubComponents` alike); `TableRowActionsEventSeamEndToEndTest` in `react4j-core` clicks an item through the real `GET /ui` + `POST /ui/event`. Parity cases
   `TableNode.OptionsNode#density|hover|striped`, `TableNode.RowNode#actions` and `TableNode#rowActionsLabel`, all BOTH.
 
+- `Table.Cell.withLink(String text, EventHandler onClick)` and `Table.Row.withSelected(boolean)` (plan-372 slice K2b, kanban `42e1c8eb`, section 32; the user's information rules: names and rows link to detail, the key attributes stay inline). Both additive.
+  **`withLink`** replaces the cell content with a link-styled BUTTON (an action that selects the record, not navigation, so not an anchor): a `Button` of style `LINK`
+  that the cell builds itself (`ButtonImpl#asInlineLink`, internal, so `Button` gains no public method) and that carries `p-0 border-0 align-baseline text-start` plus the unstyled hook
+  `react4j-inline-link`, so its text sits on the baseline of the cells beside it and on the left edge of its column header (guarded to 1px). A null or blank text throws
+  `IllegalArgumentException` naming `Table.Cell#withLink`; a null handler renders a control without one. Criterion 2b: `ButtonNode` gains `inlineLink`, `@JsonInclude(NON_NULL)`, so
+  the node of every other button is byte-identical (pinned by `TableImplTest`). Criterion 2a: a `Button` registers no static renderer, so the static table writes the link itself
+  (`TableRendererImpl#renderCellContent`, no handler, the text escaped) and `Button.tsx` writes the same five tokens through `INLINE_LINK_CLASS`; a plain button's markup is unchanged
+  (`Table.test.tsx`). **Criterion 3 and 4:** no enum, no consumer class. **Client trap, found by the browser guard:** a focused button that becomes `disabled` loses the keyboard
+  focus, and `Button` disables itself during its round trip, so after Enter or Space on the link the focus was on `body`. The inline link therefore stays enabled while busy
+  (`aria-disabled`, a second click ignored); the general `Button` is unchanged (see Observations of the K2b report).
+  **`withSelected`**: the row renders `table-active fw-semibold` and `aria-current="true"`, no class on any cell. The first design drew a primary start border on the first cell with
+  `border-start border-3 border-primary`; measured, `border-3` sets the width of all four sides (it is declared after `border-start` in all three sheets), so it drew a box, and a collapsed
+  border moves the cell content by half its width, which broke the left-edge guard (1.5px) and failed 3:1 contrast on MODERN dark (2.45:1). The weight is the cue that is not colour
+  and moves nothing. `aria-selected` is not used (not allowed on a plain row; axe `aria-allowed-attr`). Criterion 2b: `TableNode.RowNode` gains `selected`, `@JsonInclude(NON_NULL)`, absent
+  unless `true`. Criterion 2a: a table with a selected row renders through `table_with_options.html` (two inline `<#if>` on the `tr`, no change for any other table; the default
+  `table.html` is untouched and pinned by `TableStaticRenderTest`), `Table.tsx` writes the same classes. Parity case `TableNode.RowNode#selected` (BOTH). Tests: `TableImplTest`,
+  `TableStaticRenderTest`, `TableLinkSelectionEventSeamEndToEndTest` (real `GET /ui` + `POST /ui/event`: two links, each fires its own handler, the re-rendered table selects the clicked row only).
+
 - `Form.withContextKey(String)` and `ContextIdConflictLint` (public, package `component.form.lint`, with the record `ContextIdConflict`) (plan-372 e71534a5, user approval Q11: O2 + O3 + O4).
   **`withContextKey`**: additive. The server derives a form's UI context id from the parent chain, and only a `Card` registers itself as a parent, so two forms under one
   parent share an id (`cardimpl.formimpl`, `formimpl`) and the browser keeps one context per id. `withContextKey(key)` sets the id of BOTH the form's `UIContext` (the id of

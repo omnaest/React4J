@@ -211,6 +211,14 @@ and stock (cells [247,248,250] against the panel [241,243,246]); the menu-beside
 Screenshots (one row menu open): `React4J/docs/tables/tables-<modern|tabler>-<light|dark>-<1280|400>.png`; the K10b `docs/sections/levels-modern-*.png` were refreshed because their tables now take the
 surface. `TableFixtureLintTest` is the K10d dogfood class for this fixture (clean).
 
+**K2b: name links and the selected row.** The pumps section of the fixture is built inside a `RerenderingContainer` from server state (`selectedPump`, pump 3 at first, `TABLE_INITIAL_PUMP`): the pump names are
+`Table.Cell#withLink`, a click selects that pump (the row is `withSelected`) and the panel title follows it (`SectionWalkingSkeletonUI.tablePanelTitle(n)`, "Pump 3 history" at first). `TableChecks` gained, on every preset
+and mode at 1280 and 400: the link text on the baseline of the cell beside it and on the left edge of its column header within 1px, and no taller than the line (so a COMPACT row is not inflated); the selected row tinted
+(a pixel differs from a plain row), its cells at font weight 600 or more against 400 or less for every other row, `aria-current="true"` on exactly one row and no `aria-selected`; a click selects that row alone and moves the history
+panel; Enter and Space on the focused link select the pump, and the link still holds the focus and shows a ring afterwards (a box-shadow or an outline, `:focus-visible`); axe (the existing test) now runs over a page
+with a selected row. Negative controls: padding or another size on the link, a missing hook class on TABLER, a forced 40px minimum height on every sheet, a selected row without its weight, without its tint, a second
+`aria-current` row and an `aria-selected` row, and a link that holds no focus. A check that selects another pump puts pump 3 back (`selectInitialPump`), because the fixture state is shared by the tests of one context.
+
 ### Structure lint dogfood (plan-372 slice K10d)
 
 `SectionFixtureLintChecks` (package `org.omnaest.react4j.sectionlint`, plain surefire, no browser; abstract, so surefire does not run it itself) fetches the real

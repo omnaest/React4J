@@ -23,7 +23,15 @@ export interface TableRow {
     cells: TableCell[];
     /** The action menu of the row (a DROPDOWN node); absent for a row without one. */
     actions?: Node;
+    /** True for the selected row; absent otherwise. */
+    selected?: boolean;
 }
+
+/**
+ * The selected row: Bootstrap's active background plus a semibold weight, so the selection is not colour alone. The weight moves nothing: no border or padding is added, so the
+ * text of every row keeps the left edge and baseline of its column header. aria-selected is not allowed on a row (aria-current is written instead).
+ */
+const SELECTED_ROW_CLASS = "table-active fw-semibold";
 
 export interface TableCell {
     content: Node;
@@ -93,7 +101,7 @@ export class Table extends React.Component<Props, {}> {
                 <tbody>
                     {
                         this.props.node.rows.map((row, index) => (
-                            <tr key={index}>
+                            <tr key={index} className={row.selected ? SELECTED_ROW_CLASS : undefined} aria-current={row.selected ? "true" : undefined}>
                                 {
                                     row.cells.map((cell, cellIndex) => (
                                         <td key={cellIndex}>{Renderer.render(cell.content)}</td>

@@ -30,7 +30,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.component.table.internal.data.TableData;
 import org.omnaest.react4j.component.table.internal.renderer.TableRendererImpl;
+import org.omnaest.react4j.domain.Button;
 import org.omnaest.react4j.domain.Dropdown;
+import org.omnaest.react4j.domain.EventHandler;
 import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.UIComponentFactory;
@@ -39,6 +41,7 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 import org.omnaest.react4j.domain.support.UIComponentProvider;
 import org.omnaest.react4j.service.internal.component.AbstractUIComponentWithSubComponents;
 import org.omnaest.react4j.service.internal.component.AbstractUIContentHolder;
+import org.omnaest.react4j.service.internal.component.ButtonImpl;
 import org.omnaest.react4j.service.internal.component.ComponentContext;
 import org.omnaest.react4j.service.internal.component.DropdownImpl;
 import org.omnaest.utils.ClassUtils;
@@ -213,6 +216,7 @@ public class TableImpl extends AbstractUIComponentWithSubComponents<Table> imple
         private UIComponentFactory     uiComponentFactory;
         private List<CellImpl>         cells = new ArrayList<>();
         private DropdownImpl           actions;
+        private boolean                selected;
 
         public RowImpl(ComponentContext context)
         {
@@ -239,6 +243,18 @@ public class TableImpl extends AbstractUIComponentWithSubComponents<Table> imple
             return this;
         }
 
+        @Override
+        public Row withSelected(boolean selected)
+        {
+            this.selected = selected;
+            return this;
+        }
+
+        public boolean isSelected()
+        {
+            return this.selected;
+        }
+
         /**
          * @return the action menu of this row, or {@code null} when it has none
          */
@@ -250,7 +266,7 @@ public class TableImpl extends AbstractUIComponentWithSubComponents<Table> imple
         @Override
         public Row addCell(Consumer<Cell> cellConsumer)
         {
-            CellImpl cell = new CellImpl(this.uiComponentFactory);
+            CellImpl cell = new CellImpl(this.context);
             cellConsumer.accept(cell);
             this.cells.add(cell);
             return this;
@@ -280,11 +296,28 @@ public class TableImpl extends AbstractUIComponentWithSubComponents<Table> imple
 
     public static class CellImpl extends AbstractUIContentHolder<Cell> implements Cell
     {
-        private UIComponent content;
+        private UIComponent            content;
+        private final ComponentContext context;
 
-        public CellImpl(UIComponentFactory uiComponentFactory)
+        public CellImpl(ComponentContext context)
         {
-            super(uiComponentFactory);
+            super(context.getUiComponentFactory());
+            this.context = context;
+        }
+
+        @Override
+        public Cell withLink(String text, EventHandler onClick)
+        {
+            if (StringUtils.isBlank(text))
+            {
+                throw new IllegalArgumentException("Table.Cell#withLink(text, onClick): the link shows its text and nothing else, so the text must be given and not blank");
+            }
+            ButtonImpl button = new ButtonImpl(this.context);
+            button.withName(text)
+                  .withStyle(Button.Style.LINK)
+                  .onClick(onClick);
+            this.content = button.asInlineLink();
+            return this;
         }
 
         @Override
