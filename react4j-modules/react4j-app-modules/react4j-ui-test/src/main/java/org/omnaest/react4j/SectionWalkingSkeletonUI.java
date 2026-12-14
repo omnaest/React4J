@@ -20,7 +20,9 @@ import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.section.Section;
 import org.omnaest.react4j.component.stattile.StatTile;
+import org.omnaest.react4j.domain.Badge;
 import org.omnaest.react4j.domain.Button;
+import org.omnaest.react4j.domain.GridContainer;
 import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.ReactUI;
 import org.omnaest.react4j.domain.UIComponent;
@@ -89,6 +91,18 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
     public static final String                 EMPTY_STATE_TITLE         = "No pumps yet";
     public static final String                 EMPTY_STATE_TEXT          = "Add a pump to start monitoring it.";
     public static final String                 EMPTY_STATE_ACTION        = "Add pump";
+
+    /**
+     * Together with {@link #PROFILE}: serve {@link #responsiveFixture} (plan-372 K3a and K3b): a grid whose cells span 6 columns from md and 4 from lg, the third
+     * cell hidden below md, and a "Partner" description list of six items, one a badge.
+     */
+    public static final String                 RESPONSIVE_PROFILE        = "responsiveFixture";
+    public static final String                 RESPONSIVE_PAGE_TITLE     = "Partners";
+    public static final String                 RESPONSIVE_LAYOUT_TITLE   = "Layout";
+    public static final java.util.List<String> RESPONSIVE_CELLS          = java.util.List.of("Cell one", "Cell two", "Cell three");
+    public static final String                 DESCRIPTION_LIST_SECTION_TITLE = "Partner";
+    public static final java.util.List<String> DESCRIPTION_TERMS         = java.util.List.of("Name", "Status", "Contact person", "Email", "Phone", "Address");
+    public static final String                 DESCRIPTION_BADGE_TEXT    = "Active";
 
     /**
      * Together with {@link #PROFILE}: serve {@link #tableFixture}, a Pumps section (level 1) holding a COMPACT table of eight pumps with hover and a row action menu
@@ -213,6 +227,10 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
         else if (this.environment.acceptsProfiles(Profiles.of(EMPTY_STATE_PROFILE)))
         {
             reactUI.addNewComponent(this::emptyStateFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(RESPONSIVE_PROFILE)))
+        {
+            reactUI.addNewComponent(this::responsiveFixture);
         }
         else if (this.environment.acceptsProfiles(Profiles.of(TABLE_PROFILE)))
         {
@@ -535,6 +553,43 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
                                                                    .withAction(factory.newButton()
                                                                                       .withName(EMPTY_STATE_ACTION)
                                                                                       .withStyle(Button.Style.PRIMARY))));
+    }
+
+    /**
+     * A partner screen (plan-372 K3a and K3b): the level 1 section "Layout" holds a grid of three cells, each {@code withColumnSpan(MD, 6)} and
+     * {@code withColumnSpan(LG, 4)} and the third also {@code withHiddenBelow(MD)}; the level 1 section "Partner" holds a {@code DescriptionList} of six items, one
+     * of which is a {@link Badge}.
+     */
+    private Page responsiveFixture(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle(RESPONSIVE_PAGE_TITLE)
+                      .addSection(layout -> layout.withTitle(RESPONSIVE_LAYOUT_TITLE)
+                                                  .addContent(factory.newGridContainer()
+                                                                     .addRow(row -> row.addCell(cell -> cell.withColumnSpan(GridContainer.Breakpoint.LG, 4)
+                                                                                                            .withColumnSpan(GridContainer.Breakpoint.MD, 6)
+                                                                                                            .withContent(factory.newText()
+                                                                                                                                .addText(RESPONSIVE_CELLS.get(0))))
+                                                                                       .addCell(cell -> cell.withColumnSpan(GridContainer.Breakpoint.LG, 4)
+                                                                                                            .withColumnSpan(GridContainer.Breakpoint.MD, 6)
+                                                                                                            .withContent(factory.newText()
+                                                                                                                                .addText(RESPONSIVE_CELLS.get(1))))
+                                                                                       .addCell(cell -> cell.withColumnSpan(GridContainer.Breakpoint.LG, 4)
+                                                                                                            .withColumnSpan(GridContainer.Breakpoint.MD, 12)
+                                                                                                            .withHiddenBelow(GridContainer.Breakpoint.MD)
+                                                                                                            .withContent(factory.newText()
+                                                                                                                                .addText(RESPONSIVE_CELLS.get(2)))))))
+                      .addSection(partner -> partner.withTitle(DESCRIPTION_LIST_SECTION_TITLE)
+                                                    .addContent(factory.newDescriptionList()
+                                                                       .addItem(DESCRIPTION_TERMS.get(0), "Pumpwerk GmbH")
+                                                                       .addItem(DESCRIPTION_TERMS.get(1), factory.newBadge()
+                                                                                                                 .withText(DESCRIPTION_BADGE_TEXT)
+                                                                                                                 .withStyle(Badge.Style.SUCCESS))
+                                                                       .addItem(DESCRIPTION_TERMS.get(2), "Anna Meyer")
+                                                                       .addItem(DESCRIPTION_TERMS.get(3), "anna.meyer@pumpwerk.example")
+                                                                       .addItem(DESCRIPTION_TERMS.get(4), "+49 30 1234567")
+                                                                       .addItem(DESCRIPTION_TERMS.get(5), "Hauptstrasse 1, 10115 Berlin")));
     }
 
     /**

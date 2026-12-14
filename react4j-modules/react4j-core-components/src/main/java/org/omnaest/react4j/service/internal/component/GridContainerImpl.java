@@ -16,7 +16,10 @@
 package org.omnaest.react4j.service.internal.component;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
@@ -26,6 +29,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.omnaest.react4j.domain.GridContainer;
+import org.omnaest.react4j.domain.GridContainer.Breakpoint;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.TextAlignmentContainer.HorizontalAlignment;
 import org.omnaest.react4j.domain.UIComponent;
@@ -154,6 +158,8 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
                                                                                                                                                              / rowAndIndex.getFirst()
                                                                                                                                                                           .getCells()
                                                                                                                                                                           .size()))
+                                                                                                                                     .setSpans(cell.getSpansByName())
+                                                                                                                                     .setHiddenBelow(cell.getHiddenBelowName())
                                                                                                                                      .setContent(Optional.ofNullable(cell)
                                                                                                                                                          .map(CellImpl::getContent)
                                                                                                                                                          .map(component -> renderingProcessor.process(component,
@@ -321,9 +327,14 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
 
     private static class CellImpl extends AbstractUIContentHolder<Cell> implements Cell
     {
+        private static final int       MIN_SPAN = 1;
+        private static final int       MAX_SPAN = 12;
+
         private UIComponentProvider<?> content = UIComponentProvider.empty();
         private UIComponent<?>         layoutWrapper;
         private Integer                columnSpan;
+        private Map<Breakpoint, Integer> spans = new EnumMap<>(Breakpoint.class);
+        private Breakpoint             hiddenBelow;
 
         public CellImpl(UIComponentFactory uiComponentFactory)
         {
@@ -348,6 +359,48 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
         {
             this.columnSpan = numberOfColumns;
             return this;
+        }
+
+        @Override
+        public Cell withColumnSpan(Breakpoint breakpoint, int numberOfColumns)
+        {
+            if (breakpoint == null)
+            {
+                throw new IllegalArgumentException("GridContainer.Cell.withColumnSpan(Breakpoint, int): the breakpoint must not be null");
+            }
+            if (numberOfColumns < MIN_SPAN || numberOfColumns > MAX_SPAN)
+            {
+                throw new IllegalArgumentException("GridContainer.Cell.withColumnSpan(Breakpoint, int): the span must be from " + MIN_SPAN + " to " + MAX_SPAN
+                        + " but was " + numberOfColumns + " for " + breakpoint);
+            }
+            this.spans.put(breakpoint, numberOfColumns);
+            return this;
+        }
+
+        @Override
+        public Cell withHiddenBelow(Breakpoint breakpoint)
+        {
+            this.hiddenBelow = breakpoint;
+            return this;
+        }
+
+        /**
+         * @return the spans keyed by breakpoint name in enum order, or {@code null} when there is none (the node then omits the field)
+         */
+        public Map<String, Integer> getSpansByName()
+        {
+            if (this.spans.isEmpty())
+            {
+                return null;
+            }
+            Map<String, Integer> byName = new LinkedHashMap<>();
+            this.spans.forEach((breakpoint, span) -> byName.put(breakpoint.name(), span));
+            return byName;
+        }
+
+        public String getHiddenBelowName()
+        {
+            return this.hiddenBelow == null ? null : this.hiddenBelow.name();
         }
 
         @SuppressWarnings({"rawtypes"})

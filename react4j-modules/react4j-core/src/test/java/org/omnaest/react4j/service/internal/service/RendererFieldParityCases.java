@@ -424,6 +424,17 @@ final class RendererFieldParityCases
                            factory -> factory.newEmptyState()
                                              .withTitle("zqtitle")));
 
+        // --- plan-372 K3b: the two text fields of an item of DescriptionList (the component of an item is STRUCTURAL: it holds a child node)
+        cases.add(text("DescriptionListNode.ItemNode#term", "zqterm", //
+                       factory -> factory.newDescriptionList()
+                                         .addItem("zqterm", "zqdescription"),
+                       factory -> factory.newDescriptionList()));
+        cases.add(text("DescriptionListNode.ItemNode#description", "zqdescription", //
+                       factory -> factory.newDescriptionList()
+                                         .addItem("zqterm", "zqdescription"),
+                       factory -> factory.newDescriptionList()
+                                         .addItem("zqterm", (String) null)));
+
         // --- the plan-320 S13 fields outside those three components
         cases.add(selector("JumbotronNode#fullWidth", "div.jumbotron-fluid", //
                            factory -> factory.newJumboTron()

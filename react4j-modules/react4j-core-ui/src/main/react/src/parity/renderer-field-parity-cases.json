@@ -2158,6 +2158,199 @@
       }
     },
     {
+      "key" : "DescriptionListNode.ItemNode#description",
+      "classification" : "BOTH",
+      "selector" : null,
+      "text" : "zqdescription",
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "DESCRIPTIONLIST",
+                "items" : [
+                  {
+                    "term" : {
+                      "DEFAULT" : "zqterm",
+                      "en-US" : "zqterm"
+                    },
+                    "description" : {
+                      "DEFAULT" : "zqdescription",
+                      "en-US" : "zqdescription"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "DESCRIPTIONLIST",
+                "items" : [
+                  {
+                    "term" : {
+                      "DEFAULT" : "zqterm",
+                      "en-US" : "zqterm"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key" : "DescriptionListNode.ItemNode#term",
+      "classification" : "BOTH",
+      "selector" : null,
+      "text" : "zqterm",
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "DESCRIPTIONLIST",
+                "items" : [
+                  {
+                    "term" : {
+                      "DEFAULT" : "zqterm",
+                      "en-US" : "zqterm"
+                    },
+                    "description" : {
+                      "DEFAULT" : "zqdescription",
+                      "en-US" : "zqdescription"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "DESCRIPTIONLIST",
+                "items" : [ ]
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      }
+    },
+    {
       "key" : "EmptyStateNode#icon",
       "classification" : "BOTH",
       "selector" : "span.react4j-empty-state-icon i.fa-plus[aria-hidden=\"true\"]",

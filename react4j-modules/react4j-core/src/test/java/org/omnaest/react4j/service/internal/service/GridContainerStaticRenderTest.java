@@ -111,4 +111,34 @@ public class GridContainerStaticRenderTest
 
         assertEquals(this.render(unspanned), this.render(spanned));
     }
+
+    /**
+     * Plan-372 K3a: the breakpoint spans and {@code withHiddenBelow} are structural like the plain span (the parity classification says so, with this
+     * reason): the static grid has no cell wrappers for a class to sit on, so the output of a cell that asks for them equals one that does not.
+     */
+    @Test
+    public void testBreakpointSpansAndHiddenBelowDoNotChangeTheStaticOutput() throws Exception
+    {
+        ReactUIServiceImpl responsive = this.newUiService();
+        responsive.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newGridContainer()
+                                                                                                .withLinkLocator("loc")
+                                                                                                .addRow(row -> row.addCell(cell -> cell.withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.LG,
+                                                                                                                                                       4)
+                                                                                                                                       .withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD,
+                                                                                                                                                       6)
+                                                                                                                                       .withContent(factory.newText()
+                                                                                                                                                           .addText("A")))
+                                                                                                                  .addCell(cell -> cell.withHiddenBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)
+                                                                                                                                       .withContent(factory.newText()
+                                                                                                                                                           .addText("B"))))));
+        ReactUIServiceImpl plain = this.newUiService();
+        plain.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newGridContainer()
+                                                                                          .withLinkLocator("loc")
+                                                                                          .addRow(row -> row.addCellContent(factory.newText()
+                                                                                                                                   .addText("A"))
+                                                                                                            .addCellContent(factory.newText()
+                                                                                                                                   .addText("B")))));
+
+        assertEquals(this.render(plain), this.render(responsive));
+    }
 }

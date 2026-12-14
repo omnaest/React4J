@@ -5,11 +5,55 @@ export interface CellNode extends Node
 {
     colspan: number;
     content: Node;
+    /** Spans per breakpoint (plan-372 K3a), keyed by the server's `GridContainer.Breakpoint` member name; absent when the cell has none. */
+    spans?: { [breakpoint: string]: number } | null;
+    /** The breakpoint name below which the cell is hidden (plan-372 K3a); absent when it is shown at every width. */
+    hiddenBelow?: string | null;
 }
 
 export interface Props
 {
     node: CellNode;
+}
+
+/**
+ * The breakpoints in ascending order, with the Bootstrap infix of each: the ONE total mapping from the server's `GridContainer.Breakpoint` names to the
+ * classes `col-<infix>-N` and `d-<infix>-block`. An unknown name (a newer server) yields no token and adds nothing.
+ */
+const BREAKPOINT_TOKENS: { [name: string]: string } = { SM: "sm", MD: "md", LG: "lg", XL: "xl", XXL: "xxl" };
+const BREAKPOINT_ORDER: string[] = ["SM", "MD", "LG", "XL", "XXL"];
+
+export function breakpointToken(name: string): string | null
+{
+    return Object.prototype.hasOwnProperty.call(BREAKPOINT_TOKENS, name) ? BREAKPOINT_TOKENS[name] : null;
+}
+
+/**
+ * The class list of a cell. Without `spans` and `hiddenBelow` it is `column col-md-<colspan>`, as it always was. A span for MD replaces the md class of the
+ * plain colspan (that IS the md span); the others follow in ascending breakpoint order. `hiddenBelow` adds `d-none d-<bp>-block`.
+ */
+export function cellClassName(node: CellNode): string
+{
+    const spans = node.spans || {};
+    const classes: string[] = ["column"];
+    for (const name of BREAKPOINT_ORDER)
+    {
+        const token = breakpointToken(name);
+        if (token !== null && Object.prototype.hasOwnProperty.call(spans, name))
+        {
+            classes.push("col-" + token + "-" + spans[name]);
+        }
+        else if (name === "MD")
+        {
+            classes.push("col-md-" + node.colspan);
+        }
+    }
+    const hiddenToken = node.hiddenBelow ? breakpointToken(node.hiddenBelow) : null;
+    if (hiddenToken !== null)
+    {
+        classes.push("d-none", "d-" + hiddenToken + "-block");
+    }
+    return classes.join(" ");
 }
 
 export class Cell extends React.Component<Props, {}>
@@ -19,7 +63,7 @@ export class Cell extends React.Component<Props, {}>
     public render(): JSX.Element
     {
         return (
-            <div className={"column col-md-" + this.props.node.colspan}>
+            <div className={cellClassName(this.props.node)}>
                 {Renderer.render(this.props.node.content)}
             </div>
         );

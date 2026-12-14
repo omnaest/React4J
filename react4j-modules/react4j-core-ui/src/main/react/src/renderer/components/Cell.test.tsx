@@ -1,0 +1,65 @@
+import React from "react";
+import { render } from "@testing-library/react";
+import { Renderer, Node } from "../Renderer";
+import { breakpointToken, cellClassName } from "./Cell";
+
+// Explicit factory mock, same reason as in Page.test.tsx (axios ESM build is not transformable).
+jest.mock("../../backend/Backend", () => ({
+    Backend: {
+        uploadFile: jest.fn(),
+        sendEvent: jest.fn(),
+        getUI: jest.fn(),
+        getUISubNode: jest.fn(),
+        fetchData: jest.fn()
+    },
+    BackendUri: {
+        URI_UI: "ui",
+        URI_UI_HANDLER: "ui/event",
+        URI_UI_DATA_SOURCE: "ui/data/query",
+        URI_UPLOAD: "ui/upload",
+        resolve: jest.fn((uri: string) => uri)
+    }
+}));
+
+const TEXT = { target: [], type: "TEXT", texts: [{ DEFAULT: "x" }] };
+
+// The real Renderer is used (no mock of it): the dispatch is part of what is pinned.
+function html(node: Record<string, unknown>): string
+{
+    const container = render(<>{Renderer.render({ target: [], type: "CELL", content: TEXT, ...node } as unknown as Node)}</>).container;
+    return container.innerHTML.replace(/ data-location="[^"]*"/g, "");
+}
+
+// AC2, cells: the default is pinned first (captured from the unchanged Cell.tsx), then each combination of the new fields.
+test("a cell without spans or hiddenBelow renders exactly the markup it always did", () => {
+    expect(html({ colspan: 6 })).toBe('<div class="column col-md-6"><span>x</span></div>');
+    expect(html({ colspan: 12 })).toBe('<div class="column col-md-12"><span>x</span></div>');
+});
+
+test("one breakpoint span adds its col class next to the md span of the plain colspan", () => {
+    expect(html({ colspan: 6, spans: { LG: 4 } })).toBe('<div class="column col-md-6 col-lg-4"><span>x</span></div>');
+});
+
+test("several breakpoint spans are written in ascending breakpoint order whatever the order in the node", () => {
+    expect(html({ colspan: 12, spans: { LG: 4, MD: 6 } })).toBe('<div class="column col-md-6 col-lg-4"><span>x</span></div>');
+    expect(html({ colspan: 12, spans: { XXL: 2, SM: 12, XL: 3 } })).toBe(
+        '<div class="column col-sm-12 col-md-12 col-xl-3 col-xxl-2"><span>x</span></div>'
+    );
+});
+
+test("a span for MD replaces the md class of the plain colspan instead of duplicating it", () => {
+    expect(html({ colspan: 12, spans: { MD: 6 } })).toBe('<div class="column col-md-6"><span>x</span></div>');
+});
+
+test("hiddenBelow adds the two display classes of its breakpoint", () => {
+    expect(html({ colspan: 6, hiddenBelow: "MD" })).toBe('<div class="column col-md-6 d-none d-md-block"><span>x</span></div>');
+    expect(html({ colspan: 6, spans: { LG: 4 }, hiddenBelow: "LG" })).toBe(
+        '<div class="column col-md-6 col-lg-4 d-none d-lg-block"><span>x</span></div>'
+    );
+});
+
+test("every breakpoint maps to its Bootstrap infix, and an unknown name adds nothing", () => {
+    expect(["SM", "MD", "LG", "XL", "XXL"].map(breakpointToken)).toEqual(["sm", "md", "lg", "xl", "xxl"]);
+    expect(breakpointToken("HUGE")).toBeNull();
+    expect(cellClassName({ colspan: 6, spans: { HUGE: 3 } as any, hiddenBelow: "HUGE" } as any)).toBe("column col-md-6");
+});

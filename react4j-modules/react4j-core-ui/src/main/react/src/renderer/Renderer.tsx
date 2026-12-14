@@ -71,6 +71,7 @@ import { Page, PageNode } from "./components/Page";
 import { Section, SectionNode } from "./components/Section";
 import { StatTile, StatTileNode } from "./components/StatTile";
 import { EmptyState, EmptyStateNode } from "./components/EmptyState";
+import { DescriptionList, DescriptionListNode } from "./components/DescriptionList";
 
 export interface Node {
     target: Target;
@@ -380,6 +381,9 @@ export class Renderer {
             }
             else if (node.type === EmptyState.TYPE) {
                 return <EmptyState node={node as EmptyStateNode} />
+            }
+            else if (node.type === DescriptionList.TYPE) {
+                return <DescriptionList node={node as DescriptionListNode} />
             }
             else {
                 console.log("Invalid node " + node.type);

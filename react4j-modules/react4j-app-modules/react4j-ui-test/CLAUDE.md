@@ -158,6 +158,19 @@ the muted text contrasts at least 4.5:1 with its surface, and the block and each
 passed unchanged. Screenshots: `React4J/docs/emptystate/empty-<modern|tabler>-<light|dark>-<1280|400>.png`. `EmptyStateFixtureLintTest` is the K10d dogfood class for this fixture (clean). Axe-core 4.7.0 was
 run over the fixture on all presets, light and dark (stock dark too), at 1280 and 400 with a temporary test (not kept): 0 critical, and the only finding is the serious `document-title` (the test application serves an empty `<title>`).
 
+### Responsive cells and description list: fixture and sheet guards (plan-372 slices K3a and K3b, kanban 08948b4b)
+
+A further additional profile of the same provider, **`responsiveFixture`** (`SectionWalkingSkeletonUI#responsiveFixture`, provider set unchanged), serves a WIDE page "Partners": the level 1 section
+"Layout" holds a grid of three cells, each `withColumnSpan(MD, 6)` and `withColumnSpan(LG, 4)` (the third `withColumnSpan(MD, 12)` and `withHiddenBelow(MD)`), and the level 1 section "Partner" holds a
+`DescriptionList` of six items (Name, Status as a success `Badge`, Contact person, Email, Phone, Address). `ResponsiveLayoutChecks` (`ResponsiveLayout{Modern,ModernDark,Tabler,TablerDark,Stock}IT`, 13
+tests each; stock checks dark through `data-bs-theme` and writes no screenshots) is the sheet guard of the defect class "a Bootstrap utility class React4J maps must produce its intended effect on every
+served sheet", computed in the browser: **cells** at 1280 a third of the row each on one line, at 800 (md) 6, 6 and 12 of 12 with the third wrapped below, at 400 stacked at the full row width with a shared
+left edge; **the hidden cell** `display: none` at 400 and displayed at 800 and 1280; **the list** one `dt` and one `dd` per item, side by side from sm (the term a third of the list at 1280, on one
+line) and stacked at 400 with a shared left edge, one badge; **the term contrast** at least 4.5:1 (measured 4.96 TABLER light, 5.28 MODERN light, 6.84 stock, 7.28 MODERN dark, 7.32 TABLER dark);
+**axe-core** 4.7.0: nothing critical, every serious finding printed with its source (only `document-title`, the test application's empty `<title>`). Every limb has a negative control in the same class
+(cells forced to full width at 1280 or to half width at 400, a cell displayed at 400 or hidden at 1280, a list stacked at 1280 or side by side at 400, a term in the surface colour: lowest contrast 1.0).
+Screenshots: `React4J/docs/descriptionlist/descr-<modern|tabler>-<light|dark>-<1280|400>.png`. `ResponsiveFixtureLintTest` is the K10d dogfood class for the fixture (clean).
+
 ### Form button row and visibility toggle: fixture, checks and the login template (plan-372 slice K4, kanban 52b31e80)
 
 `LoginSetupTemplate` (the D1 template) now applies both: its form is wrapped in one level-1 `Section` (`Page#addSection`, untitled: the card is the surface of an auth

@@ -16,9 +16,11 @@
 package org.omnaest.react4j.service.internal.nodes;
 
 import java.util.List;
+import java.util.Map;
 
 import org.omnaest.react4j.domain.raw.Node;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class GridContainerNode extends AbstractNode
@@ -73,10 +75,46 @@ public class GridContainerNode extends AbstractNode
         @JsonProperty
         private Node   content;
 
+        /**
+         * The spans per breakpoint, keyed by the {@code GridContainer.Breakpoint} member name in enum order; ABSENT when the cell has none (plan-372 K3a).
+         */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private Map<String, Integer> spans;
+
+        /**
+         * The {@code GridContainer.Breakpoint} member name below which the cell is hidden; ABSENT when it is shown at every width (plan-372 K3a).
+         */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private String hiddenBelow;
+
         @Override
         public String getType()
         {
             return this.type;
+        }
+
+        public Map<String, Integer> getSpans()
+        {
+            return this.spans;
+        }
+
+        public CellNode setSpans(Map<String, Integer> spans)
+        {
+            this.spans = spans;
+            return this;
+        }
+
+        public String getHiddenBelow()
+        {
+            return this.hiddenBelow;
+        }
+
+        public CellNode setHiddenBelow(String hiddenBelow)
+        {
+            this.hiddenBelow = hiddenBelow;
+            return this;
         }
 
         public int getColspan()

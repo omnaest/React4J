@@ -114,12 +114,18 @@ final class RendererFieldParityClassification
         both(declared, "TextNode#style");
         both(declared, "StatTileNode#label", "StatTileNode#value", "StatTileNode#caption", "StatTileNode#icon", "StatTileNode#tone");
         both(declared, "EmptyStateNode#icon", "EmptyStateNode#title", "EmptyStateNode#text");
+        both(declared, "DescriptionListNode.ItemNode#term", "DescriptionListNode.ItemNode#description");
 
         // STRUCTURAL: documented as not applicable to the static render (the javadoc is the reason, not this list)
         structural(declared, "documented structural difference of the static render, not a missing field: GridContainer.Cell#withColumnSpan javadoc. The static "
                              + "render writes the cells' content one after the other without the row and column wrappers the span acts on, and a cell always has a span, "
                              + "so honouring it would change the output of every grid",
                    "GridContainerNode.CellNode#colspan");
+        structural(declared, "documented structural difference of the static render, not a missing field (plan-372 K3a): GridContainer.Cell#withColumnSpan(Breakpoint, int) and "
+                             + "#withHiddenBelow(Breakpoint) javadoc. They are classes of the cell's column wrapper, which the static render never writes, and the default of "
+                             + "a cell is no breakpoint span, so honouring them would add wrappers around every cell of every grid. Pinned by "
+                             + "GridContainerStaticRenderTest#testBreakpointSpansAndHiddenBelowDoNotChangeTheStaticOutput",
+                   "GridContainerNode.CellNode#spans", "GridContainerNode.CellNode#hiddenBelow");
         structural(declared, "documented structural difference of the static render, not a missing field: ScrollbarContainer#scrollToBottomOnUpdate javadoc. "
                              + "Scrolling is client side script and a static render is a single snapshot without script",
                    "ScrollbarContainerNode#scrollToBottomOnUpdate");
@@ -148,7 +154,8 @@ final class RendererFieldParityClassification
                    "OrderedListNode#elements", "PaddingContainerNode#content", "PaginationNode#entries", "ParagraphNode#elements", "PendingContentNode#content",
                    "RatioContainerNode#content", "ScrollbarContainerNode#content", "SizedContainerNode#content", "StackNode#content", "TableNode#rows",
                    "TableNode.CellNode#content", "TableNode.RowNode#cells", "UnsortedListNode#elements", "ListViewElementNode#content",
-                   "PushRerenderingContainerNode#content", "PageNode#actions", "PageNode#content", "SectionNode#actions", "SectionNode#content", "EmptyStateNode#action");
+                   "PushRerenderingContainerNode#content", "PageNode#actions", "PageNode#content", "SectionNode#actions", "SectionNode#content", "EmptyStateNode#action",
+                   "DescriptionListNode#items", "DescriptionListNode.ItemNode#content");
 
         // STRUCTURAL: a nested object. The object itself renders nothing; its own properties are inventoried (and classified) under the nested class
         structural(declared, "nested object: the property only holds TableNode.OptionsNode, whose own properties are inventoried and classified under that class", "TableNode#options");

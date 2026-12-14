@@ -43,6 +43,18 @@ public interface GridContainer extends UIComponent<GridContainer>
 
     public <E> GridContainer addRowsContent(Stream<E> elements, BiFunction<UIComponentFactory, E, UIComponent<?>> factoryConsumer);
 
+    /**
+     * The viewport widths a {@link Cell} can react to, the smallest first: from 576 px (sm) over 768 px (md), 992 px (lg) and 1200 px (xl) to 1400 px (xxl).
+     * Below sm there is no breakpoint of its own: that is the stacked layout.
+     * <p>
+     * The node carries the member NAME; the client maps every member to the classes of its breakpoint through one total function ({@code breakpointToken} in
+     * {@code Cell.tsx}), pinned over {@link #values()} on both sides.
+     */
+    public static enum Breakpoint
+    {
+        SM, MD, LG, XL, XXL
+    }
+
     public static interface Row extends UIContentHolder<Row>
     {
         public Row addCell(Consumer<Cell> cellConsumer);
@@ -111,6 +123,40 @@ public interface GridContainer extends UIComponent<GridContainer>
          * @return
          */
         public Cell withColumnSpan(int numberOfColumns);
+
+        /**
+         * Defines how many columns of the 12 columns grid the cell spans from the given {@link Breakpoint} upwards; below the smallest breakpoint a cell has
+         * a span for, the cells of the row are stacked on top of each other. Several breakpoints can be combined on one cell: {@code withColumnSpan(MD, 6)}
+         * and {@code withColumnSpan(LG, 4)} give a cell of half the row from md and a third of it from lg. A second call for the same breakpoint replaces
+         * the first.
+         * <p>
+         * A span for {@link Breakpoint#MD} replaces the md span of {@link #withColumnSpan(int)} (that method IS the md span). Without any breakpoint span
+         * the cell is laid out exactly as before.
+         * <p>
+         * Like {@link #withColumnSpan(int)} this acts on the interactive renderer only; the static HTML render has no row and column wrappers (see there).
+         *
+         * @param breakpoint
+         *            the smallest viewport width from which the span applies, not {@code null}
+         * @param numberOfColumns
+         *            1 to 12
+         * @return this
+         * @throws IllegalArgumentException
+         *             naming this method, for a {@code null} breakpoint or a span outside 1 to 12
+         */
+        public Cell withColumnSpan(Breakpoint breakpoint, int numberOfColumns);
+
+        /**
+         * Hides the cell on viewports narrower than the given {@link Breakpoint}; from it upwards the cell is displayed as before. A typical use is a
+         * secondary column that a phone does not need. The hidden cell is not rendered into the layout at all (display none), so it takes no space and is
+         * not reachable by keyboard or assistive technology while hidden.
+         * <p>
+         * Interactive renderer only, like the span (see {@link #withColumnSpan(int)}).
+         *
+         * @param breakpoint
+         *            the smallest viewport width from which the cell is shown, or {@code null} to show the cell at every width
+         * @return this
+         */
+        public Cell withHiddenBelow(Breakpoint breakpoint);
 
         public Cell withHorizontalAlignment(HorizontalAlignment horizontalAlignment);
     }

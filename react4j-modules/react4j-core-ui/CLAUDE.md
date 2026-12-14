@@ -189,6 +189,17 @@ a 20px title, so the title takes Tabler's `$h2` (20px, 1.43x the body) and the i
 24.8px at 400 (Bootstrap's responsive font sizing shrinks `fs-2`), title 20px (1.25x the 16px body), text 16px; TABLER icon 24px, title 20px (1.43x), text 14px; the muted text 7.28 to 4.96:1 (TABLER light the weakest).
 The modern and stock sheets needed nothing. The floor "title at least 1.15x the body" is reachable with utilities everywhere (`fs-5` is not shrunk on a phone, unlike `fs-2` to `fs-4`).
 
+## Grid Cell breakpoints and DescriptionList client (plan-372 K3a and K3b, kanban 08948b4b)
+
+`renderer/components/Cell.tsx` builds the class list of a grid cell through the exported `cellClassName(node)`: `column`, then per breakpoint in ascending order `col-<bp>-<span>` from the node's
+`spans` (keyed by the server's `GridContainer.Breakpoint` names), with `col-md-<colspan>` of the plain colspan standing in the md position unless `spans` holds an MD entry, then
+`d-none d-<bp>-block` when `hiddenBelow` is set. `breakpointToken(name)` is the ONE total mapping (SM, MD, LG, XL, XXL to the Bootstrap infix; an unknown name gives null and adds nothing). Without
+`spans` and `hiddenBelow` the class is `column col-md-N`, as it always was (pinned by `Cell.test.tsx`, captured before the change). **Bootstrap's `col-<bp>-N` is `min-width`**: below the smallest
+breakpoint a cell has a span for, the cells of a row stack, which is the phone layout. `renderer/components/DescriptionList.tsx` (node `DESCRIPTIONLIST`) renders the markup of the server's
+`description_list.html`: `dl.react4j-description-list.row.mb-0` with per item `dt.col-sm-4.text-body-secondary.fw-normal` and `dd.col-sm-8.mb-2` holding the rendered `content`, else the `description`
+text, else nothing. The client derives nothing. Pinned by `DescriptionList.test.tsx` and the parity cases `DescriptionListNode.ItemNode#term|description`. **No custom CSS and no Tabler rule was needed**: the
+measured term contrast is 4.96:1 (TABLER light) to 7.32:1 and the term is a third of the list at 1280 on every sheet (`ResponsiveLayoutChecks` in `react4j-ui-test`).
+
 ## Framework labels client (plan-372 A2, kanban 23676d3c)
 
 `HomePage.tsx` (skip link text, toggle `aria-label`), `BusyIndicator.tsx` (the announced "Working") and `DiagramViewer.tsx` (the control band's and scroll region's names, the Reset text, the

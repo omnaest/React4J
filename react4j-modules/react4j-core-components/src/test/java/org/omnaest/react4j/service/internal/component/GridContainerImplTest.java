@@ -153,6 +153,150 @@ public class GridContainerImplTest
         assertTrue(gridNode.isUnlimitedColumns());
     }
 
+    /**
+     * Plan-372 K3a, pinned BEFORE the change: the serialised cell of a grid that never asks for a breakpoint span or for hiding carries exactly these
+     * properties. The two new ones must stay ABSENT then (criterion 2b of the additive-API policy).
+     */
+    @Test
+    public void testTheSerialisedDefaultCellCarriesNeitherSpansNorHiddenBelow() throws Exception
+    {
+        GridContainerImpl grid = new GridContainerImpl(this.newContext());
+        grid.addRow(row -> row.addCell(cell -> cell.withColumnSpan(4)
+                                                   .withContent(mock(UIComponent.class))));
+
+        GridContainerNode gridNode = (GridContainerNode) grid.asRenderer()
+                                                             .render(mock(RenderingProcessor.class), Location.of("root"), Optional.empty());
+        com.fasterxml.jackson.databind.JsonNode json = com.fasterxml.jackson.databind.json.JsonMapper.builder()
+                                                                                                         .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
+                                                                                                         .build()
+                                                                                                         .valueToTree(gridNode.getRows()
+                                                                                                                              .get(0)
+                                                                                                                              .getCells()
+                                                                                                                              .get(0));
+
+        assertEquals("CELL", json.get("type")
+                                 .asText());
+        assertEquals(4, json.get("colspan")
+                            .asInt());
+        assertTrue(json.has("content"));
+        org.junit.jupiter.api.Assertions.assertFalse(json.has("spans"), json.toString());
+        org.junit.jupiter.api.Assertions.assertFalse(json.has("hiddenBelow"), json.toString());
+    }
+
+    private CellNode renderOneCell(java.util.function.Consumer<org.omnaest.react4j.domain.GridContainer.Cell> filler)
+    {
+        GridContainerImpl grid = new GridContainerImpl(this.newContext());
+        grid.addRow(row -> row.addCell(cell ->
+        {
+            cell.withContent(mock(UIComponent.class));
+            filler.accept(cell);
+        }));
+        return ((GridContainerNode) grid.asRenderer()
+                                        .render(mock(RenderingProcessor.class), Location.of("root"), Optional.empty())).getRows()
+                                                                                                                      .get(0)
+                                                                                                                      .getCells()
+                                                                                                                      .get(0);
+    }
+
+    @Test
+    public void testBreakpointSpansAreCarriedByMemberNameInEnumOrderWhateverTheCallOrder()
+    {
+        CellNode cell = this.renderOneCell(c -> c.withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.LG, 4)
+                                                 .withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD, 6)
+                                                 .withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.LG, 3));
+
+        assertEquals(List.of("MD", "LG"), List.copyOf(cell.getSpans()
+                                                          .keySet()));
+        assertEquals(6, cell.getSpans()
+                            .get("MD"));
+        assertEquals(3, cell.getSpans()
+                            .get("LG"), "a second call for the same breakpoint replaces the first");
+        assertEquals(12, cell.getColspan(), "the plain colspan is untouched by a breakpoint span");
+    }
+
+    @Test
+    public void testHiddenBelowIsCarriedByMemberNameAndNullShowsTheCellAgain()
+    {
+        assertEquals("MD", this.renderOneCell(c -> c.withHiddenBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)).getHiddenBelow());
+        assertEquals(null, this.renderOneCell(c -> c.withHiddenBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)
+                                                    .withHiddenBelow(null)).getHiddenBelow());
+    }
+
+    @Test
+    public void testACellThatAsksForNeitherHasBothNodeFieldsNull()
+    {
+        CellNode cell = this.renderOneCell(c ->
+        {
+        });
+        assertEquals(null, cell.getSpans());
+        assertEquals(null, cell.getHiddenBelow());
+    }
+
+    @Test
+    public void testASpanOutsideOneToTwelveAndANullBreakpointThrowNamingTheMethod()
+    {
+        for (int span : new int[] { 0, 13, -1, Integer.MAX_VALUE })
+        {
+            IllegalArgumentException exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                                                                                               () -> this.renderOneCell(c -> c.withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD,
+                                                                                                                                              span)));
+            assertTrue(exception.getMessage()
+                                .contains("GridContainer.Cell.withColumnSpan(Breakpoint, int)"),
+                       exception.getMessage());
+        }
+        IllegalArgumentException nullBreakpoint = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                                                                                                () -> this.renderOneCell(c -> c.withColumnSpan(null, 4)));
+        assertTrue(nullBreakpoint.getMessage()
+                                 .contains("GridContainer.Cell.withColumnSpan(Breakpoint, int)"));
+        // both ends of the range are accepted
+        assertEquals(1, this.renderOneCell(c -> c.withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.SM, 1))
+                            .getSpans()
+                            .get("SM"));
+        assertEquals(12, this.renderOneCell(c -> c.withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.XXL, 12))
+                             .getSpans()
+                             .get("XXL"));
+    }
+
+    /**
+     * The client maps these names to {@code col-<bp>-N} and {@code d-<bp>-block} through one total function ({@code breakpointToken} in Cell.tsx, pinned
+     * there over exactly this list): a new member must be added there too, and this test is what says so.
+     */
+    @Test
+    public void testTheBreakpointVocabularyIsTheOneTheClientMapsTotally()
+    {
+        assertEquals(List.of("SM", "MD", "LG", "XL", "XXL"), java.util.Arrays.stream(org.omnaest.react4j.domain.GridContainer.Breakpoint.values())
+                                                                           .map(Enum::name)
+                                                                           .collect(java.util.stream.Collectors.toList()));
+        for (org.omnaest.react4j.domain.GridContainer.Breakpoint breakpoint : org.omnaest.react4j.domain.GridContainer.Breakpoint.values())
+        {
+            assertEquals(breakpoint.name(), this.renderOneCell(c -> c.withHiddenBelow(breakpoint))
+                                                .getHiddenBelow());
+            assertEquals(List.of(breakpoint.name()), List.copyOf(this.renderOneCell(c -> c.withColumnSpan(breakpoint, 5))
+                                                                     .getSpans()
+                                                                     .keySet()));
+        }
+    }
+
+    @Test
+    public void testSpansAndHiddenBelowSurviveTemplating()
+    {
+        GridContainerImpl grid = new GridContainerImpl(this.newContext());
+        grid.addRow(row -> row.addCell(cell -> cell.withColumnSpan(org.omnaest.react4j.domain.GridContainer.Breakpoint.LG, 4)
+                                                   .withHiddenBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)
+                                                   .withContent(mock(UIComponent.class))));
+        GridContainerImpl templated = (GridContainerImpl) grid.asTemplateProvider()
+                                                              .get();
+
+        CellNode cell = ((GridContainerNode) templated.asRenderer()
+                                                      .render(mock(RenderingProcessor.class), Location.of("root"), Optional.empty())).getRows()
+                                                                                                                                    .get(0)
+                                                                                                                                    .getCells()
+                                                                                                                                    .get(0);
+        assertEquals(4, cell.getSpans()
+                            .get("LG"));
+        assertEquals("MD", cell.getHiddenBelow());
+    }
+
     @Test
     public void testFieldsSurviveTemplating()
     {

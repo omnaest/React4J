@@ -454,6 +454,34 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   Tests: `ContextIdConflictLintTest`, `FormImplTest#testWithContextKeyRefusesANullOrBlankKeyNamingTheMethod` here; `FormContextKeyEndToEndTest` and
   `ContextIdConflictWarningEndToEndTest` in `react4j-core` (real `GET /ui` and `POST /ui/event`); `SharedContextIdIT` in `react4j-ui-test`.
 
+- `GridContainer.Cell.withColumnSpan(Breakpoint, int)`, `GridContainer.Cell.withHiddenBelow(Breakpoint)` and `enum GridContainer.Breakpoint { SM, MD, LG, XL, XXL }`
+  (plan-372 slice K3a, kanban `08948b4b`, section 31). All additive; `withColumnSpan(int)` is unchanged and stays the md span. **Criterion 2b:** `GridContainerNode.CellNode` gains
+  `spans` (a map from the member NAME to the span, in enum order, `@JsonInclude(NON_NULL)`) and `hiddenBelow` (the member name, NON_NULL), both ABSENT unless the cell asked
+  (pinned BEFORE the change by `GridContainerImplTest#testTheSerialisedDefaultCellCarriesNeitherSpansNorHiddenBelow` and the jest pin of the default markup,
+  `Cell.test.tsx`). **Criterion 2a:** the interactive renderer builds the classes (`Cell.tsx`: `column`, then `col-<bp>-N` per breakpoint in ascending order with the md class of
+  the plain colspan in the md position unless a span for MD replaces it, then `d-none d-<bp>-block`); a cell without them renders `column col-md-N` byte for byte. The static render
+  is STRUCTURAL like the plain span (it writes no cell wrappers, and a cell always has a span, so honouring them would change every grid): classified so in
+  `RendererFieldParityClassification` with that reason and pinned by `GridContainerStaticRenderTest#testBreakpointSpansAndHiddenBelowDoNotChangeTheStaticOutput`. **Criterion 3,
+  the one that applies:** every member maps through ONE total client function (`breakpointToken` in `Cell.tsx`: lower-case infix; an unknown name adds nothing), pinned over all
+  members in `Cell.test.tsx`, and `GridContainerImplTest#testTheBreakpointVocabularyIsTheOneTheClientMapsTotally` pins the Java member list so a new member names the client mapping
+  as the thing to extend. The public enum carries no CSS. Criterion 4: no consumer class. **Validation:** a null breakpoint or a span outside 1 to 12 throws
+  `IllegalArgumentException` naming `GridContainer.Cell.withColumnSpan(Breakpoint, int)`; `withHiddenBelow(null)` shows the cell at every width again. (The brief said
+  `withColumnSpan(int)` already validated; it does not, and it was left unchanged because tightening it would alter an existing method's semantics.) Below the smallest
+  breakpoint a cell has a span for, the row's cells stack (Bootstrap's `col-<bp>-N` is `min-width`): a cell with only an LG span is full width on a tablet.
+- `DescriptionList` / `UIComponentFactory#newDescriptionList()` (plan-372 slice K3b, kanban `08948b4b`, section 31) - a new type plus one new factory method, so criterion 1
+  holds trivially and criterion 2 has no prior output. **Package placement (P16):** `component.descriptionlist` (public `DescriptionList`), `...internal` (`DescriptionListImpl`)
+  and `...internal.renderer` (`DescriptionListRenderer`, node `DescriptionListNode` with the item node `ItemNode`), the layout of `component.emptystate`: the package root holds
+  its one entry point, and the component is a feature of its own, not a part of `domain`, whose root is the older flat layout. `addItem(String term, String description)` and
+  `addItem(String term, UIComponent<?> description)`; a null or blank term throws `IllegalArgumentException` naming `DescriptionList.addItem`, a null description is an item with
+  an empty `dd`; texts are translated like every sibling (the term and a text description go through `toI18nText`, so a `TranslationProvider` reaches them). Node
+  `DESCRIPTIONLIST`: `{"type","items":[{"term","description"?,"content"?}]}`, `description` (text) and `content` (rendered component, located under `item<N>/component0`,
+  `DescriptionListRenderer.componentLocation`, used identically by `render` and `getSubComponents`) NON_NULL and absent when unset, `items` an empty list for no items. Markup,
+  written once in `description_list.html` (line 1 is literal text) and once in `DescriptionList.tsx` and pinned on both (`DescriptionListRenderingTest`,
+  `DescriptionList.test.tsx`): `dl.react4j-description-list.row.mb-0` > per item `dt.col-sm-4.text-body-secondary.fw-normal` + `dd.col-sm-8.mb-2` (Bootstrap's horizontal
+  description list: side by side from sm, stacked below). The `dd` is always emitted, empty when the item has no description. Parity cases `DescriptionListNode.ItemNode#term` and
+  `#description` (BOTH); `DescriptionListNode#items` and `ItemNode#content` are STRUCTURAL. Event seam: `DescriptionListEventSeamEndToEndTest` (real `GET /ui` + `POST /ui/event`:
+  a button in each of two items fires its own handler). Criteria 3 and 4 do not apply: no enum, no consumer class.
+
 **Worked rejections** (fail at least one criterion, so each needed - and got - its own option evaluation):
 
 - `Modal.Size.FULLSCREEN` (a new enum member) - fails criterion 3: `toBootstrapToken()` would become

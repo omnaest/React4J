@@ -19,6 +19,7 @@ import java.util.List;
 
 import org.omnaest.react4j.component.anker.Anker;
 import org.omnaest.react4j.component.ankerbutton.AnkerButton;
+import org.omnaest.react4j.component.descriptionlist.DescriptionList;
 import org.omnaest.react4j.component.emptystate.EmptyState;
 import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.listview.ListView;
@@ -82,6 +83,15 @@ public interface UIComponentFactory
      * @return
      */
     public EmptyState newEmptyState();
+
+    /**
+     * A description list: the terms of a record and their descriptions, side by side from the sm breakpoint and stacked below it. The detail of a
+     * master-detail view, or any "label and value" block.
+     *
+     * @see DescriptionList
+     * @return
+     */
+    public DescriptionList newDescriptionList();
 
     public Table newTable();
 

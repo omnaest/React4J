@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.omnaest.react4j.component.anker.Anker;
 import org.omnaest.react4j.component.ankerbutton.AnkerButton;
+import org.omnaest.react4j.component.descriptionlist.DescriptionList;
+import org.omnaest.react4j.component.descriptionlist.internal.DescriptionListImpl;
 import org.omnaest.react4j.component.emptystate.EmptyState;
 import org.omnaest.react4j.component.emptystate.internal.EmptyStateImpl;
 import org.omnaest.react4j.component.form.Form;
@@ -276,6 +278,12 @@ public class UIComponentFactoryServiceImpl implements UIComponentFactoryService
         public EmptyState newEmptyState()
         {
             return new EmptyStateImpl(this.context);
+        }
+
+        @Override
+        public DescriptionList newDescriptionList()
+        {
+            return new DescriptionListImpl(this.context);
         }
 
         @Override
