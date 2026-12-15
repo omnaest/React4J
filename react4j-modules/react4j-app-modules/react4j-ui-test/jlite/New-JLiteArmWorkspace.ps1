@@ -27,8 +27,21 @@ The port the application of this copy listens on (1024 to 65535).
 .PARAMETER Replace
 Removes an existing copy of the same code first. Without it an existing copy is an error.
 
+.PARAMETER SourceRoot
+Optional. The root of a React4J checkout (the directory that holds react4j-modules) to copy the module and its parent POMs from, instead of the tree this
+script lives in. Use it to build the arms from a clean checkout of committed code (for example a git worktree of origin/master under a short path in
+$env:TEMP) and not from the shared live tree, which carries other people's uncommitted work. The copy has the same layout as one made from the live tree.
+The script prints the commit of the checkout and warns when it has uncommitted changes; it changes nothing in it. Without this parameter the copy is made
+from the live tree, as before.
+
+Either way, the screens that earlier trials left under src\test\java\org\omnaest\react4j\jlite\<code>\ are left out of the copy, so that an arm cannot read
+another arm's solution; the harness's own fixtures (the sample and textflex screens) stay.
+
 .EXAMPLE
 .\New-JLiteArmWorkspace.ps1 -Code jtest -Port 3109
+
+.EXAMPLE
+.\New-JLiteArmWorkspace.ps1 -Code jtest -Port 3109 -SourceRoot C:\Users\me\AppData\Local\Temp\r4k9
 #>
 [CmdletBinding()]
 param(
@@ -40,7 +53,9 @@ param(
     [ValidateRange(1024, 65535)]
     [int]$Port,
 
-    [switch]$Replace
+    [switch]$Replace,
+
+    [string]$SourceRoot
 )
 
 $ErrorActionPreference = 'Stop'
@@ -52,9 +67,17 @@ $javaKeywords = @('abstract', 'assert', 'boolean', 'break', 'byte', 'case', 'cat
     'transient', 'try', 'void', 'volatile', 'while')
 if ($javaKeywords -contains $Code) { throw "the code '$Code' is a Java keyword and cannot be a package name" }
 
-# This script sits in <module>\jlite.
-$liveModule = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..')).TrimEnd('\')
-if (-not (Test-Path -LiteralPath (Join-Path $liveModule 'pom.xml') -PathType Leaf)) { throw "no pom.xml in '$liveModule'" }
+# The module that is copied: the one this script sits in (<module>\jlite), or the same module of the checkout named by -SourceRoot.
+$sourceModuleRelativePath = 'react4j-modules\react4j-app-modules\react4j-ui-test'
+if ($SourceRoot) {
+    $sourceRootPath = [IO.Path]::GetFullPath($SourceRoot).TrimEnd('\')
+    $liveModule = Join-Path $sourceRootPath $sourceModuleRelativePath
+    if (-not (Test-Path -LiteralPath (Join-Path $liveModule 'pom.xml') -PathType Leaf)) { throw "'$SourceRoot' is not a React4J checkout: there is no pom.xml in '$liveModule'" }
+} else {
+    $sourceRootPath = $null
+    $liveModule = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..')).TrimEnd('\')
+    if (-not (Test-Path -LiteralPath (Join-Path $liveModule 'pom.xml') -PathType Leaf)) { throw "no pom.xml in '$liveModule'" }
+}
 
 function Test-IsUnder([string]$path, [string]$directory) {
     return $path.StartsWith($directory + '\', [StringComparison]::OrdinalIgnoreCase)
@@ -82,19 +105,27 @@ function Get-ParentPomChain([string]$pom) {
 
 $parentPoms = @(Get-ParentPomChain (Join-Path $liveModule 'pom.xml'))
 
-# The copy mirrors the workspace: the root is the nearest ancestor holding a .claude directory, else the common ancestor of the module and its parent POMs.
+# The copy mirrors the workspace. From the live tree the root is the nearest ancestor holding a .claude directory, else the common ancestor of the module and
+# its parent POMs, and the copy then holds the module under React4J\...; from a -SourceRoot checkout the root is the checkout itself, which takes the place of
+# that React4J directory, so both kinds of copy have the same layout (and a path short enough for a build).
 $mirrorRoot = $null
-for ($directory = [IO.Path]::GetDirectoryName($liveModule); $directory; $directory = [IO.Path]::GetDirectoryName($directory)) {
-    if (Test-Path -LiteralPath (Join-Path $directory '.claude') -PathType Container) { $mirrorRoot = $directory; break }
-}
-if (-not $mirrorRoot) {
-    $mirrorRoot = [IO.Path]::GetDirectoryName($liveModule)
-    foreach ($pom in $parentPoms) {
-        $directory = [IO.Path]::GetDirectoryName($pom)
-        while ($directory -and $directory -ne $mirrorRoot -and -not (Test-IsUnder $mirrorRoot $directory)) {
-            $directory = [IO.Path]::GetDirectoryName($directory)
+$copyPrefix = ''
+if ($sourceRootPath) {
+    $mirrorRoot = $sourceRootPath
+    $copyPrefix = 'React4J\'
+} else {
+    for ($directory = [IO.Path]::GetDirectoryName($liveModule); $directory; $directory = [IO.Path]::GetDirectoryName($directory)) {
+        if (Test-Path -LiteralPath (Join-Path $directory '.claude') -PathType Container) { $mirrorRoot = $directory; break }
+    }
+    if (-not $mirrorRoot) {
+        $mirrorRoot = [IO.Path]::GetDirectoryName($liveModule)
+        foreach ($pom in $parentPoms) {
+            $directory = [IO.Path]::GetDirectoryName($pom)
+            while ($directory -and $directory -ne $mirrorRoot -and -not (Test-IsUnder $mirrorRoot $directory)) {
+                $directory = [IO.Path]::GetDirectoryName($directory)
+            }
+            if ($directory) { $mirrorRoot = $directory }
         }
-        if ($directory) { $mirrorRoot = $directory }
     }
 }
 $mirrorRoot = $mirrorRoot.TrimEnd('\')
@@ -102,9 +133,33 @@ foreach ($pom in $parentPoms) {
     if (-not (Test-IsUnder $pom $mirrorRoot)) { throw "the parent POM '$pom' lies outside '$mirrorRoot', so the copy cannot place it" }
 }
 
+# Where a file of the source lies in the copy, relative to the copy's root.
+function Get-CopyRelativePath([string]$path) {
+    return $copyPrefix + $path.Substring($mirrorRoot.Length + 1)
+}
+
 $runRoot = Join-Path ([IO.Path]::GetTempPath()) "jlite\$Code"
-$copyModule = Join-Path $runRoot $liveModule.Substring($mirrorRoot.Length + 1)
+$copyModule = Join-Path $runRoot (Get-CopyRelativePath $liveModule)
 if (Test-IsUnder $runRoot $liveModule) { throw "the TEMP directory '$runRoot' lies inside the module" }
+if ($sourceRootPath -and (Test-IsUnder $runRoot $sourceRootPath)) { throw "the TEMP directory '$runRoot' lies inside the source root '$sourceRootPath'" }
+
+# What the copy is made from, stated so that a trial record shows it: the commit of a checkout, and whether it carries uncommitted work.
+$sourceDescription = 'the live tree (uncommitted work of others included)'
+if ($sourceRootPath) {
+    $sourceDescription = "the checkout '$sourceRootPath'"
+    $git = Get-Command git.exe -ErrorAction SilentlyContinue
+    if ($git) {
+        $commit = (& $git.Source -C $sourceRootPath rev-parse --short HEAD 2>$null)
+        $dirty = @(& $git.Source -C $sourceRootPath status --porcelain 2>$null)
+        if ($commit) { $sourceDescription += " at commit $commit" }
+        if ($dirty.Count -gt 0) {
+            Write-Warning "the checkout '$sourceRootPath' has $($dirty.Count) uncommitted change(s); the copy will contain them. Use a clean worktree."
+            $sourceDescription += " (WITH $($dirty.Count) uncommitted change(s))"
+        } elseif ($commit) {
+            $sourceDescription += ' (clean)'
+        }
+    }
+}
 
 if (Test-Path -LiteralPath $runRoot) {
     if (-not $Replace) { throw "'$runRoot' exists already. Delete it, or pass -Replace." }
@@ -114,15 +169,23 @@ if (Test-Path -LiteralPath $runRoot) {
 
 New-Item -ItemType Directory -Force -Path $copyModule | Out-Null
 
-# Left out: target (only the module's own), the IDE and VCS metadata at any depth, this directory and the loose logs of earlier builds in the module root.
-$excludedDirectories = @((Join-Path $liveModule 'target'), (Join-Path $liveModule 'jlite'), '.settings', '.git')
+# Left out: target (only the module's own), the IDE and VCS metadata at any depth, this directory, the loose logs of earlier builds in the module root, and the
+# screens that earlier trials left in the test sources (an arm must not be able to read another arm's solution; the fixtures the harness tests use stay).
+$trialScreensDirectory = Join-Path $liveModule 'src\test\java\org\omnaest\react4j\jlite'
+$harnessFixtureScreens = @('sample', 'textflex')
+$earlierTrialScreens = @()
+if (Test-Path -LiteralPath $trialScreensDirectory -PathType Container) {
+    $earlierTrialScreens = @(Get-ChildItem -LiteralPath $trialScreensDirectory -Directory | Where-Object { $_.Name -notin $harnessFixtureScreens } | ForEach-Object { $_.FullName })
+}
+$excludedDirectories = @((Join-Path $liveModule 'target'), (Join-Path $liveModule 'jlite'), '.settings', '.git') + $earlierTrialScreens
 $excludedFiles = @($excludedNames | Where-Object { $_ -notin @('.settings', '.git') }) + @(Get-ChildItem -LiteralPath $liveModule -File -Filter '*.log' | ForEach-Object { $_.FullName })
 $robocopyArguments = @($liveModule, $copyModule, '/E', '/NFL', '/NDL', '/NJH', '/NJS', '/NP', '/R:1', '/W:1', '/XD') + $excludedDirectories + @('/XF') + $excludedFiles
 & robocopy.exe @robocopyArguments | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed with exit code $LASTEXITCODE" }
+$global:LASTEXITCODE = 0   # robocopy answers 1 for "files were copied", which is success and must not become the exit code of this script
 
 foreach ($pom in $parentPoms) {
-    $target = Join-Path $runRoot $pom.Substring($mirrorRoot.Length + 1)
+    $target = Join-Path $runRoot (Get-CopyRelativePath $pom)
     New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($target)) | Out-Null
     Copy-Item -LiteralPath $pom -Destination $target
 }
@@ -201,6 +264,8 @@ Set-Content -LiteralPath $stopScript -Value (Expand-Template $stopTemplate) -Enc
 
 Write-Output "J-lite arm workspace for '$Code' is ready."
 Write-Output ''
+Write-Output "Made from                 : $sourceDescription"
+Write-Output "Earlier trial screens    : $($earlierTrialScreens.Count) left out of the copy"
 Write-Output "Copy of react4j-ui-test  : $copyModule"
 Write-Output "Put your screen class in : $packageDirectory"
 Write-Output "Its package              : $package"

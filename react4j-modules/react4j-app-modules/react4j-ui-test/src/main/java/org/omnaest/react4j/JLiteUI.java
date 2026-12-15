@@ -7,11 +7,14 @@ import org.omnaest.react4j.domain.ReactUI;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.UIComponentFactory;
 import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
+import org.omnaest.react4j.service.ReactUIService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
+
+import jakarta.annotation.PostConstruct;
 
 /**
  * Harness of the J-lite agent trial (plan-372, section 10): serves exactly one screen class, named from outside, and nothing else. It is the SOLE served
@@ -22,6 +25,9 @@ import org.springframework.stereotype.Service;
  * {@link UIComponentFactoryFunction} and have a public no-argument constructor. When the property is missing, or the class cannot be loaded, is of the
  * wrong type or cannot be instantiated, this provider serves a page that says so in an alert, naming the problem and the class; it never fails the start
  * and it never falls back to the showcase, so a wrong setup cannot be mistaken for a screen.
+ * <p>
+ * <b>Document title.</b> Every page this provider serves, a screen or the error page, has the document title {@value #DOCUMENT_TITLE} (see
+ * {@link #configureNeutralDocumentTitle()}), so that the trial measures the screens and not the missing title of the test application.
  * <p>
  * <b>Precedence.</b> It follows {@link TemplateGalleryUI} and {@link MockUI}: the profile is a selection of its own that yields to every other selecting
  * profile, so {@code @Profile("jlite & !treeTableFullWindow & !pageWalkingSkeleton & !templates & !mockUI")} here, paired with one {@code !jlite} on
@@ -47,6 +53,13 @@ public class JLiteUI implements ReactUIProvider
     public static final String  CONSTRUCTOR_FAILED = "The constructor of the screen class threw an exception: ";
 
     /**
+     * The document title (the HTML {@code <title>}) of every screen served under this profile, the same for every screen and every trial arm, so that it
+     * reveals nothing about either. It is non-empty because axe-core reports the serious rule {@code document-title} for an empty one, which every screen of
+     * this application would otherwise carry.
+     */
+    public static final String  DOCUMENT_TITLE     = "Screen";
+
+    /**
      * What a screen class name resolved to: exactly one of the screen and the problem is set
      */
     record Resolution(UIComponentFactoryFunction screen, String problem) {
@@ -56,11 +69,25 @@ public class JLiteUI implements ReactUIProvider
         }
     }
 
-    private final String screenClassName;
+    private final String         screenClassName;
+    private final ReactUIService reactUIService;
 
-    public JLiteUI(@Value("${" + SCREEN_PROPERTY + ":}") String screenClassName)
+    public JLiteUI(@Value("${" + SCREEN_PROPERTY + ":}") String screenClassName, ReactUIService reactUIService)
     {
         this.screenClassName = screenClassName == null ? "" : screenClassName.trim();
+        this.reactUIService = reactUIService;
+    }
+
+    /**
+     * Sets the {@link #DOCUMENT_TITLE} once, when this provider is created, and not in {@link #accept(ReactUI)}: the index page is served from a cache that is
+     * filled when it is first requested, and the screen is built (and {@code accept} runs) only after that, so a title set there would be missing from the first
+     * response. The home page configuration is one per application context, and this bean exists only under the {@value #PROFILE} profile and no other
+     * selecting one, so no other profile serves this title.
+     */
+    @PostConstruct
+    void configureNeutralDocumentTitle()
+    {
+        this.reactUIService.configureHomePage(homePage -> homePage.setTitle(DOCUMENT_TITLE));
     }
 
     @Override

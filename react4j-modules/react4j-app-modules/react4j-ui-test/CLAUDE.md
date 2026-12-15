@@ -58,17 +58,36 @@ photographed identically. The harness holds no screen design: nothing but a triv
   to show" with a red alert naming the problem. It never fails the start and never falls back to the showcase. Run by hand:
   `--spring.profiles.active=jlite --react4j.jlite.screen=<fqcn> --server.port=<port>` (`application.yml` fixes port 3001, so a second copy must pass
   `--server.port`; the only other 3001 is the CORS allow list, which binds nothing). `JLiteUITest` pins the resolution rules, `JLiteProviderIT` the pages.
-- **`jlite/New-JLiteArmWorkspace.ps1 -Code <code> -Port <port> [-Replace]`** builds `%TEMP%\jlite\<code>\` holding a copy of this module at its workspace
-  position (without `target`, `.classpath`, `.project`, `.factorypath`, `.settings`, `.git`, this `jlite` directory and the module's loose `*.log`),
+  **Document title (K9-H):** every page it serves, a screen or the error page, has the neutral document title `JLiteUI.DOCUMENT_TITLE` ("Screen": the same for
+  every screen and arm, revealing neither), because the rest of this application serves an empty `<title>` and axe-core reports the serious rule `document-title` for
+  it on every screen. It is set once from a `@PostConstruct` through the public `ReactUIService#configureHomePage` (home page configuration is one per application
+  context, not per provider; setting it in `accept` would miss the first response, because the index page is cached when first requested and the screen is built
+  later). The bean exists only under `jlite` and no other selecting profile, so the default profile and `templates` still serve no title;
+  `JLiteProviderIT#testTheDefaultProfileAndTheTemplatesProfileStillServeNoDocumentTitle` pins that.
+- **`jlite/New-JLiteArmWorkspace.ps1 -Code <code> -Port <port> [-Replace] [-SourceRoot <React4J checkout>]`** builds `%TEMP%\jlite\<code>\` holding a copy of this module at its workspace
+  position (without `target`, `.classpath`, `.project`, `.factorypath`, `.settings`, `.git`, this `jlite` directory, the module's loose `*.log` and **the screens
+  that earlier trials left under `src/test/java/org/omnaest/react4j/jlite/<code>/`, so that an arm cannot read another arm's solution**; only the harness fixtures `sample` and
+  `textflex` stay),
   the parent `pom.xml` files at their relative positions (never edited), the empty package directory `src/main/java/org/omnaest/react4j/jlite/<code>/`, and two
   helper scripts `start-app.ps1 -ScreenClass <name>` and `stop-app.ps1` beside the module. It prints the offline compile command (`mvn.cmd -o -B -ntp compile`
   in the copy), the start and stop commands, the URL and the delete command. `stop-app.ps1` refuses a process that is not from this copy. Nothing is installed.
+  **`-SourceRoot` (K9-H)** names the root of a React4J checkout (the directory holding `react4j-modules`) from which the module and the parent POMs are copied, instead of
+  the live tree this script sits in, so that a trial builds from committed code and not from the shared tree's uncommitted work: make a worktree of `origin/master` under a
+  short path in `%TEMP%` (`git worktree add --detach <short path> origin/master`) and pass it. The copy has the same layout either way; the script prints the commit of the
+  checkout and warns when it is dirty. The copy resolves React4J artifacts from `~/.m2`, which must hold a build of that same commit (the script installs nothing). Remove the
+  worktree afterwards (`git worktree remove --force <path>`; `\\?\` deletion if a path is too long).
 - **`JLiteScreenshotIT`** (package `browser.jlite`, tag `browser`) is skipped unless `-Djlite.screens=a.b.C,d.e.F` is given. Per class it starts the
   application in the test JVM under `jlite` (`JLiteApplication`, port 0, test classes kept out of the component scan), waits with
   `BrowserSettleUtils.waitForIdle`, and writes the viewport (not the full page: the application scrolls inside) at 1280x900 and 400x900, light, to
-  `React4J/docs/jlite/<last package segment>-desktop.png` and `-phone.png`. A screen that fails to load fails the test (the harness error page is
-  detected); the hidden vertical overflow in pixels is printed per capture. Run:
-  `mvn -o verify "-DexcludedGroups=" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dit.test=JLiteScreenshotIT" "-Djlite.screens=<fqcns>"`.
+  `React4J/docs/<folder>/<last package segment>-desktop.png` and `-phone.png`, where `<folder>` is the system property `-Djlite.outputDir=<one folder name>` and
+  `jlite` when it is not given (so the baseline of the first trial in `docs/jlite` is not overwritten by a later trial that names its own, such as `k9`;
+  `JLiteScreenshotIT.outputDirectory` rejects anything that is not one plain folder name, and `JLiteScreenshotNamingTest` pins both). A screen that fails to
+  load fails the test (the harness error page is detected); the hidden vertical overflow in pixels is printed per capture. **Axe (K9-H):** after each photograph, on the same
+  settled page, `JLiteAxe` runs axe-core the way the template checks do (the library from the core-ui `node_modules`, `axe.run(document)`, default rules) and writes every
+  violation of every impact (id, impact, number of nodes, target of the first node) to `<name>-desktop-axe.json` and `<name>-phone-axe.json` beside the PNGs, and prints one
+  `JLITE-AXE` summary line per capture. Violations are measurements and never fail the test; an axe that cannot run (library missing, script error) or returns no result object
+  does (`JLiteAxeTest` pins the parsing, JSON and summary, `JLiteProviderIT#testAxeRunsOnTheServedScreen...` the real run, including that it reports a missing title). Run:
+  `mvn -o verify "-DexcludedGroups=" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dit.test=JLiteScreenshotIT" "-Djlite.screens=<fqcns>" ["-Djlite.outputDir=k9"]`.
   `org.omnaest.react4j.jlite.sample.SampleScreen` (test sources) is the trivial self-test page.
 
 ## Section walking skeleton and fixture (plan-372 slice K10a, kanban 0cb23ff2)

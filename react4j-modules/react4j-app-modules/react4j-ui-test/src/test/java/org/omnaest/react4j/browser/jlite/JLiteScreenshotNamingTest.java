@@ -2,13 +2,17 @@ package org.omnaest.react4j.browser.jlite;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 /**
- * Plan-372 J-lite harness: the two pure rules of {@link JLiteScreenshotIT}, the reading of the class list and the name the screenshots carry
+ * Plan-372 J-lite harness: the pure rules of {@link JLiteScreenshotIT}, the reading of the class list, the name the screenshots carry and (K9-H) the folder
+ * they are written to
  */
 public class JLiteScreenshotNamingTest
 {
@@ -32,5 +36,53 @@ public class JLiteScreenshotNamingTest
     public void testAClassWithoutAPackageHasNoName()
     {
         assertThrows(IllegalArgumentException.class, () -> JLiteScreenshotIT.screenshotBaseName("SetupScreen"));
+    }
+
+    /**
+     * Plan-372 K9-H: without the output property the captures still go to {@code docs/jlite} of the React4J repository, the baseline of the first trial, and
+     * that path is resolved here and not written to
+     */
+    @Test
+    public void testWithoutAnOutputFolderTheCapturesStillGoToDocsJlite()
+    {
+        for (String notGiven : new String[] {null, "", "   "})
+        {
+            Path directory = JLiteScreenshotIT.outputDirectory(notGiven)
+                                              .toAbsolutePath()
+                                              .normalize();
+
+            assertEquals("jlite", directory.getFileName()
+                                           .toString());
+            assertEquals("docs", directory.getParent()
+                                          .getFileName()
+                                          .toString());
+            assertTrue(Files.isDirectory(directory.getParent()
+                                                  .getParent()
+                                                  .resolve("react4j-modules")),
+                       "docs is not a sibling of react4j-modules in the React4J repository: " + directory);
+        }
+    }
+
+    @Test
+    public void testAFolderNameMovesTheCapturesToThatFolderBelowDocsAndNothingElseChanges()
+    {
+        Path k9 = JLiteScreenshotIT.outputDirectory(" k9 ");
+
+        assertEquals(JLiteScreenshotIT.outputDirectory(null)
+                                      .getParent()
+                                      .resolve("k9"),
+                     k9);
+        assertEquals("k9-selftest", JLiteScreenshotIT.outputDirectory("k9-selftest")
+                                                     .getFileName()
+                                                     .toString());
+    }
+
+    @Test
+    public void testAFolderNameThatIsAPathCannotLeaveDocs()
+    {
+        for (String escaping : new String[] {"..", ".", "../k9", "k9/../..", "a/b", "a\\b", "C:\\temp", "/abs", "-flag", "bad name"})
+        {
+            assertThrows(IllegalArgumentException.class, () -> JLiteScreenshotIT.outputDirectory(escaping), escaping);
+        }
     }
 }

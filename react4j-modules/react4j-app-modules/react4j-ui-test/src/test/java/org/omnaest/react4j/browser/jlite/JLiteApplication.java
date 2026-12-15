@@ -34,9 +34,25 @@ final class JLiteApplication implements AutoCloseable
      */
     static JLiteApplication start(String screenClassName)
     {
-        String[] arguments = screenClassName == null
+        return run(screenClassName == null
                 ? new String[] {"--spring.profiles.active=" + JLiteUI.PROFILE, "--server.port=0"}
-                : new String[] {"--spring.profiles.active=" + JLiteUI.PROFILE, "--server.port=0", "--" + JLiteUI.SCREEN_PROPERTY + "=" + screenClassName};
+                : new String[] {"--spring.profiles.active=" + JLiteUI.PROFILE, "--server.port=0", "--" + JLiteUI.SCREEN_PROPERTY + "=" + screenClassName});
+    }
+
+    /**
+     * The same application under other Spring profiles than {@value JLiteUI#PROFILE}, for the checks of what the other providers serve (plan-372 K9-H: that
+     * the neutral title of the J-lite harness stays with it)
+     *
+     * @param profile
+     *            the one active profile, or {@code null} for none, which is the default profile of the application
+     */
+    static JLiteApplication startUnderProfile(String profile)
+    {
+        return run(profile == null ? new String[] {"--server.port=0"} : new String[] {"--spring.profiles.active=" + profile, "--server.port=0"});
+    }
+
+    private static JLiteApplication run(String[] arguments)
+    {
         return new JLiteApplication(new SpringApplicationBuilder(MockApplication.class).initializers(applicationContext -> applicationContext.getBeanFactory()
                                                                                                                                              .registerSingleton("jliteTestClassesExcludeFilter",
                                                                                                                                                                 new TestClassesExcludeFilter()))
