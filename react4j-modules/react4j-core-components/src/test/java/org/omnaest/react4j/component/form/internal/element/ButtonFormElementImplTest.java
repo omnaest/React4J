@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.component.form.internal.renderer.node.element.FormElementNode;
@@ -62,6 +63,53 @@ public class ButtonFormElementImplTest
                        .getIcon());
         assertFalse(json.has("icon"), json::toString);
         assertTrue(json.has("variant"), "the existing fields stay: " + json);
+    }
+
+    @Test
+    public void testAButtonThatNeverAskedForTheGateKeepsItsJsonFreeOfTheGateField()
+    {
+        ButtonFormElementImpl element = this.newElement();
+        element.withText("Delete");
+
+        JsonNode json = NodeJson.of(this.render(element)
+                                        .getButton());
+
+        assertFalse(json.has("disabledUntilChecked"), json::toString);
+        assertTrue(json.has("variant"), "the existing fields stay: " + json);
+    }
+
+    @Test
+    public void testTheGateNamesTheCheckboxFieldOnTheButtonNodeByNameAndByField()
+    {
+        ButtonFormElementImpl byName = this.newElement();
+        byName.withText("Delete")
+              .withDisabledUntilChecked("acknowledged");
+        org.omnaest.react4j.domain.context.document.Document.Field field = mock(org.omnaest.react4j.domain.context.document.Document.Field.class);
+        when(field.getFieldName()).thenReturn("acknowledged");
+        ButtonFormElementImpl byField = this.newElement();
+        byField.withText("Delete")
+               .withDisabledUntilChecked(field);
+
+        assertEquals("acknowledged", this.render(byName)
+                                         .getButton()
+                                         .getDisabledUntilChecked());
+        assertEquals("acknowledged", this.render(byField)
+                                         .getButton()
+                                         .getDisabledUntilChecked());
+        assertEquals("acknowledged", NodeJson.of(this.render(byName)
+                                                     .getButton())
+                                             .get("disabledUntilChecked")
+                                             .asText());
+    }
+
+    @Test
+    public void testAGateWithoutAFieldNameIsRefusedWhenItIsDeclared()
+    {
+        ButtonFormElementImpl element = this.newElement();
+
+        assertThrows(IllegalArgumentException.class, () -> element.withDisabledUntilChecked((String) null));
+        assertThrows(IllegalArgumentException.class, () -> element.withDisabledUntilChecked("  "));
+        assertThrows(IllegalArgumentException.class, () -> element.withDisabledUntilChecked((org.omnaest.react4j.domain.context.document.Document.Field) null));
     }
 
     @Test

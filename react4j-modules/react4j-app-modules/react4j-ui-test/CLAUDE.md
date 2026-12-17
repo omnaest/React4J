@@ -296,6 +296,37 @@ moved off the top right; a record without weight, without tint and a second `ari
 **Red first**: with the fixture's `withStackedBelow` removed, `TableStackedModernIT` and `TableStackedTablerIT` ran 32 tests, 8 failures and 14 errors (the 400 field check, selection, menu, axe, resize and the clipping
 and toggle controls, which need the records); green with it. The 400 screenshots in `React4J/docs/tables/` now show the stacked records with the menu open on pump 3.
 
+### Touch targets and the form gate (plan-372 section 39, K9 fix round 1, F1)
+
+A further additional profile of the same provider, **`controlSizesFixture`** (`SectionWalkingSkeletonUI#controlsFixture`, provider set unchanged), serves a WIDE page "Controls": the section "Record" holds one form (a text input, a
+password input with its visibility toggle, a select, a checkbox, a switch, the acknowledgement checkbox, a button row of "Cancel" (link variant), "Preview" (small outline) and "Delete record" (danger, **gated by the
+acknowledgement**, `Form.ButtonFormElement#withDisabledUntilChecked`; its handler still checks the box on the server and answers with a validation message on the checkbox, `CONTROLS_NOT_ACKNOWLEDGED`, or with the confirmation
+`CONTROLS_DELETED`)), a standalone button and a standalone dropdown; the section "Pumps" holds a COMPACT table stacked below md whose pump name is a link and whose three rows have a row menu.
+
+- **`TouchTargetChecks`** (`TouchTarget{Modern,ModernDark,Tabler,TablerDark,Stock}IT`, 9 tests each; stock checks dark through `data-bs-theme`; K9 fix round 1, user approval 2026-12-17: WCAG 2.5.5, the 44px floor). At 1280 and at 400 every kind of
+  `KINDS` (form buttons of the link, small outline and regular variants, a standalone button, the standalone dropdown toggle, text, password and select inputs, the password toggle (`.input-group-text`), the control plus label of a checkbox
+  and of a switch, the checkbox label, the row menu toggle) and the items of an open standalone menu and of an open row menu measure at least 44.0px; at 400 so does the name link of a stacked record. **An absent kind is a violation**,
+  so a selector that matches nothing cannot pass; every measurement is printed (`K9R1 floor <sheet> <width> <mode>: '<kind>' n x, smallest Npx`). A click 2px inside the top and 2px inside the bottom of the 44px target of each
+  checkbox and switch toggles it (the height is clickable, not only painted). At 1280 the name link of a table cell is NOT padded out (under the floor) and the cell keeps its compact padding. **Negative controls in the class:** the same probe on a page
+  whose floor rules are switched off (`min-height: 0 !important`) must name EVERY kind (and the record link at 400); a 43px select is reported; a checkbox label shortened to its text fails the click probe; a link padded to 44px inside a
+  desktop cell is reported. **Red first** on the unchanged client (`custom.css` at `origin/master`): MODERN measured 42.8px for every button, input, select and addon, 24.8px for a checkbox or switch target, 31.7px for the row toggle, 32.8px
+  for a menu item; TABLER 40px (buttons, inputs, addon), 28px (small button and row toggle), 20px (checkbox), 36px (menu item), 20px (record link); 6 of 9 tests red on each sheet. Green after: every kind 44.0px on all five.
+- **`FormGateChecks`** (`FormGate{Modern,ModernDark,Tabler,TablerDark,Stock}IT`, 6 tests each): the button is disabled (the native attribute, and visibly: lower opacity than an enabled button) until the box is ticked, enabled as soon as it is
+  ticked and disabled again when it is unticked, at 1280 and 400, with no `/ui/event` request; while disabled its accessible name is its text and its accessible description is the checkbox's label text
+  (`assertThat(...).hasAccessibleName / hasAccessibleDescription`, Playwright 1.44), once enabled the description is empty; every id reference resolves in both states (`DomIdProbe`); a click on the label text, which is a `span` now, still ticks the box. **The
+  second line is proven on the wire:** React ignores a click on a button whose property says disabled, so removing the attribute in the page cannot press it; instead the event of a legitimate click is captured and replayed through
+  `page.request()` with `ack` set to `false`: the server answers with `CONTROLS_NOT_ACKNOWLEDGED` and not `CONTROLS_DELETED`, and the legitimate event is answered with `CONTROLS_DELETED`. Enter in a field is NOT tested in a browser (a form
+  with two text fields has no implicit submission without a submit button, so such a test cannot fail): `Form.gate.test.tsx` (jest) pins that `handleSubmit` presses the first enabled button and so never the gated one. Negative controls: a
+  button enabled while the box is unticked, a missing `aria-describedby`, a disabled button drawn like an enabled one and an enabled button for the ticked state are each reported by the state probe. **Red first** with `Form.tsx` and `FormCheckbox.tsx` at `origin/master` (the Java API
+  present, the client ignoring the field): 5 of the 6 tests red.
+- **`TableStackedChecks`** was adapted, not loosened: the fields are now `dl dt` / `dl dd` (the first column is the TITLE LINE, `.react4j-table-record-title`, whose text must be "Pump N"; the five other titles must be present once per record in
+  column order and visible), the click limbs use the link in the title line, the toggle control moves the head instead of the record. New limbs: `shapeViolations` (per record the title line is above every field; the five fields stand in
+  exactly two columns and ceil(5/2) = 3 lines; each label is above its value, smaller than it and not the value's colour; nothing is a direct child of the list) with negative controls (one column, a title not first, a label beside its value), and
+  `testARecordIsNotTallerThanTheOldShapeWasAndClearlyShorterWhenTheValuesWrap`: the old shape is rebuilt in the page from the HEAD markup and measured under the same sheets and with the 44px rules switched off (what the framework drew before);
+  the record may not be taller than the old shape under the same sheets (short values) and must be at least 10% shorter when the values wrap (40 characters). Measured on MODERN, light, at 400, per record: short values 189.5px now, 209.0px old
+  shape under the same sheets, 189.8px old shape before the floor; wrapping values 249.5px now, 333.0px and 313.8px.
+**One deliberate exception to the floor:** the diagram viewer control band (.diagram-viewer-controls, plan-274 S3b) stays at 40px with 31px controls because DiagramViewerZoomOverflowIT and TablerThemeIT calibrate its geometry; its buttons are bare <button>s outside the .btn floor and custom.css resets the min-height of its select (.diagram-viewer-controls > select). Without that reset the band measured 53px and both classes went red (13 failures in the first full run).
+
 ### Structure lint dogfood (plan-372 slice K10d)
 
 `SectionFixtureLintChecks` (package `org.omnaest.react4j.sectionlint`, plain surefire, no browser; abstract, so surefire does not run it itself) fetches the real

@@ -251,6 +251,32 @@ public interface Form extends UIComponent<Form>
 
         public ButtonFormElement saveOnClick();
 
+        /**
+         * Keeps this button disabled until the checkbox of THIS form on the given field is ticked, for an irreversible action the user must acknowledge first.
+         * The browser enables the button as soon as the box is ticked and disables it again when the box is unticked, with no round trip to the server. The
+         * disabled state is the native {@code disabled} attribute, so the button cannot be pressed, and while it is disabled the button is described by the
+         * checkbox's label, so a screen reader announces why. A server side check of the acknowledgement in the button's {@code onClick} stays the second line
+         * of defence: the gate is a convenience of the client and not a guarantee. A button that never calls this method renders exactly as before.
+         *
+         * @param checkboxField
+         *            the field name of a {@link CheckboxFormElement} of the same form, not null and not blank
+         * @return this
+         * @throws IllegalArgumentException
+         *             if the field name is null or blank
+         * @throws IllegalStateException
+         *             when the form is rendered and holds no checkbox on that field
+         */
+        public ButtonFormElement withDisabledUntilChecked(String checkboxField);
+
+        /**
+         * Same as {@link #withDisabledUntilChecked(String)}, naming the checkbox by the {@link Field} it is attached to.
+         *
+         * @param checkboxField
+         *            the field of a {@link CheckboxFormElement} of the same form, not null
+         * @return this
+         */
+        public ButtonFormElement withDisabledUntilChecked(Field checkboxField);
+
         @Getter
         @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
         public static enum Variant

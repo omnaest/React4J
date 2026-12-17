@@ -185,8 +185,21 @@ abstract class DashboardTemplateChecks extends TemplateScreenChecks
         this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
         assertEquals(8, this.page.locator(RECORDS)
                                  .count());
-        assertEquals(8 * 5, this.page.locator(RECORDS + " dt")
-                                     .count());
+        // the five fields of a record are its title line (the first column, plan-372 section 39) and four labelled fields
+        assertEquals(8, this.page.locator(RECORDS + " .react4j-table-record-title")
+                                 .count(),
+                     "every record has its title line");
+        assertTrue(this.page.locator(RECORDS + " .react4j-table-record-title")
+                            .allTextContents()
+                            .stream()
+                            .noneMatch(String::isBlank),
+                   "every title line holds the first field");
+        assertEquals(8 * 4, this.page.locator(RECORDS + " dt")
+                                     .count(),
+                     "every record keeps its other four fields, each with its column title");
+        assertEquals(8 * 4, this.page.locator(RECORDS + " dd")
+                                     .count(),
+                     "every record keeps the value of its other four fields");
         assertEquals(List.of(), this.overflow());
         assertEquals(List.of(), this.clippedElements());
         assertEquals(4, this.page.locator("main .react4j-stat-tile")

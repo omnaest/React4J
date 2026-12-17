@@ -3,6 +3,7 @@ package org.omnaest.react4j.component.form.internal.renderer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.omnaest.react4j.component.form.internal.data.FormData;
 import org.omnaest.react4j.component.form.internal.element.RenderableFormElement;
 import org.omnaest.react4j.component.form.internal.renderer.node.FormNode;
+import org.omnaest.react4j.component.form.internal.renderer.node.element.FormButtonNode;
 import org.omnaest.react4j.component.form.internal.renderer.node.element.FormElementNode;
 import org.omnaest.react4j.domain.DataEventHandler;
 import org.omnaest.react4j.domain.EventHandler;
@@ -210,6 +212,60 @@ public class FormRendererImplTest
                                                                                .map(FormElementNode::getField)
                                                                                .collect(Collectors.toList()));
     }
+
+    /**
+     * plan-372 section 39: a button gated by {@code withDisabledUntilChecked} must name a checkbox of the same form; a form that cannot honour the call is
+     * refused when it renders, naming the method and the checkboxes it does hold, and a form whose gate is met renders.
+     */
+    @Test
+    public void testAGateThatNamesNoCheckboxOfTheFormIsRefusedWhenTheFormRendersAndAMetGateRenders()
+    {
+        RenderableFormElement checkbox = (processor, parentLocation) -> FormElementNode.builder()
+                                                                                       .type("FORMCHECKBOX")
+                                                                                       .field("acknowledged")
+                                                                                       .build();
+        RenderableFormElement text = (processor, parentLocation) -> FormElementNode.builder()
+                                                                                   .type("INPUT")
+                                                                                   .field("note")
+                                                                                   .build();
+        RenderableFormElement gatedOnTheCheckbox = (processor, parentLocation) -> FormElementNode.builder()
+                                                                                                 .type("BUTTON")
+                                                                                                 .button(FormButtonNode.builder()
+                                                                                                                       .disabledUntilChecked("acknowledged")
+                                                                                                                       .build())
+                                                                                                 .build();
+        RenderableFormElement gatedOnAnInput = (processor, parentLocation) -> FormElementNode.builder()
+                                                                                             .type("BUTTON")
+                                                                                             .button(FormButtonNode.builder()
+                                                                                                                   .disabledUntilChecked("note")
+                                                                                                                   .build())
+                                                                                             .build();
+
+        FormData met = FormData.builder()
+                               .document(new FakeDocument())
+                               .addElement(checkbox)
+                               .addElement(gatedOnTheCheckbox)
+                               .build();
+        FormNode rendered = (FormNode) this.newRenderer(met)
+                                           .render(null, Location.of("form"), Optional.empty());
+        assertEquals(2, rendered.getElements()
+                                .size());
+
+        for (RenderableFormElement unmet : List.of(gatedOnAnInput, gatedOnTheCheckbox))
+        {
+            FormData formData = FormData.builder()
+                                        .document(new FakeDocument())
+                                        .addElement(text)
+                                        .addElement(unmet)
+                                        .build();
+            IllegalStateException exception = assertThrows(IllegalStateException.class, () -> this.newRenderer(formData)
+                                                                                                  .render(null, Location.of("form"), Optional.empty()));
+            assertTrue(exception.getMessage()
+                                .contains("withDisabledUntilChecked"),
+                       exception.getMessage());
+        }
+    }
+
     private static class FakeEventHandlerRegistry implements EventHandlerRegistry
     {
         private final Map<Target, DataEventHandler> handlers = new HashMap<>();

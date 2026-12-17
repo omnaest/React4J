@@ -286,3 +286,61 @@ li {
 .react4j-section .table {
 	--bs-table-bg: transparent;
 }
+/*
+ * plan-372 section 39 (K9 fix round 1, F1): touch targets of at least 44 CSS px. WCAG 2.5.5 target size, approved by the user 2026-12-17, plan-372
+ * section 39. Bootstrap has no min-height utility, so one rule per kind of control sets the floor on every served sheet (this sheet loads after the theme
+ * sheet; the specificity of each selector is at least that of the theme's own rule, and Tabler's own 40px `.btn` floor is lifted the same way):
+ *  - buttons (the .btn family, small ones included), text, password and other inputs (.form-control, .form-control-sm), selects (.form-select),
+ *    input group addons (.input-group-text, which is also the password visibility toggle) and dropdown and menu items (.dropdown-item);
+ *  - the clickable target of a checkbox or switch: the label is the target, so the label gets the floor and the control is centred on it;
+ *  - the inline name link of a table row is NOT a .btn here (a table cell is not padded out on a desktop); inside a stacked record (phone) it is the
+ *    record's title line and gets the floor.
+ * Buttons and menu items are flex boxes only so that their text stays centred in the taller box (an <a> would otherwise sit at the top).
+ */
+.btn:not(.react4j-inline-link) {
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+	min-height: 44px;
+}
+
+.dropdown-item {
+	min-height: 44px;
+	display: flex;
+	align-items: center;
+}
+
+.form-check {
+	min-height: 44px;
+}
+
+.form-check .form-check-input {
+	margin-top: calc((44px - 1em) / 2);
+}
+
+.form-check-label {
+	display: flex;
+	align-items: center;
+	width: fit-content;
+	min-height: 44px;
+}
+
+.react4j-table-record .react4j-inline-link {
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+}
+/*
+ * The diagram viewer's control band is the one pinned-geometry exception (plan-274 S3b): the band is 40px and its controls 31px by contract, because the
+ * host's height is what cover and contain both measure against (DiagramViewerZoomOverflowIT, TablerThemeIT). Its buttons are bare <button>s and already sit
+ * outside the .btn floor; its select would otherwise be lifted to 44px and push the band to 53px, so it keeps the viewer's own height.
+ */
+.diagram-viewer-controls > select {
+	min-height: 0;
+}

@@ -46,6 +46,8 @@ abstract class TableStackedChecks extends ThemeBrowserSupport
     static final int            PHONE_WIDTH     = 400;
     static final int            VIEWPORT_HEIGHT = 900;
     static final List<String>   TITLES          = List.of("Pump", "Location", "Status", "Flow", "Pressure", "Last service");
+    /** The titles a record shows: the first column is the record's title line (its cell), so its column title is not drawn a second time. */
+    static final List<String>   FIELD_TITLES    = TITLES.subList(1, TITLES.size());
 
     private static final Path   AXE_SCRIPT      = Paths.get("..", "..", "react4j-core-ui", "src", "main", "react", "node_modules", "axe-core", "axe.min.js");
     private static final String NO_MOTION_STYLE = "*, *::before, *::after { animation: none !important; transition: none !important;"
@@ -64,17 +66,19 @@ abstract class TableStackedChecks extends ThemeBrowserSupport
     /** What each record looks like: its titles, the visibility of every field and the room it takes. */
     private static final String RECORDS_JS      = "(width) => { const out = []; const view = document.documentElement.clientWidth;"
                                                   + " document.querySelectorAll('main [role=list] > [role=listitem]').forEach(record => {"
-                                                  + "   const dts = Array.from(record.querySelectorAll('dl > dt')); const dds = Array.from(record.querySelectorAll('dl > dd'));"
+                                                  + "   const dts = Array.from(record.querySelectorAll('dl dt')); const dds = Array.from(record.querySelectorAll('dl dd'));"
                                                   + "   const box = el => { const b = el.getBoundingClientRect(); const cs = getComputedStyle(el);"
                                                   + "     return { w: b.width, h: b.height, l: b.left, r: b.right, shown: b.width > 0 && b.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' }; };"
-                                                  + "   out.push({ titles: dts.map(e => e.textContent.trim()), values: dds.map(e => e.textContent.trim()),"
+                                                  + "   const title = record.querySelector('.react4j-table-record-title');"
+                                                  + "   out.push({ titles: dts.map(e => e.textContent.trim()), values: dds.map(e => e.textContent.trim()), title: title ? title.textContent.trim() : null,"
+                                                  + "     titleLine: title ? box(title) : null,"
                                                   + "     titleBoxes: dts.map(box), valueBoxes: dds.map(box), view: view }); });"
                                                   + " return out; }";
 
     private static final String OVERFLOW_JS     = "(sectionSelector) => { const sel = ['html', 'body', 'main', sectionSelector]; const out = {};"
                                                   + " sel.forEach(s => { const e = document.querySelector(s); out[s] = e ? [e.scrollWidth, e.clientWidth] : null; }); return out; }";
 
-    private static final String WEIGHT_JS       = "(n) => { const r = document.querySelectorAll('main [role=list] > [role=listitem]')[n]; const dd = r.querySelector('dl > dd');" + COLOR_JS
+    private static final String WEIGHT_JS       = "(n) => { const r = document.querySelectorAll('main [role=list] > [role=listitem]')[n]; const dd = r.querySelector('dl dd');" + COLOR_JS
                                                   + " return { weight: parseInt(getComputedStyle(dd).fontWeight, 10), bg: effective(r), current: r.getAttribute('aria-current') }; }";
 
     protected abstract String expectedThemeSheet();
@@ -118,14 +122,14 @@ abstract class TableStackedChecks extends ThemeBrowserSupport
         this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
         assertEquals(List.of(), this.fieldViolations(), "the controls start from a page that is fine");
 
-        this.page.evaluate("() => { const dd = document.querySelectorAll('main [role=list] > [role=listitem]')[2].querySelectorAll('dl > dd')[3]; dd.style.display = 'none'; }");
+        this.page.evaluate("() => { const dd = document.querySelectorAll('main [role=list] > [role=listitem]')[2].querySelectorAll('dl dd')[3]; dd.style.display = 'none'; }");
         assertTrue(this.fieldViolations()
                        .stream()
                        .anyMatch(violation -> violation.contains("not visible")),
                    "a hidden field is reported");
 
         this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
-        this.page.evaluate("() => { const dt = document.querySelectorAll('main [role=list] > [role=listitem]')[1].querySelectorAll('dl > dt')[0]; dt.remove(); }");
+        this.page.evaluate("() => { const dt = document.querySelectorAll('main [role=list] > [role=listitem]')[1].querySelectorAll('dl dt')[0]; dt.remove(); }");
         assertTrue(this.fieldViolations()
                        .stream()
                        .anyMatch(violation -> violation.contains("titles")),
@@ -139,6 +143,232 @@ abstract class TableStackedChecks extends ThemeBrowserSupport
                    "a list wider than the phone is reported: " + this.fieldViolations());
     }
 
+    // ---- the shape of a record (plan-372 section 39, K9 fix round 1)
+
+    /**
+     * Per record: the title line and the list, with each field's label and value (boxes, font size and colour)
+     */
+    private static final String SHAPE_JS   = """
+            () => {
+              const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+              return Array.from(document.querySelectorAll('main [role=list] > [role=listitem]')).map(record => {
+                const title = record.querySelector('.react4j-table-record-title');
+                const fields = Array.from(record.querySelectorAll('dl > .col')).map(f => {
+                  const dt = f.querySelector('dt'); const dd = f.querySelector('dd'); const cdt = getComputedStyle(dt); const cdd = getComputedStyle(dd);
+                  return { field: box(f), dt: box(dt), dd: box(dd), dtSize: parseFloat(cdt.fontSize), ddSize: parseFloat(cdd.fontSize), dtColor: cdt.color, ddColor: cdd.color }; });
+                return { record: box(record), title: title ? box(title) : null, fields: fields, direct: record.querySelectorAll('dl > dt, dl > dd').length }; }); }
+            """;
+
+    /**
+     * The height of every record now, in the OLD shape (a one-column list of title and value pairs, rebuilt in the page from the markup the framework drew before this
+     * change) under the same sheets, and in the old shape with the 44px floor switched off, which is what the framework looked like before the change.
+     */
+    private static final String HEIGHTS_JS = """
+            (arg) => {
+              const titles = arg.titles;
+              const list = document.querySelector('main [role=list]'); const records = Array.from(list.children);
+              if (arg.longValue) { records.forEach(r => r.querySelectorAll('dl dd').forEach(dd => { dd.textContent = arg.longValue; })); }
+              const style = document.createElement('style'); style.textContent = '.react4j-floor-off .btn, .react4j-floor-off .react4j-inline-link { min-height: 0 !important; }';
+              document.head.appendChild(style);
+              const build = (record, floorOff) => {
+                const old = document.createElement('div');
+                old.className = 'react4j-table-record border-bottom py-2 d-flex align-items-start gap-2' + (record.classList.contains('fw-semibold') ? ' fw-semibold' : '');
+                old.setAttribute('role', 'listitem');
+                const dl = document.createElement('dl'); dl.className = 'row gx-2 mb-0 flex-grow-1';
+                const pair = (title, content) => {
+                  const dt = document.createElement('dt'); dt.className = 'col-5 text-body-secondary fw-normal'; dt.textContent = title;
+                  const dd = document.createElement('dd'); dd.className = 'col-7 mb-1 text-break'; Array.from(content.childNodes).forEach(n => dd.appendChild(n.cloneNode(true)));
+                  dl.appendChild(dt); dl.appendChild(dd); };
+                pair(titles[0], record.querySelector('.react4j-table-record-title'));
+                Array.from(record.querySelectorAll('dl > .col')).forEach(f => pair(f.querySelector('dt').textContent, f.querySelector('dd')));
+                old.appendChild(dl);
+                const menu = record.querySelector('.react4j-table-record-head > .flex-shrink-0');
+                if (menu) { const holder = document.createElement('div'); holder.className = 'flex-shrink-0'; Array.from(menu.childNodes).forEach(n => holder.appendChild(n.cloneNode(true))); old.appendChild(holder); }
+                return old; };
+              const measure = floorOff => {
+                const host = document.createElement('div'); host.setAttribute('role', 'presentation'); if (floorOff) { host.className = 'react4j-floor-off'; }
+                list.parentElement.insertBefore(host, list.nextSibling);
+                records.forEach(record => host.appendChild(build(record, floorOff)));
+                const heights = Array.from(host.children).map(c => c.getBoundingClientRect().height); host.remove(); return heights; };
+              const out = { now: records.map(r => r.getBoundingClientRect().height), oldWithFloor: measure(false), oldFloorOff: measure(true) };
+              style.remove(); return out; }
+            """;
+
+    @Test
+    public void testAtPhoneWidthEachRecordShowsItsTitleLineFirstThenTheFieldsInTwoColumnsWithASmallMutedLabelAboveEachValue()
+    {
+        this.checkEverywhere(PHONE_WIDTH, this::shapeViolations);
+    }
+
+    /**
+     * Negative controls: the probe reports the old one-column pairs (no title line, labels beside the values), a title line that is not first and a record whose
+     * fields were stacked in one column.
+     */
+    @Test
+    public void testTheShapeProbeReportsAOneColumnListALabelBesideItsValueAndATitleThatIsNotFirst()
+    {
+        this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
+        assertEquals(List.of(), this.shapeViolations(), "the controls start from a page that is fine");
+
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main [role=list] dl.row > .col { flex: 0 0 100% !important; max-width: 100% !important; width: 100% !important; }"));
+        assertTrue(this.shapeViolations()
+                       .stream()
+                       .anyMatch(violation -> violation.contains("column")),
+                   "fields in one column are reported: " + this.shapeViolations());
+
+        this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main [role=list] .react4j-table-record-head { order: 2 !important; }"
+                                                                       + " main [role=list] .react4j-table-record { display: flex !important; flex-direction: column !important; }"));
+        assertTrue(this.shapeViolations()
+                       .stream()
+                       .anyMatch(violation -> violation.contains("title line")),
+                   "a title line below the fields is reported: " + this.shapeViolations());
+
+        this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main [role=list] dl.row dt { display: inline-block !important; width: 40% !important; }"
+                                                                       + " main [role=list] dl.row dd { display: inline-block !important; width: 55% !important; }"));
+        assertTrue(this.shapeViolations()
+                       .stream()
+                       .anyMatch(violation -> violation.contains("above")),
+                   "a label beside its value is reported: " + this.shapeViolations());
+    }
+
+    /**
+     * The point of the change: a record is not taller than the old shape was, and is clearly shorter once the values need room. Compared under the same sheets (so the
+     * 44px floor weighs on both) and against the old shape without the floor, which is what the framework drew before. Two data sets: the pumps of the fixture (short
+     * values, one line each in the old shape too) and the same records with values of about 40 characters, which wrap in the old shape's narrow value column and
+     * are the situation of a real list on a phone.
+     */
+    @Test
+    public void testARecordIsNotTallerThanTheOldShapeWasAndClearlyShorterWhenTheValuesWrap()
+    {
+        List<String> violations = new ArrayList<>();
+        for (String mode : this.colorModes())
+        {
+            for (String longValue : new String[] {null, "Building 4, east wing, second floor"})
+            {
+                this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
+                this.applyColorMode(mode);
+                Map<String, Object> arg = new java.util.HashMap<>();
+                arg.put("titles", TITLES);
+                arg.put("longValue", longValue);
+                @SuppressWarnings("unchecked")
+                Map<String, List<Number>> heights = (Map<String, List<Number>>) this.page.evaluate(HEIGHTS_JS, arg);
+                double now = average(heights.get("now"));
+                double oldSame = average(heights.get("oldWithFloor"));
+                double oldBefore = average(heights.get("oldFloorOff"));
+                String data = longValue == null ? "short values" : "wrapping values";
+                System.out.println("K9R1 record height " + this.expectedThemeSheet() + " mode " + mode + ", " + data + ": now " + now + "px, old shape under the same sheets " + oldSame
+                                   + "px, old shape without the floor (before) " + oldBefore + "px");
+                assertTrue(now > 100 && oldSame > 100 && oldBefore > 100, "the heights were measured on real records: " + heights);
+                double allowed = longValue == null ? oldSame + 0.5 : oldSame * 0.9;
+                if (now > allowed)
+                {
+                    violations.add("[" + this.expectedThemeSheet() + ", mode " + mode + ", " + data + "] a record is " + now + "px against " + oldSame + "px for the old shape under the same sheets, "
+                                   + "allowed at most " + allowed);
+                }
+            }
+        }
+        assertEquals(List.of(), violations);
+    }
+
+    private static double average(List<Number> values)
+    {
+        return values.stream()
+                     .mapToDouble(Number::doubleValue)
+                     .average()
+                     .orElse(0);
+    }
+    private List<String> shapeViolations()
+    {
+        List<String> violations = new ArrayList<>();
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> records = (List<Map<String, Object>>) this.page.evaluate(SHAPE_JS);
+        if (records.size() != SectionWalkingSkeletonUI.TABLE_PUMP_COUNT)
+        {
+            violations.add("expected " + SectionWalkingSkeletonUI.TABLE_PUMP_COUNT + " records, found " + records.size());
+        }
+        int index = 0;
+        for (Map<String, Object> record : records)
+        {
+            index++;
+            @SuppressWarnings("unchecked")
+            Map<String, Number> title = (Map<String, Number>) record.get("title");
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> fields = (List<Map<String, Object>>) record.get("fields");
+            if (title == null)
+            {
+                violations.add("record " + index + ": it has no title line");
+                continue;
+            }
+            if (fields.size() != FIELD_TITLES.size())
+            {
+                violations.add("record " + index + ": " + fields.size() + " labelled fields, expected " + FIELD_TITLES.size());
+            }
+            if (((Number) record.get("direct")).intValue() != 0)
+            {
+                violations.add("record " + index + ": a term or description is a direct child of the list, not inside a field's own box");
+            }
+            double firstFieldTop = Double.MAX_VALUE;
+            java.util.TreeSet<Long> lefts = new java.util.TreeSet<>();
+            java.util.TreeSet<Long> tops = new java.util.TreeSet<>();
+            for (Map<String, Object> field : fields)
+            {
+                Map<String, Number> box = this.box(field, "field");
+                firstFieldTop = Math.min(firstFieldTop, box.get("t")
+                                                           .doubleValue());
+                lefts.add(Math.round(box.get("l")
+                                        .doubleValue()));
+                tops.add(Math.round(box.get("t")
+                                       .doubleValue()
+                                    / 4));
+                Map<String, Number> label = this.box(field, "dt");
+                Map<String, Number> value = this.box(field, "dd");
+                if (label.get("b")
+                         .doubleValue() > value.get("t")
+                                               .doubleValue()
+                                          + 1
+                    || Math.abs(label.get("l")
+                                     .doubleValue()
+                                - value.get("l")
+                                       .doubleValue()) > 1)
+                {
+                    violations.add("record " + index + ": the label (" + label + ") is not above its value (" + value + ")");
+                }
+                if (((Number) field.get("dtSize")).doubleValue() >= ((Number) field.get("ddSize")).doubleValue())
+                {
+                    violations.add("record " + index + ": the label is not smaller than its value (" + field.get("dtSize") + " against " + field.get("ddSize") + ")");
+                }
+                if (String.valueOf(field.get("dtColor"))
+                          .equals(String.valueOf(field.get("ddColor"))))
+                {
+                    violations.add("record " + index + ": the label is not muted, it has the colour of the value (" + field.get("dtColor") + ")");
+                }
+            }
+            if (title.get("t")
+                     .doubleValue() >= firstFieldTop - 0.5)
+            {
+                violations.add("record " + index + ": the title line is not first, it starts at " + title.get("t") + " and the first field at " + firstFieldTop);
+            }
+            if (lefts.size() != 2)
+            {
+                violations.add("record " + index + ": the fields stand in " + lefts.size() + " column(s) " + lefts + ", expected two");
+            }
+            long rows = tops.size();
+            long expectedRows = (fields.size() + 1) / 2;
+            if (rows != expectedRows)
+            {
+                violations.add("record " + index + ": the " + fields.size() + " fields take " + rows + " line(s), expected " + expectedRows);
+            }
+        }
+        return violations;
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Number> box(Map<String, Object> field, String key)
+    {
+        return (Map<String, Number>) field.get(key);
+    }
     // ---- 1280: a table
 
     @Test
@@ -287,7 +517,7 @@ abstract class TableStackedChecks extends ThemeBrowserSupport
     public void testTheToggleProbeReportsAToggleThatIsNotAtTheTopRight()
     {
         this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
-        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main [role=list] > [role=listitem] { flex-direction: column-reverse !important; align-items: flex-start !important; }"));
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main [role=list] .react4j-table-record-head { flex-direction: column-reverse !important; align-items: flex-start !important; }"));
         assertTrue(this.toggleOutsideTopRight(2) != null, "a toggle below the fields, at the left, is reported");
     }
 
@@ -301,7 +531,7 @@ abstract class TableStackedChecks extends ThemeBrowserSupport
             this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
             this.page.locator(RECORDS)
                      .nth(4)
-                     .locator("dd button")
+                     .locator(".react4j-table-record-title button")
                      .first()
                      .click();
             this.waitUntilSelected(5);
@@ -313,10 +543,10 @@ abstract class TableStackedChecks extends ThemeBrowserSupport
                                                                                .textContent()
                                                                                .trim(),
                          "the history panel follows the selection");
-            assertEquals(TITLES.size(), this.page.locator(RECORDS)
-                                                 .nth(4)
-                                                 .locator("dl > dt")
-                                                 .count(),
+            assertEquals(FIELD_TITLES.size(), this.page.locator(RECORDS)
+                                                       .nth(4)
+                                                       .locator("dl dt")
+                                                       .count(),
                          "the form is still the stacked one after the round trip");
         }
         finally
@@ -502,21 +732,30 @@ abstract class TableStackedChecks extends ThemeBrowserSupport
         for (Map<String, Object> record : records)
         {
             index++;
-            if (!TITLES.equals(record.get("titles")))
+            if (!FIELD_TITLES.equals(record.get("titles")))
             {
-                violations.add("record " + index + ": titles " + record.get("titles") + " differ from " + TITLES);
+                violations.add("record " + index + ": titles " + record.get("titles") + " differ from " + FIELD_TITLES);
+            }
+            if (!(record.get("title") instanceof String title) || !title.equals("Pump " + index))
+            {
+                violations.add("record " + index + ": the title line is '" + record.get("title") + "', expected 'Pump " + index + "' (the first column)");
             }
             @SuppressWarnings("unchecked")
             List<String> values = (List<String>) record.get("values");
-            if (values.size() != TITLES.size() || values.stream()
-                                                        .anyMatch(String::isBlank))
+            if (values.size() != FIELD_TITLES.size() || values.stream()
+                                                              .anyMatch(String::isBlank))
             {
                 violations.add("record " + index + ": fields " + values + " are not all present");
             }
-            for (String key : new String[] {"titleBoxes", "valueBoxes"})
+            for (String key : new String[] {"titleBoxes", "valueBoxes", "titleLine"})
             {
+                Object found = record.get(key);
                 @SuppressWarnings("unchecked")
-                List<Map<String, Object>> boxes = (List<Map<String, Object>>) record.get(key);
+                List<Map<String, Object>> boxes = found instanceof List ? (List<Map<String, Object>>) found : found == null ? List.of() : List.of((Map<String, Object>) found);
+                if (boxes.isEmpty())
+                {
+                    violations.add("record " + index + ": no " + key + " on the page");
+                }
                 for (Map<String, Object> box : boxes)
                 {
                     double view = ((Number) record.get("view")).doubleValue();
@@ -673,7 +912,7 @@ abstract class TableStackedChecks extends ThemeBrowserSupport
         {
             this.page.locator(RECORDS)
                      .nth(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP - 1)
-                     .locator("dd button")
+                     .locator(".react4j-table-record-title button")
                      .first()
                      .click();
             this.waitUntilSelected(SectionWalkingSkeletonUI.TABLE_INITIAL_PUMP);

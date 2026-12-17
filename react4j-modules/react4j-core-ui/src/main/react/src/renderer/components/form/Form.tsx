@@ -60,6 +60,8 @@ export interface ButtonFormElement {
     outline?: boolean;
     variant?: "" | "primary" | "secondary" | "success" | "danger" | "warning" | "info" | "light" | "dark" | "link"
     size: "" | "sm" | "lg";
+    /** The field of a checkbox of the SAME form; the button is disabled until that box is ticked (Form.ButtonFormElement#withDisabledUntilChecked). Absent when the button never asked. */
+    disabledUntilChecked?: string;
 }
 
 export interface RangeFormElement {
@@ -81,6 +83,12 @@ interface State {
      * another was still working.
      */
     busyCount: number;
+}
+
+/** Joins two space separated token lists (an `aria-describedby` value), either of which may be absent; undefined when both are. */
+function joinTokens(first: string | undefined, second: string | undefined): string | undefined {
+    const tokens = [first, second].filter((token) => !!token);
+    return tokens.length > 0 ? tokens.join(" ") : undefined;
 }
 
 export class Form extends React.Component<Props, State> {
@@ -166,6 +174,20 @@ export class Form extends React.Component<Props, State> {
         };
     }
 
+    /**
+     * The checkbox of this form that gates the given button (`disabledUntilChecked` names its field), or undefined when the button is not gated or the
+     * named checkbox is not part of this form (the server refuses that case when it renders, so this is only a safe answer for a hand-made node).
+     */
+    private gateOf(buttonElement: ButtonFormElement | undefined): FormElement | undefined {
+        const field = buttonElement?.disabledUntilChecked;
+        return field ? this.props.node.elements.find((candidate) => candidate.type === FormCheckbox.TYPE && candidate.field === field) : undefined;
+    }
+
+    /** True when a button of this form names the given element (a checkbox) as its gate; the checkbox then gives its label an id the button's description points at. */
+    private isGateOfAnyButton(element: FormElement): boolean {
+        return !!element.field && this.props.node.elements.some((candidate) => candidate.type === "BUTTON" && candidate.button?.disabledUntilChecked === element.field);
+    }
+
     private handleInputChange(element: FormElement, value: string | string[], renderingSupport?: RenderingSupport) {
         const updateCounter = DataContextManager.updateFieldByContext(element.contextId, element.field, value, renderingSupport?.uiContextAccessor);
         this.setState({ updateCounter: updateCounter });
@@ -223,6 +245,7 @@ export class Form extends React.Component<Props, State> {
                             <FormCheckbox
                                 id={htmlId}
                                 element={element as FormCheckboxFormElement}
+                                labelId={this.isGateOfAnyButton(element) ? htmlId + FormCheckbox.GATE_LABEL_ID_SUFFIX : undefined}
                                 onUpdate={(element, value) => this.handleInputChange(element, value, renderingSupport)}
                                 updateCounter={this.state?.updateCounter}
                                 renderingSupport={renderingSupport}
@@ -248,6 +271,12 @@ export class Form extends React.Component<Props, State> {
                         const buttonSizeClassName = buttonElement.size ? " btn-" + buttonElement.size : "";
                         // In a button row the row decides the width (full on a phone, natural from md): a column span must not pin w-100.
                         const fullWidthClassName = element.colspan && !inButtonRow ? "w-100 " : "";
+                        // A gated button (withDisabledUntilChecked) is disabled, with the native attribute, until the checkbox it names is ticked: no round trip, and
+                        // Enter in a field cannot press it either (handleSubmit skips a disabled button). While it is disabled it is described by the checkbox's label,
+                        // so a screen reader announces why.
+                        const gate = this.gateOf(buttonElement);
+                        const gateOpen = !gate || DataContextManager.getFieldValue(gate.contextId, gate.field, renderingSupport?.uiContextAccessor) === "true";
+                        const gateDescription = gate && !gateOpen ? gate.field + FormCheckbox.GATE_LABEL_ID_SUFFIX : undefined;
                         return (
                             <>
                                 {/* Inline mode emits ONLY the control. Bootstrap flattens the corners of every
@@ -258,10 +287,10 @@ export class Form extends React.Component<Props, State> {
                                 <button
                                     id={htmlId}
                                     type="button"
-                                    disabled={element.disabled === true}
+                                    disabled={element.disabled === true || !gateOpen}
                                     aria-busy={this.isBusy() || undefined}
                                     className={fullWidthClassName + "mt-0 btn" + buttonVariantClassName + buttonSizeClassName}
-                                    aria-describedby={FormDescriptionHelper.determineAriaDescribedBy(htmlId, element.description, !inline, ValidationMessageHelper.determineValidationFeedbackJoinedHtmlIds(htmlId, uiContext, element.field))}
+                                    aria-describedby={joinTokens(FormDescriptionHelper.determineAriaDescribedBy(htmlId, element.description, !inline, ValidationMessageHelper.determineValidationFeedbackJoinedHtmlIds(htmlId, uiContext, element.field)), gateDescription)}
                                     onClick={this.trackBusyWhile(HandlerFactory.onClick(buttonElement.onClick as Handler, renderingSupport?.uiContextAccessor, renderingSupport?.nodeContextAccessor))}
                                 >
                                     {/* The spinner replaces nothing - it is added beside the label, so the button

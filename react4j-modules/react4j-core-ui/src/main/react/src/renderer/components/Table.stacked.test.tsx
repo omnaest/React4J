@@ -78,17 +78,42 @@ const TWO_COLUMNS = {
 };
 const tokens = (element: Element | null): string[] => (element?.getAttribute("class") ?? "").split(/\s+/).filter(Boolean).sort();
 
-test("below the breakpoint the complete markup is div[role=list] of listitem records, every field with its column title, in column order", () => {
+test("below the breakpoint the complete markup is div[role=list] of listitem records: the first column is the title line, the others are fields with a small muted title above the value", () => {
     mockMatchMedia(false);
     const container = draw({ ...TWO_COLUMNS, rows: [{ type: "ROW", cells: [text("a1"), text("a2")] }, { type: "ROW", cells: [text("b1"), text("b2")] }] });
     const record = (first: string, second: string) =>
-        '<div class="react4j-table-record border-bottom py-2 d-flex align-items-start gap-2" role="listitem">' +
-        '<dl class="row gx-2 mb-0 flex-grow-1">' +
-        '<dt class="col-5 text-body-secondary fw-normal">Name</dt><dd class="col-7 mb-1 text-break"><span>' + first + "</span></dd>" +
-        '<dt class="col-5 text-body-secondary fw-normal">State</dt><dd class="col-7 mb-1 text-break"><span>' + second + "</span></dd>" +
+        '<div class="react4j-table-record border-bottom py-2" role="listitem">' +
+        '<div class="react4j-table-record-head d-flex align-items-center gap-2"><div class="react4j-table-record-title flex-grow-1 text-break"><span>' + first + "</span></div></div>" +
+        '<dl class="row row-cols-2 gx-2 gy-1 mb-0 mt-1">' +
+        '<div class="col"><dt class="small lh-sm text-body-secondary fw-normal">State</dt><dd class="mb-0 lh-sm text-break"><span>' + second + "</span></dd></div>" +
         "</dl></div>";
     expect(innerHtml(container)).toBe('<div role="list">' + record("a1", "a2") + record("b1", "b2") + "</div>");
     expect(container.querySelector("table")).toBeNull();
+});
+
+test("a five-field record is a title line plus the other four fields in two columns: every column but the first has its title and its value once, in column order", () => {
+    mockMatchMedia(false);
+    const titles = ["Pump", "Location", "Status", "Flow", "Pressure"];
+    const container = draw({
+        columnTitles: titles.map((title) => ({ DEFAULT: title })),
+        options: OPTIONS,
+        rows: [{ type: "ROW", cells: ["Pump 3", "Hall 2", "Online", "4 m3/h", "2.1 bar"].map(text) }]
+    });
+    const record = container.querySelector("[role=listitem]")!;
+    expect(record.querySelector(".react4j-table-record-title")?.textContent).toBe("Pump 3");
+    expect(Array.from(record.querySelectorAll("dl > .col > dt")).map((dt) => dt.textContent)).toEqual(["Location", "Status", "Flow", "Pressure"]);
+    expect(Array.from(record.querySelectorAll("dl > .col > dd")).map((dd) => dd.textContent)).toEqual(["Hall 2", "Online", "4 m3/h", "2.1 bar"]);
+    expect(record.querySelector("dl")?.className).toContain("row-cols-2");
+    expect(record.querySelectorAll("dt")).toHaveLength(4);
+    // the first column's title is not drawn a second time: the title line IS that field
+    expect(Array.from(record.querySelectorAll("dt")).map((dt) => dt.textContent)).not.toContain("Pump");
+});
+
+test("a record whose table has one column is its title line alone, with an empty field list", () => {
+    mockMatchMedia(false);
+    const container = draw({ columnTitles: [{ DEFAULT: "Name" }], options: OPTIONS, rows: [{ type: "ROW", cells: [text("only")] }] });
+    expect(container.querySelector(".react4j-table-record-title")?.textContent).toBe("only");
+    expect(container.querySelectorAll("dt")).toHaveLength(0);
 });
 
 test("at and above the breakpoint it is exactly today's table, wrapped as before, and the stackedBelow option writes nothing of its own", () => {
@@ -139,21 +164,23 @@ test("crossing the breakpoint switches the form in both directions, one DOM at a
     expect(container.querySelector("[role=list]")).toBeNull();
 });
 
-test("a link cell stays a link button inside its dd, and the row menu sits in its own element after the fields", () => {
+test("a link cell is the title line and stays a link button, and the row menu sits in its own element beside it at the top right", () => {
     mockMatchMedia(false);
     const container = draw({
         ...TWO_COLUMNS,
         rowActionsLabel: { DEFAULT: "Actions" },
         rows: [{ type: "ROW", cells: [LINK_CELL, text("ok")], actions: ACTIONS("Actions for pump 3") }, { type: "ROW", cells: [text("x"), text("y")] }]
     });
-    const link = container.querySelector("dd button");
+    const link = container.querySelector(".react4j-table-record-title button");
     expect(link?.textContent).toBe("Pump 3");
     expect(tokens(link)).toEqual(expect.arrayContaining(["btn", "btn-link", "p-0", "border-0", "align-baseline", "text-start", "react4j-inline-link"]));
     const records = container.querySelectorAll("[role=listitem]");
     expect(records).toHaveLength(2);
-    const menuHolder = records[0].querySelector(":scope > div.flex-shrink-0");
+    const menuHolder = records[0].querySelector(":scope > .react4j-table-record-head > div.flex-shrink-0");
     expect(menuHolder?.querySelector("button.dropdown-toggle")).not.toBeNull();
-    expect(menuHolder?.previousElementSibling?.tagName).toBe("DL");
+    expect(menuHolder?.previousElementSibling?.className).toContain("react4j-table-record-title");
+    // the menu is NOT inside the field list, so the list holds fields only
+    expect(records[0].querySelector("dl button.dropdown-toggle")).toBeNull();
     expect(records[1].querySelector("button.dropdown-toggle")).toBeNull();
     expect(container.querySelector("th")).toBeNull();
 });

@@ -175,9 +175,12 @@ function useTableFormShows(breakpoint: string): boolean {
 }
 
 /**
- * A table that reflows (plan-372 K3d). ONE DOM at a time: the table at and above the breakpoint, below it `div[role=list]` with one `div[role=listitem]`
- * record per row, each holding a `dl.row` of `dt` (the column title) and `dd` (the cell) pairs in column order, so no field is dropped and no id or handler
- * exists twice. The row menu sits at the top right of its record; a selected row keeps `fw-semibold` and `aria-current` and gets the tint.
+ * A table that reflows (plan-372 K3d, reshaped by K9 fix round 1, plan-372 section 39). ONE DOM at a time: the table at and above the breakpoint, below it
+ * `div[role=list]` with one `div[role=listitem]` record per row. A record is built for a phone: its title line is the FIRST column's cell (the entry's name, a
+ * link when the cell is one, text-break so a long name wraps) with the row menu at the top right, and the remaining columns follow as `dl.row.row-cols-2`: per field a
+ * `div.col` holding the column title (`dt`, small and muted) above the cell (`dd`), two fields per line. No field is dropped (the first column's title is
+ * the one title not shown, because the title line IS that field) and no id or handler exists twice. A selected row keeps `fw-semibold` and `aria-current` and
+ * gets the tint.
  */
 function StackedTable(props: { node: TableNode; breakpoint: string }): JSX.Element {
     const tableForm = useTableFormShows(props.breakpoint);
@@ -191,19 +194,24 @@ function StackedTable(props: { node: TableNode; breakpoint: string }): JSX.Eleme
             {
                 node.rows.map((row, index) => (
                     <div key={index}
-                         className={"react4j-table-record border-bottom py-2 d-flex align-items-start gap-2" + (row.selected ? " bg-body-tertiary fw-semibold" : "")}
+                         className={"react4j-table-record border-bottom py-2" + (row.selected ? " bg-body-tertiary fw-semibold" : "")}
                          role="listitem" aria-current={row.selected ? "true" : undefined}>
-                        <dl className="row gx-2 mb-0 flex-grow-1">
-                            {
-                                row.cells.map((cell, cellIndex) => (
-                                    <React.Fragment key={cellIndex}>
-                                        <dt className="col-5 text-body-secondary fw-normal">{I18nRenderer.render(node.columnTitles[cellIndex])}</dt>
-                                        <dd className="col-7 mb-1 text-break"><SelectedRowContext.Provider value={!!row.selected}>{Renderer.render(cell.content)}</SelectedRowContext.Provider></dd>
-                                    </React.Fragment>
-                                ))
-                            }
-                        </dl>
-                        {row.actions ? <div className="flex-shrink-0">{Renderer.render(row.actions)}</div> : null}
+                        <SelectedRowContext.Provider value={!!row.selected}>
+                            <div className="react4j-table-record-head d-flex align-items-center gap-2">
+                                <div className="react4j-table-record-title flex-grow-1 text-break">{row.cells.length > 0 ? Renderer.render(row.cells[0].content) : null}</div>
+                                {row.actions ? <div className="flex-shrink-0">{Renderer.render(row.actions)}</div> : null}
+                            </div>
+                            <dl className="row row-cols-2 gx-2 gy-1 mb-0 mt-1">
+                                {
+                                    row.cells.slice(1).map((cell, offset) => (
+                                        <div className="col" key={offset + 1}>
+                                            <dt className="small lh-sm text-body-secondary fw-normal">{I18nRenderer.render(node.columnTitles[offset + 1])}</dt>
+                                            <dd className="mb-0 lh-sm text-break">{Renderer.render(cell.content)}</dd>
+                                        </div>
+                                    ))
+                                }
+                            </dl>
+                        </SelectedRowContext.Provider>
                     </div>
                 ))
             }

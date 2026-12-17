@@ -421,6 +421,16 @@ Failing any one makes it a cliff requiring an option evaluation (R15) before pro
   the control's `type` in the browser, never calls the server and never touches the value (see "Form button row and visibility toggle" in
   `react4j-core-ui/CLAUDE.md`). Renderer parity: `Form` has no static renderer, so no parity case applies.
 
+- `Form.ButtonFormElement.withDisabledUntilChecked(String)` and `(Document.Field)` (plan-372 section 39, K9 fix round 1, F1). Additive, no enum, no CSS vocabulary on the API (criteria 1, 3
+  and 4 hold trivially). The button stays disabled in the browser until the named checkbox of the SAME form is ticked, enabled as soon as it is ticked and disabled again when it is unticked,
+  with no round trip; the server side check of the acknowledgement in `onClick` stays as the second line (the gate is a convenience of the client, not a guarantee). Criterion 2b:
+  `FormButtonNode` gains `disabledUntilChecked` (a `String`, `@JsonInclude(NON_NULL)`, the field name, absent when the button never asked; `ButtonFormElementImplTest` pins the
+  absence and the presence by name and by `Field`). Criterion 2a: `Form` registers ONE render surface, the client `Form.tsx` (no static HTML renderer), and the markup of a form
+  that never asks is pinned byte for byte by `Form.gate.test.tsx` against a string captured from the HEAD `Form.tsx` and `FormCheckbox.tsx`. **A gate that names no checkbox of the
+  form throws `IllegalStateException` when the form renders** (`FormRendererImpl#requireTheGatingCheckboxes`, the `withVisibilityToggle` precedent: a call the framework cannot
+  honour is an error and not a button that never enables); a blank name or a null `Field` throws `IllegalArgumentException` where it is declared. Renderer parity: `Form` has no static
+  renderer, so no parity case applies and the parity golden is unchanged. Client side, accessibility and the browser guards: "Form button row and password visibility toggle" in
+  `react4j-core-ui/CLAUDE.md` and "Touch targets and the form gate" in `react4j-ui-test/CLAUDE.md`.
 - `Table.withDensity(Table.Density)`, `Table.withHover(boolean)`, `Table.withStriped(boolean)` and `Table.Row.withActions(String ariaLabel, Consumer<Dropdown> menu)`
   (plan-372 slice K2, kanban `bcd233e2`, section 29). All additive. **Criterion 2b:** `TableNode.OptionsNode` gains `density` (the enum name, absent for `REGULAR` and unset),
   `hover` and `striped` (`Boolean`, `@JsonInclude(NON_NULL)`, absent unless `true`); `TableNode` gains `rowActionsLabel` and `RowNode` gains `actions`, both NON_NULL and absent

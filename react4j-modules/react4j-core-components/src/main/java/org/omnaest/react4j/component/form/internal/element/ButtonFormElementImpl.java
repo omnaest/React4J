@@ -49,6 +49,7 @@ public class ButtonFormElementImpl extends AbstractFormElementImpl<ButtonFormEle
     private String           size     = Size.REGULAR.getIdentifier();
     private String           variant  = Variant.PRIMARY.getIdentifier();
     private ColumnSpan       columnSpan;
+    private String           disabledUntilChecked;
 
     public ButtonFormElementImpl(Function<Class<?>, String> identityProvider, LocalizedTextResolverService textResolver, Function<String, I18nText> i18nTextMapper, EventHandlerRegistry eventHandlerRegistry, Supplier<? extends DataContext> parentDataContext, int index)
     {
@@ -78,6 +79,7 @@ public class ButtonFormElementImpl extends AbstractFormElementImpl<ButtonFormEle
                                          .variant(this.variant)
                                          .onClick(onClick)
                                          .icon(this.icon != null ? this.icon.get() : null)
+                                         .disabledUntilChecked(this.disabledUntilChecked)
                                          .build())
                    .disabled(this.disabled)
                    .build();
@@ -129,6 +131,27 @@ public class ButtonFormElementImpl extends AbstractFormElementImpl<ButtonFormEle
     {
         this.document = document;
         return this;
+    }
+
+    @Override
+    public ButtonFormElement withDisabledUntilChecked(String checkboxField)
+    {
+        if (checkboxField == null || checkboxField.isBlank())
+        {
+            throw new IllegalArgumentException("withDisabledUntilChecked needs the field name of a checkbox of the same form, but got: " + checkboxField);
+        }
+        this.disabledUntilChecked = checkboxField;
+        return this;
+    }
+
+    @Override
+    public ButtonFormElement withDisabledUntilChecked(Field checkboxField)
+    {
+        if (checkboxField == null)
+        {
+            throw new IllegalArgumentException("withDisabledUntilChecked needs the field of a checkbox of the same form, but got null");
+        }
+        return this.withDisabledUntilChecked(checkboxField.getFieldName());
     }
 
     @Override

@@ -133,6 +133,30 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
     public static final String                 BUTTON_ROW_INVALID_TEXT        = "The password is wrong";
 
     /**
+     * Together with {@link #PROFILE}: serve {@link #controlsFixture} (plan-372 section 39, K9 fix round 1, F1): one control of every kind the 44px touch-target floor
+     * applies to (buttons, text, password and select inputs, the password toggle, checkbox and switch, a standalone dropdown, the row menu and name link of a stacked
+     * table) and a form whose "Delete record" button is gated by an acknowledgement checkbox ({@code TouchTargetChecks}, {@code FormGateChecks}).
+     */
+    public static final String                 CONTROLS_PROFILE               = "controlSizesFixture";
+    public static final String                 CONTROLS_PAGE_TITLE            = "Controls";
+    public static final String                 CONTROLS_NAME_LABEL            = "Name";
+    public static final String                 CONTROLS_SECRET_LABEL          = "Secret";
+    public static final String                 CONTROLS_CITY_LABEL            = "City";
+    public static final String                 CONTROLS_NEWS_LABEL            = "Send me the news";
+    public static final String                 CONTROLS_SWITCH_LABEL          = "Notifications";
+    public static final String                 CONTROLS_ACK_LABEL             = "I understand that the record cannot be restored";
+    public static final String                 CONTROLS_CANCEL                = "Cancel";
+    public static final String                 CONTROLS_PREVIEW               = "Preview";
+    public static final String                 CONTROLS_DELETE                = "Delete record";
+    public static final String                 CONTROLS_STANDALONE_BUTTON     = "Add pump";
+    public static final String                 CONTROLS_STANDALONE_DROPDOWN   = "More";
+    public static final String                 CONTROLS_NOT_ACKNOWLEDGED      = "Tick the box first";
+    public static final String                 CONTROLS_DELETED               = "The record was deleted";
+    public static final String                 CONTROLS_ACTIONS_LABEL         = "Actions for pump ";
+    public static final int                    CONTROLS_PUMP_COUNT            = 3;
+    public static final java.util.List<String> CONTROLS_TABLE_TITLES          = java.util.List.of("Pump", "Location", "Status", "Flow", "Pressure", "Last service");
+
+    /**
      * Together with {@link #PROFILE}: serve {@link #sharedContextFixture} (plan-372 e71534a5): four {@code Card>Form} pairs under one page. The first two (the
      * RecycleWater shape) have no context key, so they share the derived id {@code cardimpl.formimpl} and hold DISTINCT field keys; the last two call
      * {@code Form#withContextKey} and hold the SAME field name with different values.
@@ -243,6 +267,10 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
         else if (this.environment.acceptsProfiles(Profiles.of(TABLE_PROFILE)))
         {
             reactUI.addNewComponent(this::tableFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(CONTROLS_PROFILE)))
+        {
+            reactUI.addNewComponent(this::controlsFixture);
         }
         else if (this.environment.acceptsProfiles(Profiles.of(SHARED_CONTEXT_PROFILE)))
         {
@@ -511,6 +539,106 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
                                            messaging.addValidationMessage(password, Form.ValidationMessageType.INVALID, BUTTON_ROW_INVALID_TEXT);
                                            return data;
                                        }));
+    }
+
+    /**
+     * One control of every kind the 44px floor applies to, and the gated "Delete record" form (plan-372 section 39). The form: a text input, a password input with its
+     * visibility toggle, a select, a checkbox, a switch, the acknowledgement checkbox and a button row of Cancel (link variant), Preview (small, outline) and
+     * "Delete record", which is disabled until the acknowledgement is ticked. Its handler still checks the acknowledgement on the server (the second line): without
+     * the tick it answers with a validation message on the checkbox, with it the record is "deleted". Then a standalone button, a standalone dropdown and a
+     * stacked table whose name is a link and whose rows have a menu.
+     */
+    private Page controlsFixture(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle(CONTROLS_PAGE_TITLE)
+                      .addSection(section -> section.withTitle("Record")
+                                                    .addContent(factory.newForm()
+                                                                       .withButtonRow()
+                                                                       .withUIContext((form, uiContext, initialData) -> this.fillControlsForm(form, uiContext.getFirstDocument())))
+                                                    .addContent(factory.newButton()
+                                                                       .withName(CONTROLS_STANDALONE_BUTTON)
+                                                                       .withStyle(Button.Style.SECONDARY))
+                                                    .addContent(factory.newDropdown()
+                                                                       .withTitle(CONTROLS_STANDALONE_DROPDOWN)
+                                                                       .addItem(item -> item.withText("First item"))
+                                                                       .addItem(item -> item.withText("Second item"))))
+                      .addSection(section -> section.withTitle("Pumps")
+                                                    .addContent(this.controlsTable(factory)));
+    }
+
+    private void fillControlsForm(Form form, Document document)
+    {
+        Document.Field acknowledged = document.getField("ack");
+        form.addInputField(input -> input.attachToField(document.getField("name"))
+                                         .withLabel(CONTROLS_NAME_LABEL));
+        form.addInputField(input -> input.attachToField(document.getField("secret"))
+                                         .withLabel(CONTROLS_SECRET_LABEL)
+                                         .withType(Form.InputFormElement.InputType.PASSWORD)
+                                         .withVisibilityToggle());
+        form.addDropdown(dropdown -> dropdown.attachToField(document.getField("city"))
+                                             .withLabel(CONTROLS_CITY_LABEL)
+                                             .withOptions(options -> options.addOption("a", "Aachen")
+                                                                            .addOption("b", "Berlin")));
+        form.addCheckbox(checkbox -> checkbox.attachToField(document.getField("news"))
+                                             .withLabel(CONTROLS_NEWS_LABEL));
+        form.addCheckbox(checkbox -> checkbox.attachToField(document.getField("alerts"))
+                                             .withLabel(CONTROLS_SWITCH_LABEL)
+                                             .withType(Form.CheckboxFormElement.CheckboxType.SWITCH));
+        form.addCheckbox(checkbox -> checkbox.attachToField(acknowledged)
+                                             .withLabel(CONTROLS_ACK_LABEL));
+        form.addButton(button -> button.withText(CONTROLS_CANCEL)
+                                       .withVariant(Form.ButtonFormElement.Variant.LINK)
+                                       .onClick((data, context) -> data));
+        form.addButton(button -> button.withText(CONTROLS_PREVIEW)
+                                       .withVariant(Form.ButtonFormElement.Variant.SECONDARY)
+                                       .withSize(Form.ButtonFormElement.Size.SMALL)
+                                       .withOutline()
+                                       .onClick((data, context) -> data));
+        form.addButton(button -> button.withText(CONTROLS_DELETE)
+                                       .withVariant(Form.ButtonFormElement.Variant.DANGER)
+                                       .withDisabledUntilChecked(acknowledged)
+                                       .onClick((data, messaging, context) ->
+                                       {
+                                           boolean ticked = data.getFieldValue(acknowledged)
+                                                                .map(org.omnaest.react4j.domain.context.data.Value::asString)
+                                                                .map("true"::equals)
+                                                                .orElse(false);
+                                           messaging.addValidationMessage(acknowledged, ticked ? Form.ValidationMessageType.VALID : Form.ValidationMessageType.INVALID,
+                                                                          ticked ? CONTROLS_DELETED : CONTROLS_NOT_ACKNOWLEDGED);
+                                           return data;
+                                       }));
+    }
+
+    private org.omnaest.react4j.component.table.Table controlsTable(UIComponentFactory factory)
+    {
+        org.omnaest.react4j.component.table.Table pumps = factory.newTable()
+                                                                 .withColumnTitles(CONTROLS_TABLE_TITLES.toArray(String[]::new))
+                                                                 .withDensity(org.omnaest.react4j.component.table.Table.Density.COMPACT)
+                                                                 .withStackedBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD);
+        for (int number = 1; number <= CONTROLS_PUMP_COUNT; number++)
+        {
+            int pump = number;
+            pumps.addRow(row -> row.addCell(cell -> cell.withLink("Pump " + pump, () ->
+            {
+            }))
+                                   .addCellContent(f -> f.newText()
+                                                         .addText("Hall " + (1 + pump % 3)))
+                                   .addCellContent(f -> f.newText()
+                                                         .addText(pump == 3 ? "Needs attention" : "Online"))
+                                   .addCellContent(f -> f.newText()
+                                                         .addText((3 + pump % 4) + "." + pump + " m3/h"))
+                                   .addCellContent(f -> f.newText()
+                                                         .addText("2." + (pump % 10) + " bar"))
+                                   .addCellContent(f -> f.newText()
+                                                         .addText("" + pump + " November 2026"))
+                                   .withActions(CONTROLS_ACTIONS_LABEL + pump, menu -> menu.addItem(item -> item.withText(TABLE_MENU_ITEMS.get(0)))
+                                                                                           .addItem(item -> item.withText(TABLE_MENU_ITEMS.get(1)))
+                                                                                           .addDivider()
+                                                                                           .addItem(item -> item.withText(TABLE_MENU_ITEMS.get(2)))));
+        }
+        return pumps;
     }
 
     /**

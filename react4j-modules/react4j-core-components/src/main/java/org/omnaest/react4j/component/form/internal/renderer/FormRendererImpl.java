@@ -1,11 +1,15 @@
 package org.omnaest.react4j.component.form.internal.renderer;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.omnaest.react4j.component.form.internal.data.FormData;
 import org.omnaest.react4j.component.form.internal.renderer.node.FormNode;
+import org.omnaest.react4j.component.form.internal.renderer.node.element.FormElementNode;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.context.Context;
 import org.omnaest.react4j.domain.context.data.Data;
@@ -47,14 +51,41 @@ public class FormRendererImpl implements UIComponentRenderer
         {
             ((ServerHandler) onChange).setContextId(dataContext.getId(location));
         }
+        List<FormElementNode> elements = this.formData.getElements()
+                                                      .stream()
+                                                      .map(element -> element.render(renderingProcessor, location))
+                                                      .collect(Collectors.toList());
+        this.requireTheGatingCheckboxes(elements);
         return new FormNode().setResponsive(this.formData.isResponsive())
                              .setInlineControls(this.formData.isInlineControls())
                              .setButtonRow(this.formData.isButtonRow() ? Boolean.TRUE : null)
-                             .setElements(this.formData.getElements()
-                                                       .stream()
-                                                       .map(element -> element.render(renderingProcessor, location))
-                                                       .collect(Collectors.toList()))
+                             .setElements(elements)
                              .setOnChange(onChange);
+    }
+
+    /**
+     * A button gated by {@code withDisabledUntilChecked} must name a checkbox of this same form: a call the framework cannot honour is an error and not a silent no-op
+     * (the {@code withVisibilityToggle} precedent), and a button waiting for a box that does not exist would never be enabled.
+     */
+    private void requireTheGatingCheckboxes(List<FormElementNode> elements)
+    {
+        Set<String> checkboxFields = elements.stream()
+                                             .filter(element -> "FORMCHECKBOX".equals(element.getType()))
+                                             .map(FormElementNode::getField)
+                                             .filter(Objects::nonNull)
+                                             .collect(Collectors.toSet());
+        elements.stream()
+                .filter(element -> element.getButton() != null && element.getButton()
+                                                                         .getDisabledUntilChecked() != null)
+                .map(element -> element.getButton()
+                                       .getDisabledUntilChecked())
+                .filter(field -> !checkboxFields.contains(field))
+                .findFirst()
+                .ifPresent(field ->
+                {
+                    throw new IllegalStateException("Form.ButtonFormElement.withDisabledUntilChecked(\"" + field + "\") needs a checkbox of the same form on that field "
+                                                    + "(addCheckbox with attachToField), but the form holds checkboxes on " + checkboxFields);
+                });
     }
 
     /**

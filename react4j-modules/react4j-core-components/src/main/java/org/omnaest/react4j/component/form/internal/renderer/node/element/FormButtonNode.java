@@ -33,4 +33,9 @@ public class FormButtonNode
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String        icon;
 
+    /** The field of the checkbox of the same form that keeps this button disabled until it is ticked (withDisabledUntilChecked); absent from the JSON when the button never asked. */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String        disabledUntilChecked;
+
 }
