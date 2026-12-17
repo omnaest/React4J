@@ -1,0 +1,10 @@
+{
+  "screen" : "org.omnaest.react4j.jlite.jkq.VaultSetupScreen",
+  "width" : 1280,
+  "height" : 900,
+  "colorScheme" : "light",
+  "axeVersion" : "4.7.0",
+  "rulesPassed" : 32,
+  "violationCount" : 0,
+  "violations" : [ ]
+}

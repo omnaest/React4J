@@ -79,9 +79,9 @@ photographed identically. The harness holds no screen design: nothing but a triv
 - **`JLiteScreenshotIT`** (package `browser.jlite`, tag `browser`) is skipped unless `-Djlite.screens=a.b.C,d.e.F` is given. Per class it starts the
   application in the test JVM under `jlite` (`JLiteApplication`, port 0, test classes kept out of the component scan), waits with
   `BrowserSettleUtils.waitForIdle`, and writes the viewport (not the full page: the application scrolls inside) at 1280x900 and 400x900, light, to
-  `React4J/docs/<folder>/<last package segment>-desktop.png` and `-phone.png`, where `<folder>` is the system property `-Djlite.outputDir=<one folder name>` and
+  `React4J/docs/<folder>/<last package segment>-desktop.png` and `-phone.png`, where `<folder>` is the system property `-Djlite.outputDir=<folder name>` (see "Folder" below) and
   `jlite` when it is not given (so the baseline of the first trial in `docs/jlite` is not overwritten by a later trial that names its own, such as `k9`;
-  `JLiteScreenshotIT.outputDirectory` rejects anything that is not one plain folder name, and `JLiteScreenshotNamingTest` pins both). A screen that fails to
+  `JLiteScreenshotIT.outputDirectory` rejects anything that is not a plain folder name, and `JLiteScreenshotNamingTest` pins both). A screen that fails to
   load fails the test (the harness error page is detected); the hidden vertical overflow in pixels is printed per capture. **Axe (K9-H):** after each photograph, on the same
   settled page, `JLiteAxe` runs axe-core the way the template checks do (the library from the core-ui `node_modules`, `axe.run(document)`, default rules) and writes every
   violation of every impact (id, impact, number of nodes, target of the first node) to `<name>-desktop-axe.json` and `<name>-phone-axe.json` beside the PNGs, and prints one
@@ -89,6 +89,49 @@ photographed identically. The harness holds no screen design: nothing but a triv
   does (`JLiteAxeTest` pins the parsing, JSON and summary, `JLiteProviderIT#testAxeRunsOnTheServedScreen...` the real run, including that it reports a missing title). Run:
   `mvn -o verify "-DexcludedGroups=" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dit.test=JLiteScreenshotIT" "-Djlite.screens=<fqcns>" ["-Djlite.outputDir=k9"]`.
   `org.omnaest.react4j.jlite.sample.SampleScreen` (test sources) is the trivial self-test page.
+  **Folder (K9-O):** `-Djlite.outputDir` may now be several plain folder names separated by `/` (`k9o/calibration`), still never `..`, a dot segment, a backslash or an absolute path.
+  **Full length (K9-O):** `-Djlite.fullLength=true` additionally writes `<code>-desktop-full.png` (1280 wide) and `<code>-phone-full.png` (400 wide), light, default preset, the whole
+  content: the application scrolls inside the page, so a full-page screenshot is not enough; the viewport grows by the hidden vertical overflow (`OVERFLOW_JS`, measured again after
+  every step, at most 8 steps and 16000px) until it is 0, and the capture asserts it is 0 at capture time. It runs after, and on a page of its own beside, the viewport captures,
+  which are written exactly as before (the option does not touch them).
+
+## Rubric checks and judge packs (plan-372 slice K9-O, kanban 7b80a925)
+
+Objective, browser-run measures of a J-lite screen, so screens built by different agents can be compared without a human, plus the folders for a blind judge panel. Package
+`browser.jlite`, all test sources. The twelve checks (C1-C12, thresholds the user's, their operationalisation plan-372 section 37 and renegotiable) are **`JLiteRubricChecks`**
+(Java: installs the script, does the clicking of C5 and C6, applies the brief and the width, runs C12 through `JLiteAxe`) over the in-page script
+`src/test/resources/jlite/rubric-checks.js` (`window.JLiteRubric`: every function answers `{result, evidence, data}`, result PASS / FAIL / N_A / MEASURED; the evidence names
+selectors, text snippets and numbers).
+
+- **The checks.** C1 text at least 8px off the edge of every framed container (border on two sides or a differing background, 2000 px2 or more; what a scroll box clips is not
+  counted); C2 no two leaf boxes (text runs, buttons, inputs, images, icons) intersect by more than 1px unless one contains the other; C3 at 400 no sideways scroll, nothing past the
+  right edge, no ellipsis or clipped text, a scrolling `.table-responsive` fails and is named (**deviation:** an element that does not scroll or clip counts only when something it
+  paints, text or a control or a border or a background, reaches past its padding box; the literal `scrollWidth <= clientWidth` flagged Bootstrap's negative row gutters on a
+  screen with no visible overflow); C4 at 400 every link, button, input, select, textarea and `[role=button]` is 44x44 (a checkbox or radio with its label); C5 the irreversible
+  action needs a confirmation (setup: both password fields filled with a synthetic value, nothing ticked, the primary action pressed; master-detail and dashboard: a delete or
+  remove control, found in a row menu if need be); C6 the entry names are links or buttons and the first one changes an area outside the list (the second one when the first is
+  already shown there); C7 columns and fields shown (measurement, `MEASURED`, never scored); C8 a summary precedes the first table or list (an integer equal to the number of entries
+  or to a status count, or `Section` role SUMMARY / `StatTile` markup); C9 exactly one filled primary button; C10 the key warning container's first sentence is bold (weight 600+);
+  C11 headings never skip a level on descent, are never drawn larger than a higher level, frames nest at most 3 deep; C12 axe finds nothing. C3 and C4 apply at 400 only.
+- **Absence needs evidence.** C5, C8 and C10 pass only with the thing found; finding nothing is FAIL or N_A with the reason. The **brief** is the simple class name
+  (`VaultSetupScreen` setup, `PartnerManagementScreen` master-detail, `PumpDashboardScreen` dashboard); any other name makes the brief-specific checks N_A with that reason.
+- **`JLiteRubricChecksIT`** (tag `browser`, skipped unless `-Djlite.screens` is given) runs every named screen in MODERN and TABLER, light and dark, at 1280x900 and 400x900, one
+  application per combination (`JLiteApplication.start(screen, JLiteLook)`: the template ITs' theme profiles `theme-dark`, `theme-tabler`, `theme-tabler-dark` with their test
+  configuration classes handed over explicitly, because the scan filter keeps test classes out; the root is kept, `ui.cache.duration=86400`) and one more for C6, which selects an entry.
+  It asserts the served colour mode and theme sheet before measuring. It writes `<code>-checks.json` to `docs/<outputDir>` (default `jlite-checks`, never the first trial's folder)
+  and prints one `JLITE-CHECKS` line per screen. A check that FAILs is a measurement and does not fail the test; a screen that cannot be served or a look that was not applied does.
+  A check passes for a screen only if it passes in every combination it applies to; the program score is passed over applicable (C7 excluded); `JLiteRubricReport` does the adding.
+  Run: `mvn -o verify "-DexcludedGroups=" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dit.test=JLiteRubricChecksIT,JLiteScreenshotIT" "-Djlite.screens=<fqcns>" "-Djlite.fullLength=true" "-Djlite.outputDir=k9o/calibration"`.
+- **Controls.** `JLiteRubricControlsIT` (no property needed) holds a negative and a positive control for every check on synthetic pages (`setContent`, the interactive C5 and C6 with
+  scripts of their own), and an N_A control where a check can find nothing; `JLiteRubricReportTest` pins the aggregation, the JSON and the briefs, `JLiteScreenshotNamingTest` the
+  nested folder names.
+- **`jlite/New-JLiteJudgePack.ps1`** builds the blind folders: `-CaptureFolder`, `-Full` (or `-Suffix '-full'`; none for the viewport captures of `docs/jlite`), `-Pairs 'id=codeA,codeB;...'`,
+  `-Singles code,code`, `-JudgeCount`, `-Seed`, `-OutputRoot` (must be under `%TEMP%`, `-Force` rebuilds). Per judge folder only `pair-<id>-X|Y-desktop|phone.png` and
+  `single-<n>-desktop|phone.png`; X/Y per judge and pair and the numbering of the singles are drawn at random (own 32-bit generator, so a seed gives the same draws on every runtime);
+  ONE `manifest.json` beside the judge folders maps judge, pair, X/Y and single number to the codes. It refuses a capture or a copied image that carries a text, EXIF or other
+  metadata chunk. `JLiteJudgePackScriptTest` runs it for real (content, manifest truth, determinism, refusals; Windows PowerShell only).
+- **A spotless note.** `mvn spotless:apply` on this module reformats about 40 files that origin/master carries unformatted (other slices' tests and the trial screens): run it, then revert
+  the files that are not yours, or scope it with `-DspotlessFiles=<regex>`.
 
 ## Section walking skeleton and fixture (plan-372 slice K10a, kanban 0cb23ff2)
 

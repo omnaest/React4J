@@ -80,9 +80,31 @@ public class JLiteScreenshotNamingTest
     @Test
     public void testAFolderNameThatIsAPathCannotLeaveDocs()
     {
-        for (String escaping : new String[] {"..", ".", "../k9", "k9/../..", "a/b", "a\\b", "C:\\temp", "/abs", "-flag", "bad name"})
+        for (String escaping : new String[] {"..", ".", "../k9", "k9/../..", "k9o/../x", "k9o/./x", "a//b", "a/", "a\\b", "C:\\temp", "/abs", "-flag", "bad name", "k9/.hidden"})
         {
             assertThrows(IllegalArgumentException.class, () -> JLiteScreenshotIT.outputDirectory(escaping), escaping);
         }
+    }
+
+    /**
+     * Plan-372 K9-O: the calibration and the K9 captures go to {@code docs/k9o/calibration} and {@code docs/k9o/k9}, so a name may have several segments, each
+     * a plain folder name
+     */
+    @Test
+    public void testAFolderNameMayHaveSeveralPlainSegmentsAndStillStaysBelowDocs()
+    {
+        Path docs = JLiteScreenshotIT.outputDirectory(null)
+                                     .getParent()
+                                     .toAbsolutePath()
+                                     .normalize();
+
+        Path calibration = JLiteScreenshotIT.outputDirectory("k9o/calibration")
+                                            .toAbsolutePath()
+                                            .normalize();
+
+        assertEquals(docs.resolve("k9o")
+                         .resolve("calibration"),
+                     calibration);
+        assertTrue(calibration.startsWith(docs), calibration + " is not below " + docs);
     }
 }

@@ -49,6 +49,9 @@ import com.microsoft.playwright.options.ScreenshotCaret;
  * {@code JLITE-AXE} summary line per capture. Violations are measurements and never fail the test; an axe that could not run, or returned no result object,
  * does.
  * <p>
+ * Plan-372 K9-O: with {@code -D}{@value #FULL_LENGTH_PROPERTY}{@code =true} it also writes {@code <name>-desktop-full.png} and {@code <name>-phone-full.png}, the
+ * whole content of the screen (see {@link #captureFullLength}); the viewport captures above are written exactly as before.
+ * <p>
  * Without the property the test is skipped, so the normal suite is unaffected. Run it with, for example,
  * {@code mvn -o verify "-DexcludedGroups=" "-Dit.test=JLiteScreenshotIT" "-Djlite.screens=org.omnaest.react4j.jlite.abc.SetupScreen,org.omnaest.react4j.jlite.xyz.ListScreen"}.
  * The classes are loaded by name, so they may live in {@code src/test/java} as well as in {@code src/main/java}.
@@ -68,6 +71,14 @@ public class JLiteScreenshotIT
     static final String         SCREENS_PROPERTY          = "jlite.screens";
     static final String         OUTPUT_DIRECTORY_PROPERTY = "jlite.outputDir";
     static final String         DEFAULT_OUTPUT_FOLDER     = "jlite";
+
+    /**
+     * Plan-372 K9-O: {@code -Djlite.fullLength=true} additionally writes {@code <name>-desktop-full.png} (1280 wide) and {@code <name>-phone-full.png} (400
+     * wide), the whole content of the screen. Without it the output is what it was before.
+     */
+    static final String         FULL_LENGTH_PROPERTY      = "jlite.fullLength";
+    static final int            FULL_LENGTH_MAX_STEPS     = 8;
+    static final int            FULL_LENGTH_MAX_HEIGHT    = 16000;
 
     static final int            HEIGHT                    = 900;
     static final int            DESKTOP_WIDTH             = 1280;
@@ -132,17 +143,18 @@ public class JLiteScreenshotIT
      * name is the default, {@value #DEFAULT_OUTPUT_FOLDER}, so the baseline of the first trial is not touched by a run that names no other folder.
      *
      * @param folder
-     *            the value of {@value #OUTPUT_DIRECTORY_PROPERTY}: one plain folder name (letters, digits, dot, dash, underscore, starting with a letter or
-     *            digit), never a path
+     *            the value of {@value #OUTPUT_DIRECTORY_PROPERTY}: a plain folder name (letters, digits, dot, dash, underscore, starting with a letter or
+     *            digit), or several of them separated by {@code /} (plan-372 K9-O: {@code k9o/calibration}); never an absolute path, a backslash, or a
+     *            segment that starts with a dot
      * @throws IllegalArgumentException
      *             if the folder name is not such a name, so that a run cannot write outside {@code docs}
      */
     static Path outputDirectory(String folder)
     {
         String name = folder == null || folder.isBlank() ? DEFAULT_OUTPUT_FOLDER : folder.trim();
-        if (!name.matches("[A-Za-z0-9][A-Za-z0-9._-]*"))
+        if (!name.matches("[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*"))
         {
-            throw new IllegalArgumentException(OUTPUT_DIRECTORY_PROPERTY + " must be one folder name below docs (letters, digits, '.', '-', '_'), not '" + folder + "'");
+            throw new IllegalArgumentException(OUTPUT_DIRECTORY_PROPERTY + " must be a folder name below docs (letters, digits, '.', '-', '_', several separated by '/'), not '" + folder + "'");
         }
         return DOCS_DIRECTORY.resolve(name);
     }
@@ -158,7 +170,72 @@ public class JLiteScreenshotIT
         {
             this.capture(browser, application.baseUrl(), screenClassName, DESKTOP_WIDTH, outputDirectory, baseName + "-desktop");
             this.capture(browser, application.baseUrl(), screenClassName, PHONE_WIDTH, outputDirectory, baseName + "-phone");
+            if (Boolean.parseBoolean(System.getProperty(FULL_LENGTH_PROPERTY)))
+            {
+                this.captureFullLength(browser, application.baseUrl(), screenClassName, DESKTOP_WIDTH, outputDirectory, baseName + "-desktop-full");
+                this.captureFullLength(browser, application.baseUrl(), screenClassName, PHONE_WIDTH, outputDirectory, baseName + "-phone-full");
+            }
         }
+    }
+
+    /**
+     * Plan-372 K9-O: the whole content of the screen in one image, light colour mode, default preset. The application scrolls inside the page, so a full-page
+     * screenshot would show the viewport only; instead the viewport grows by the vertical overflow that is hidden, until nothing is hidden any more
+     * (the content may react to the height it is given, so it is measured again after every step). The image is the viewport at that point, and the capture
+     * is valid only because the hidden vertical overflow is then 0, which is asserted. Nothing on the page is changed, only the size of the window.
+     */
+    private void captureFullLength(Browser browser, String baseUrl, String screenClassName, int width, Path outputDirectory, String stem) throws IOException
+    {
+        String fileName = stem + ".png";
+        try (BrowserContext context = browser.newContext(new Browser.NewContextOptions().setViewportSize(width, HEIGHT)
+                                                                                        .setDeviceScaleFactor(1)
+                                                                                        .setColorScheme(ColorScheme.LIGHT)))
+        {
+            Page page = context.newPage();
+            page.navigate(baseUrl + "/");
+            page.waitForSelector(".App");
+            BrowserSettleUtils.waitForIdle(page);
+            page.evaluate("document.fonts.ready.then(() => true)");
+            BrowserSettleUtils.waitForNoRunningAnimations(page);
+            assertEquals(0, page.getByText(JLiteUI.ERROR_TITLE)
+                                .count(),
+                         "the harness shows its error page instead of " + screenClassName + ": " + page.locator("body")
+                                                                                                       .innerText());
+
+            int height = HEIGHT;
+            int hidden = hiddenVerticalOverflow(page);
+            for (int step = 0; hidden > 0 && step < FULL_LENGTH_MAX_STEPS; step++)
+            {
+                height += hidden;
+                assertTrue(height <= FULL_LENGTH_MAX_HEIGHT, fileName + " would be " + height + "px high, over the limit of " + FULL_LENGTH_MAX_HEIGHT + "px");
+                page.setViewportSize(width, height);
+                BrowserSettleUtils.waitForIdle(page);
+                BrowserSettleUtils.waitForNoRunningAnimations(page);
+                hidden = hiddenVerticalOverflow(page);
+            }
+            assertEquals(0, hidden, fileName + ": the viewport of " + width + "x" + height + " still hides vertical overflow, so the capture would not show the whole screen");
+
+            byte[] png = page.screenshot(new Page.ScreenshotOptions().setFullPage(false)
+                                                                     .setAnimations(ScreenshotAnimations.DISABLED)
+                                                                     .setCaret(ScreenshotCaret.HIDE));
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
+            assertEquals(width, image.getWidth(), fileName + " width");
+            assertEquals(height, image.getHeight(), fileName + " height");
+            assertEquals(0, hiddenVerticalOverflow(page), fileName + ": hidden vertical overflow at capture time");
+
+            Path target = outputDirectory.resolve(fileName)
+                                         .normalize();
+            Files.createDirectories(target.getParent());
+            Files.write(target, png);
+            System.out.println("JLITE-FULL " + screenClassName + " -> " + target.toAbsolutePath()
+                                                                                .normalize()
+                               + " (" + width + "x" + height + ", hidden vertical overflow at capture time: " + hiddenVerticalOverflow(page) + " px)");
+        }
+    }
+
+    private static int hiddenVerticalOverflow(Page page)
+    {
+        return ((Number) ((List<?>) page.evaluate(OVERFLOW_JS)).get(0)).intValue();
     }
 
     /**

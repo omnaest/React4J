@@ -21,6 +21,11 @@ import org.springframework.core.type.classreading.MetadataReaderFactory;
  */
 final class JLiteApplication implements AutoCloseable
 {
+    /**
+     * The property that keeps the served root, the value of the template ITs' {@code TemplateScreenChecks.ROOT_KEPT_PROPERTY}
+     */
+    static final String                          ROOT_KEPT_PROPERTY = "ui.cache.duration=86400";
+
     private final ConfigurableApplicationContext context;
 
     private JLiteApplication(ConfigurableApplicationContext context)
@@ -40,6 +45,20 @@ final class JLiteApplication implements AutoCloseable
     }
 
     /**
+     * The application in one of the four looks (plan-372 K9-O) and with the served root kept: {@code ui.cache.duration} is set to a day, because the served root
+     * is a cache element that the server builds again after 10 seconds by default, which re-runs the screen's {@code apply} and resets the state a check holds
+     * across seconds (the template ITs do the same, see {@code TemplateScreenChecks.ROOT_KEPT_PROPERTY}). {@link #start(String)} is unchanged and stays what
+     * the screenshot test uses.
+     */
+    static JLiteApplication start(String screenClassName, JLiteLook look)
+    {
+        String profiles = look.profile() == null ? JLiteUI.PROFILE : JLiteUI.PROFILE + "," + look.profile();
+        String[] arguments = {"--spring.profiles.active=" + profiles, "--server.port=0", "--" + JLiteUI.SCREEN_PROPERTY + "=" + screenClassName,
+                "--" + ROOT_KEPT_PROPERTY};
+        return look.configuration() == null ? run(arguments) : run(arguments, look.configuration());
+    }
+
+    /**
      * The same application under other Spring profiles than {@value JLiteUI#PROFILE}, for the checks of what the other providers serve (plan-372 K9-H: that
      * the neutral title of the J-lite harness stays with it)
      *
@@ -51,12 +70,20 @@ final class JLiteApplication implements AutoCloseable
         return run(profile == null ? new String[] {"--server.port=0"} : new String[] {"--spring.profiles.active=" + profile, "--server.port=0"});
     }
 
-    private static JLiteApplication run(String[] arguments)
+    /**
+     * @param extraSources
+     *            classes registered explicitly, which the filter of the component scan does not touch (the test-only theme configurations)
+     */
+    private static JLiteApplication run(String[] arguments, Class<?>... extraSources)
     {
-        return new JLiteApplication(new SpringApplicationBuilder(MockApplication.class).initializers(applicationContext -> applicationContext.getBeanFactory()
-                                                                                                                                             .registerSingleton("jliteTestClassesExcludeFilter",
-                                                                                                                                                                new TestClassesExcludeFilter()))
-                                                                                       .run(arguments));
+        SpringApplicationBuilder builder = new SpringApplicationBuilder(MockApplication.class).initializers(applicationContext -> applicationContext.getBeanFactory()
+                                                                                                                                                    .registerSingleton("jliteTestClassesExcludeFilter",
+                                                                                                                                                                       new TestClassesExcludeFilter()));
+        if (extraSources.length > 0)
+        {
+            builder.sources(extraSources);
+        }
+        return new JLiteApplication(builder.run(arguments));
     }
 
     String baseUrl()
