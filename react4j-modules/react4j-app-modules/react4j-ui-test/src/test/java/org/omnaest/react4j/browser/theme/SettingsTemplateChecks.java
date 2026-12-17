@@ -272,33 +272,146 @@ abstract class SettingsTemplateChecks extends TemplateScreenChecks
         assertEquals(List.of(), failures);
     }
 
-    // ---- the acknowledged setting: refusal first
+    // ---- the acknowledged setting: a warning before the form, a gate in the browser, the refusal on the server
 
+    /**
+     * The group states its consequence and starts unticked. Plan-372 section 39 (F2b): the bold lead and its position before the form are checked by
+     * {@link #testAWarningSectionWithABoldLeadOpensTheDeleteAccountGroupBeforeItsFormAtBothWidths}, and the refusal of an unticked event, which the click of an
+     * enabled button used to show here, is now proven on the wire by {@link #testAnEventSentWithTheGateBypassedIsRefusedByTheServerAndTheAccountStays} (the gate
+     * keeps a browser from pressing the button at all).
+     */
     @Test
-    public void testDeleteAccountNamesTheConsequenceWithABoldLeadAndStartsUntickedAndRefusesUntilTheBoxIsTicked()
+    public void testDeleteAccountNamesTheConsequenceAndStartsUnticked()
     {
         this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
         Locator section = this.section(SettingsTemplate.DELETE_TITLE);
         assertTrue(section.innerText()
-                          .contains(SettingsTemplate.DELETE_LEAD + SettingsTemplate.DELETE_CONSEQUENCE),
+                          .contains(SettingsTemplate.DELETE_LEAD),
+                   "the lead sentence is stated: " + section.innerText());
+        assertTrue(section.innerText()
+                          .contains(SettingsTemplate.DELETE_CONSEQUENCE.trim()),
                    "the consequence is stated: " + section.innerText());
-        @SuppressWarnings("unchecked")
-        Map<String, Object> lead = (Map<String, Object>) section.evaluate("s => { const strong = Array.from(s.querySelectorAll('strong, b')).find(e => e.textContent.trim() === '"
-                                                                          + SettingsTemplate.DELETE_LEAD + "'); return strong ? { found: true,"
-                                                                          + " weight: parseInt(getComputedStyle(strong).fontWeight, 10) } : { found: false }; }");
-        assertTrue(Boolean.TRUE.equals(lead.get("found")) && ((Number) lead.get("weight")).intValue() >= TableChecks.MIN_SELECTED_WEIGHT, "the bold lead: " + lead);
         assertFalse(this.field(SettingsTemplate.ACKNOWLEDGEMENT_LABEL)
                         .isChecked(),
                     "the acknowledgement starts unticked");
+        assertEquals(GROUPS.size(), this.page.locator("main form")
+                                             .count());
+        assertEquals(0, this.page.getByText(SettingsTemplate.DELETED_TITLE)
+                                 .count());
+    }
 
+    /**
+     * Plan-372 section 39 (K9 fix round 1, F2b): the Delete account group is one group of a larger page, so a WARNING section opens it, before its form: bold
+     * lead sentence, then the consequence, then the acknowledgement and the button. Only that group has one. Red first: the group opened with a paragraph with
+     * a bold run and had no WARNING section.
+     */
+    @Test
+    public void testAWarningSectionWithABoldLeadOpensTheDeleteAccountGroupBeforeItsFormAtBothWidths()
+    {
+        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        {
+            this.openAt(width, VIEWPORT_HEIGHT);
+            Locator group = this.section(SettingsTemplate.DELETE_TITLE);
+
+            assertEquals(List.of(), WarningBeforeFormProbe.violations(group, SettingsTemplate.DELETE_LEAD), "at width " + width);
+            assertEquals(1, this.page.locator("main [data-role='warning']")
+                                     .count(),
+                         "only the irreversible group has a warning (" + width + ")");
+            assertTrue(group.locator("[data-role='warning']")
+                            .innerText()
+                            .contains(SettingsTemplate.DELETE_CONSEQUENCE.trim()),
+                       "the warning holds the consequence (" + width + ")");
+            double headingBottom = ((Number) group.getByRole(AriaRole.HEADING, new Locator.GetByRoleOptions().setName(SettingsTemplate.DELETE_TITLE)
+                                                                                                             .setExact(true))
+                                                  .evaluate("e => e.getBoundingClientRect().bottom")).doubleValue();
+            double warningTop = ((Number) group.locator("[data-role='warning']")
+                                               .evaluate("e => e.getBoundingClientRect().top")).doubleValue();
+            assertTrue(headingBottom <= warningTop, "the group's own heading stays above its warning (" + width + "): " + headingBottom + " against " + warningTop);
+        }
+    }
+
+    /**
+     * The probe of the test above, on synthetic pages (testing P13)
+     */
+    @Test
+    public void testTheWarningProbeReportsAWarningAfterTheFormAMissingOneAPlainLeadAndAControlBeforeIt()
+    {
+        WarningBeforeFormProbe.assertTheProbeCanFail(this.page);
+    }
+
+    /**
+     * Plan-372 section 39 (K9 fix round 1, F2b), the gate: the DANGER "Delete account" is disabled until the acknowledgement is ticked, enabled as soon as it
+     * is, disabled again when it is unticked, at both widths, and a click on the disabled button sends no event. Red first: without
+     * {@code withDisabledUntilChecked} the button was enabled on the unticked page.
+     */
+    @Test
+    public void testDeleteAccountIsDisabledUntilTheAcknowledgementIsTickedAndEnabledOnTickAtBothWidths()
+    {
+        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        {
+            this.openAt(width, VIEWPORT_HEIGHT);
+            List<String> events = AcknowledgementWire.recordEventBodies(this.page);
+            Locator button = this.byRoleName(AriaRole.BUTTON, SettingsTemplate.DELETE_LABEL);
+
+            assertTrue(button.isDisabled(), "unticked: the button is disabled (" + width + ")");
+            assertEquals(Boolean.TRUE, button.evaluate("b => b.disabled"), "the native disabled attribute is set (" + width + ")");
+            button.click(new Locator.ClickOptions().setForce(true)
+                                                   .setTimeout(2000));
+            this.page.waitForFunction(SETTLED_JS);
+            assertEquals(List.of(), events, "a click on the disabled button sends no event (" + width + ")");
+            assertEquals(0, this.page.getByText(SettingsTemplate.ACKNOWLEDGEMENT_NEEDED, new Page.GetByTextOptions().setExact(true))
+                                     .count(),
+                         "the disabled button cannot even produce the refusal (" + width + ")");
+
+            this.field(SettingsTemplate.ACKNOWLEDGEMENT_LABEL)
+                .check();
+            assertTrue(button.isEnabled(), "ticked: the button is enabled (" + width + ")");
+
+            this.field(SettingsTemplate.ACKNOWLEDGEMENT_LABEL)
+                .uncheck();
+            assertTrue(button.isDisabled(), "unticked again: the button is disabled again (" + width + ")");
+        }
+    }
+
+    /**
+     * The second line of defence stays: the server's own check. The page cannot press a disabled button, so the event of a legitimate click (box ticked) is
+     * captured and kept from the server (the request is aborted, so that nothing is deleted by it), the acknowledgement of it is set to false and the event is
+     * replayed on the wire. The server answers it with the message on the checkbox and removes nothing.
+     */
+    @Test
+    public void testAnEventSentWithTheGateBypassedIsRefusedByTheServerAndTheAccountStays() throws Exception
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.field(SettingsTemplate.ACKNOWLEDGEMENT_LABEL)
+            .check();
+        this.page.waitForFunction(SETTLED_JS);
+
+        List<String> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
+        this.page.route("**/ui/event", route ->
+        {
+            if (route.request()
+                     .postData() != null)
+            {
+                bodies.add(route.request()
+                                .postData());
+            }
+            route.abort();
+        });
         this.byRoleName(AriaRole.BUTTON, SettingsTemplate.DELETE_LABEL)
             .click();
-        section.getByText(SettingsTemplate.ACKNOWLEDGEMENT_NEEDED)
-               .waitFor(new Locator.WaitForOptions().setTimeout(10000));
-        this.page.waitForFunction(SETTLED_JS);
+        this.page.waitForCondition(() -> !bodies.isEmpty());
+        this.page.unroute("**/ui/event");
+        assertEquals(1, bodies.size(), "the legitimate click sent one event: " + bodies);
+
+        AcknowledgementWire.Unticked bypass = AcknowledgementWire.untick(bodies.get(0), "acknowledged");
+        assertTrue(bypass.changed > 0, "the captured event carries the acknowledgement, so it can be replayed unticked: " + bodies.get(0));
+        String refusal = AcknowledgementWire.replay(this.page, this.baseUrl(), bypass.body);
+        assertTrue(refusal.contains(SettingsTemplate.ACKNOWLEDGEMENT_NEEDED), "the bypassed event is refused by the server: " + refusal);
+
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
         assertEquals(GROUPS.size(), this.page.locator("main form")
                                              .count(),
-                     "the unticked click removes nothing");
+                     "the bypassed event removed nothing");
         assertEquals(0, this.page.getByText(SettingsTemplate.DELETED_TITLE)
                                  .count());
     }

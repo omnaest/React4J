@@ -17,6 +17,7 @@ package org.omnaest.react4j.template;
 
 import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.page.Page;
+import org.omnaest.react4j.component.section.Section;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.UIComponentFactory;
 import org.omnaest.react4j.domain.context.data.Value;
@@ -25,8 +26,10 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 
 /**
  * Screen template {@code login-setup}: the FIRST screen of an application that guards something behind a master password, shown once, before the
- * password exists. A narrow, centred {@link Page} with a title and a sentence of explanation, a form with the master password, a confirmation of it and a
- * help text on the first field, and one primary button, all in one level-1 {@code Section} (the card that bounds an auth screen). Both password inputs carry a
+ * password exists. A narrow, centred {@link Page} with a title and a neutral sentence of explanation, a {@code Section.Role.WARNING} section that states the
+ * irreversible consequence (a bold lead sentence, then the explanation) BEFORE the form, a form with the master password, a confirmation of it, a
+ * help text on the first field and the acknowledgement, and one primary button, the form in a level-1 {@code Section} of its own (the card that bounds an auth
+ * screen). Both password inputs carry a
  * show/hide toggle ({@code withVisibilityToggle()}) and the buttons sit in a button row ({@code withButtonRow()}: full width on a phone, right-aligned from the
  * medium breakpoint). It is the starting point for the secure-vault case, where an input and a button glued to the
  * top left corner of an empty window were what an unstyled page gave.
@@ -40,6 +43,9 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
  * <ul>
  * <li>Texts: change the constants {@link #TITLE}, {@link #SUBTITLE}, the labels and {@link #HELP_TEXT}. Keep one label per input: it is the input's
  * accessible name.</li>
+ * <li><b>The warning.</b> {@link #WARNING_LEAD} (one bold sentence) and {@link #WARNING_TEXT} state the consequence that cannot be undone, in a
+ * {@code Section.Role.WARNING} section that comes before the form. Keep the consequence out of the subtitle, the help text and the checkbox label alone: a
+ * reader who stops after the title must still meet it before the control that commits it.</li>
  * <li>Behaviour: the click handler of the button is where the vault is created. It receives the form data, in which the fields are named
  * {@value #PASSWORD_FIELD} and {@value #CONFIRMATION_FIELD}; this sample returns the data unchanged and checks only the acknowledgement (below), so
  * compare the two values before you accept the password.</li>
@@ -50,14 +56,17 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
  * <li>Width: keep {@link Page.Width#NARROW}. A form of this size reads badly across a wide column.</li>
  * <li><b>The login variant</b> (the screen shown on every later start, once the password exists) drops the confirmation: delete the
  * {@link #CONFIRMATION_LABEL} input and change {@link #TITLE}, {@link #SUBTITLE} and {@link #SUBMIT_LABEL} to the words of unlocking (for example
- * "Unlock your vault" and "Unlock"). Everything else, including the help text on the first field, can stay.</li>
+ * "Unlock your vault" and "Unlock"). Unlocking commits nothing irreversible, so the warning section and the acknowledgement go too (and the gate on the
+ * button with it). Everything else, including the help text on the first field, can stay.</li>
  * </ul>
  */
 @Template(name = "login-setup", intent = "First-time setup screen that asks for a new master password and its confirmation (the login variant drops the confirmation).")
 public class LoginSetupTemplate implements UIComponentFactoryFunction
 {
     public static final String TITLE                  = "Set up your vault";
-    public static final String SUBTITLE               = "Choose a master password. It cannot be recovered.";
+    public static final String SUBTITLE               = "Choose a master password to protect your vault.";
+    public static final String WARNING_LEAD           = "A forgotten master password cannot be recovered.";
+    public static final String WARNING_TEXT           = "Without it nobody, including you, can open your vault. Store it somewhere safe before you continue.";
     public static final String PASSWORD_LABEL         = "Master password";
     public static final String HELP_TEXT              = "Use at least 12 characters. Nobody, including you, can reset it later.";
     public static final String CONFIRMATION_LABEL     = "Confirm password";
@@ -76,6 +85,11 @@ public class LoginSetupTemplate implements UIComponentFactoryFunction
                       .withWidth(Page.Width.NARROW)
                       .withTitle(TITLE)
                       .withSubtitle(SUBTITLE)
+                      // the irreversible consequence is the key message of this screen: a WARNING section with a bold lead, BEFORE the form, never only the subtitle
+                      .addSection(warning -> warning.withRole(Section.Role.WARNING)
+                                                    .withTitle(WARNING_LEAD)
+                                                    .addContent(factory.newParagraph()
+                                                                       .addNonTranslatedText(WARNING_TEXT)))
                       .addSection(section -> section.addContent(factory.newForm()
                                                                        .withButtonRow()
                                                                        .withUIContext((form, uiContext, initialData) -> this.fillForm(form, uiContext.getFirstDocument()))));

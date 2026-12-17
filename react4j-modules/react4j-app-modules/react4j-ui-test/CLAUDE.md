@@ -389,6 +389,14 @@ naming the deleted pump and an `EmptyState` with its own "New pump" action when 
   tests of one Spring context (`openAt` closes a leftover dialog with Escape). Screenshots: `React4J/docs/templates/crud-list/`.
 - **Known, printed and not gated:** (1) `aria-dialog-name` on every `Modal` was a framework gap (kanban b7766818), closed by K7a2 (see below) and now gating; (2) MODERN light `invalid-feedback` colour contrast in the refusal state, printed as
   `K7a1 REFUSAL-STATE FINDING` (kanban 34bb97a9); (3) `document-title` (the test application's empty title).
+- **Warning before the form (plan-372 section 39, K9 fix round 1, F2b).** The skill's rule "an irreversible consequence is stated in a bold sentence before the control that commits it, never only in a page subtitle, a field
+  hint or the checkbox label": `LoginSetupTemplate` (the consequence is the screen's task) has a `Section.Role.WARNING` section (`WARNING_LEAD` as its bold title, `WARNING_TEXT` as its content) between the page header and
+  the form, and its subtitle is neutral; `SettingsTemplate` (one group of a larger page) opens its Delete account group with a nested WARNING section before the form. `WarningBeforeFormProbe` (browser test sources) measures the
+  rule on the served page: exactly one `[data-role='warning']` and one form in the scope, the warning visible, not the form's ancestor, before it in document order and above its top, opening with the lead sentence drawn at weight
+  600 or more, and no control of the scope before it; its positive and negative controls (a warning after the form, none, a plain lead, a control before it, another lead) are `assertTheProbeCanFail`, run from one test in each of the two
+  checks classes. **Red first:** the new tests failed against the unchanged templates (no WARNING section; the Delete account button enabled on the unticked page); the Settings refusal that used to be a click on the enabled button is now only
+  reachable on the wire, so `SettingsTemplateChecks` gained the gate pair of the login template (`testDeleteAccountIsDisabledUntilTheAcknowledgementIsTickedAndEnabledOnTickAtBothWidths`,
+  `testAnEventSentWithTheGateBypassedIsRefusedByTheServerAndTheAccountStays`), and the old click test lost only that click.
 - **LoginSetup additions:** the acknowledgement checkbox, tests for its placement, the refusal and the axe/lint runs, `LoginSetupTemplate{Stock,TablerDark}IT`; screenshots gained `modern-dark-phone`,
   `tabler-dark-desktop`, `tabler-dark-phone`, `tabler-light-phone`.
 - **MasterDetail polish:** Cancel is `Variant.LINK`; the phone back action is a `Button.Style.LINK` at natural width (`MasterDetailsImpl`, see the core-components CLAUDE.md); the screenshot test is `@Order(1)` with
@@ -415,8 +423,9 @@ presets of each.
   section would repeat them. The weakness is on a phone, where the sentence sits above eight stacked records, so tapping a name far down changes text that is off screen (`-phone-detail-full.png` shows it).
 - **`settings`:** a `DEFAULT` page "Settings" with one section per group (Profile, Notifications, Security, Delete account), each holding ONE `Form` with its own `withContextKey("settings-<group>-r<revision>")` and
   `withButtonRow()`: Cancel as `Variant.LINK` first (it raises the group's revision, so the form starts again from the stored values), the primary Save last; on/off settings are `CheckboxType.SWITCH` (the committed API has
-  no other on/off element), choices are drop downs; Save stores only its own group and answers with a `VALID` message. Delete account is acknowledged (bold lead, a checkbox, a `DANGER` button that answers with a validation
-  message until the box is ticked). **The field names carry the key too**, with the same comment citing kanban ab00fd37 as the other templates. `SettingsTemplateChecks`: four sections and four forms, Save last
+  no other on/off element), choices are drop downs; Save stores only its own group and answers with a `VALID` message. Delete account is acknowledged: a nested `Section.Role.WARNING` section opens the group before its form (bold lead sentence as its title, the
+  consequence as its content; plan-372 section 39, F2b), then the checkbox, then the `DANGER` button, which is `withDisabledUntilChecked` and whose handler still answers an unticked event with a validation message on
+  the checkbox (proved on the wire with `AcknowledgementWire`, the legitimate request aborted so that the account stays). **The field names carry the key too**, with the same comment citing kanban ab00fd37 as the other templates. `SettingsTemplateChecks`: four sections and four forms, Save last
   (DOM order and right edge) with a negative control, a context key per form in the real `/ui`, the refusal paths, Cancel, the acknowledgement, and **saving one group changes no other group**, asserted on the values the server
   renders after a reload (`testSavingOneGroupChangesThatGroupsStoredValuesAndNoOtherGroupsEachGroupInTurn`, `@Order(MAX-1)`; the test that deletes the account is `@Order(MAX)`).
 - **`CrudListTemplateChecks` and the Modal name (kanban b7766818):** `testEveryOpenDialogIsNamedByItsTitleAndAxeFindsNoDialogNameViolation` runs on all five presets: the open editor and delete dialogs have

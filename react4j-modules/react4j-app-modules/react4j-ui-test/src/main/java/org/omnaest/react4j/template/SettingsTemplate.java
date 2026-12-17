@@ -18,7 +18,6 @@ package org.omnaest.react4j.template;
 import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.section.Section;
-import org.omnaest.react4j.domain.Text;
 import org.omnaest.react4j.domain.UIComponent;
 import org.omnaest.react4j.domain.UIComponentFactory;
 import org.omnaest.react4j.domain.context.data.Data;
@@ -33,8 +32,11 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
  * primary Save comes last; saving one group stores only that group's values and answers with a message on the form. On/off settings are switches
  * ({@code CheckboxType.SWITCH}), choices are drop downs, help is a description under the field.
  * <p>
- * The one irreversible setting, deleting the account, lives in a group of its own and asks for an acknowledgement first: a bold lead names the consequence, the
- * checkbox has to be ticked, and the danger button does nothing until it is (the same rule as the delete dialog of {@link CrudListTemplate}).
+ * The one irreversible setting, deleting the account, lives in a group of its own and asks for an acknowledgement first. Because it is one group of a larger
+ * page, a nested {@code Section.Role.WARNING} section opens the group, before its form: its title is the one bold lead sentence that names the consequence, its
+ * content explains it. Then the checkbox has to be ticked, and the danger button stays disabled until it is
+ * ({@code Form.ButtonFormElement#withDisabledUntilChecked}, a convenience of the browser; the click handler checks the box again and answers an unticked event
+ * that reaches the server with a message on the checkbox, so keep both; the same rule as the delete dialog of {@link CrudListTemplate}).
  * <p>
  * <b>How to use it.</b> Copy this one file into your application and change the package. Everything it needs is the React4J API: there is no Spring
  * annotation, no injection and no CSS. Serve it by returning it from {@code ReactUI#addNewComponent(...)}, for example
@@ -93,7 +95,7 @@ public class SettingsTemplate implements UIComponentFactoryFunction
     public static final String  DELETE_TITLE           = "Delete account";
     public static final String  DELETE_SUBTITLE        = "Remove your account for good.";
     public static final String  DELETE_LEAD            = "This cannot be undone.";
-    public static final String  DELETE_CONSEQUENCE     = " Your profile, your notification settings and your sign-in will be removed.";
+    public static final String  DELETE_CONSEQUENCE     = "Your profile, your notification settings and your sign-in will be removed.";
     public static final String  ACKNOWLEDGEMENT_LABEL  = "I understand that this cannot be undone";
     public static final String  ACKNOWLEDGEMENT_NEEDED = "Tick the box to confirm that you understand.";
     public static final String  DELETE_LABEL           = "Delete account";
@@ -169,7 +171,12 @@ public class SettingsTemplate implements UIComponentFactoryFunction
                                                      .addContent(this.securityForm(factory)))
                        .addSection(section -> section.withTitle(DELETE_TITLE)
                                                      .withSubtitle(DELETE_SUBTITLE)
-                                                     .addContent(this.deleteGroup(factory)));
+                                                     // the irreversible consequence opens the group, before its form
+                                                     .addSection(warning -> warning.withRole(Section.Role.WARNING)
+                                                                                   .withTitle(DELETE_LEAD)
+                                                                                   .addContent(factory.newParagraph()
+                                                                                                      .addNonTranslatedText(DELETE_CONSEQUENCE)))
+                                                     .addContent(this.deleteForm(factory)));
         }
 
         // ---- the groups
@@ -296,47 +303,43 @@ public class SettingsTemplate implements UIComponentFactoryFunction
                           });
         }
 
-        // ---- the irreversible setting: a bold lead, an acknowledgement, a danger button that does nothing until the box is ticked
+        // ---- the irreversible setting: after its warning section, an acknowledgement and a danger button that is disabled until the box is ticked
 
-        private UIComponent<?> deleteGroup(UIComponentFactory factory)
+        private Form deleteForm(UIComponentFactory factory)
         {
             String key = DELETE_KEY + "-r" + this.deleteRevision;
-            Form form = factory.newForm()
-                               .withContextKey(key)
-                               .withButtonRow()
-                               .withUIContext((f, uiContext, initialData) ->
-                               {
-                                   var acknowledged = uiContext.getFirstDocument()
-                                                               .getField(ACKNOWLEDGED_FIELD + "-" + key);
-                                   f.addCheckbox(checkbox -> checkbox.attachToField(acknowledged)
-                                                                     .withLabel(ACKNOWLEDGEMENT_LABEL));
-                                   f.addButton(button -> button.withText(CANCEL_LABEL)
-                                                               .withVariant(Form.ButtonFormElement.Variant.LINK)
-                                                               .onClick((data, context) ->
-                                                               {
-                                                                   this.deleteRevision++;
-                                                                   return data;
-                                                               }));
-                                   f.addButton(button -> button.withText(DELETE_LABEL)
-                                                               .withVariant(Form.ButtonFormElement.Variant.DANGER)
-                                                               .onClick((data, messaging, context) ->
-                                                               {
-                                                                   if (!flag(data, acknowledged))
-                                                                   {
-                                                                       messaging.addValidationMessage(acknowledged, Form.ValidationMessageType.INVALID, ACKNOWLEDGEMENT_NEEDED);
-                                                                       return data;
-                                                                   }
-                                                                   this.deleted = true;
-                                                                   return data;
-                                                               }));
-                               });
-            return factory.newComposite()
-                          .addComponent(factory.newParagraph()
-                                               .addComponent(factory.newText()
-                                                                    .addNonTranslatedText(DELETE_LEAD)
-                                                                    .withEmphasis(Text.Emphasis.BOLD))
-                                               .addNonTranslatedText(DELETE_CONSEQUENCE))
-                          .addComponent(form);
+            return factory.newForm()
+                          .withContextKey(key)
+                          .withButtonRow()
+                          .withUIContext((f, uiContext, initialData) ->
+                          {
+                              var acknowledged = uiContext.getFirstDocument()
+                                                          .getField(ACKNOWLEDGED_FIELD + "-" + key);
+                              f.addCheckbox(checkbox -> checkbox.attachToField(acknowledged)
+                                                                .withLabel(ACKNOWLEDGEMENT_LABEL));
+                              f.addButton(button -> button.withText(CANCEL_LABEL)
+                                                          .withVariant(Form.ButtonFormElement.Variant.LINK)
+                                                          .onClick((data, context) ->
+                                                          {
+                                                              this.deleteRevision++;
+                                                              return data;
+                                                          }));
+                              f.addButton(button -> button.withText(DELETE_LABEL)
+                                                          .withVariant(Form.ButtonFormElement.Variant.DANGER)
+                                                          .withDisabledUntilChecked(acknowledged)
+                                                          .onClick((data, messaging, context) ->
+                                                          {
+                                                              // the button is disabled until the box is ticked (a convenience of the browser); only this check on the
+                                                              // server is a guarantee, so it stays
+                                                              if (!flag(data, acknowledged))
+                                                              {
+                                                                  messaging.addValidationMessage(acknowledged, Form.ValidationMessageType.INVALID, ACKNOWLEDGEMENT_NEEDED);
+                                                                  return data;
+                                                              }
+                                                              this.deleted = true;
+                                                              return data;
+                                                          }));
+                          });
         }
 
         // ---- the button row shared by the saving groups: Cancel as a link first, the primary Save last

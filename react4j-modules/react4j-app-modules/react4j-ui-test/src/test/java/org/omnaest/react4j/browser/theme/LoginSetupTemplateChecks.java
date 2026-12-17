@@ -334,6 +334,42 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
         assertTrue(refusal.contains(LoginSetupTemplate.ACKNOWLEDGEMENT_NEEDED), "the bypassed event is refused by the server: " + refusal);
     }
 
+    /**
+     * Plan-372 section 39 (K9 fix round 1, F2b), the skill's rule "an irreversible consequence is stated in a bold sentence before the control that commits
+     * it, never only in a page subtitle": the screen's task is the irreversible action, so the consequence is a WARNING section with a bold lead sentence
+     * before the form (and so before the checkbox and the button), at both widths, and the page subtitle no longer carries it. Red first: the template had
+     * no WARNING section and its subtitle said "It cannot be recovered".
+     */
+    @Test
+    public void testAWarningSectionWithABoldLeadStatesTheConsequenceBeforeTheFormAtBothWidthsAndTheSubtitleDoesNotCarryIt()
+    {
+        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        {
+            this.openAt(width);
+
+            assertEquals(List.of(), WarningBeforeFormProbe.violations(this.page.locator("main"), LoginSetupTemplate.WARNING_LEAD), "at width " + width);
+            assertTrue(this.page.locator("main [data-role='warning']")
+                                .innerText()
+                                .contains(LoginSetupTemplate.WARNING_TEXT),
+                       "the warning explains the consequence after its lead (" + width + ")");
+            assertFalse(this.page.locator("main .react4j-page .react4j-page-subtitle")
+                                 .innerText()
+                                 .toLowerCase()
+                                 .contains("recover"),
+                        "the consequence is not carried by the page subtitle (" + width + ")");
+        }
+    }
+
+    /**
+     * The probe of the test above, on synthetic pages: a clean page is clean, and a warning after the form, none, a plain lead, a control before it and another
+     * lead are each reported (testing P13).
+     */
+    @Test
+    public void testTheWarningProbeReportsAWarningAfterTheFormAMissingOneAPlainLeadAndAControlBeforeIt()
+    {
+        WarningBeforeFormProbe.assertTheProbeCanFail(this.page);
+    }
+
     @Test
     public void testTheDesktopPageIsCentredNarrowAndTheFormKeepsItsDistanceFromTheWindowEdge() throws IOException
     {
