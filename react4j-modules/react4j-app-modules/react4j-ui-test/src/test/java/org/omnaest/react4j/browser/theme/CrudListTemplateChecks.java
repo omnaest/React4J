@@ -413,24 +413,29 @@ abstract class CrudListTemplateChecks extends ThemeBrowserSupport
     }
 
     /**
-     * AC2: Delete does nothing until the acknowledgement is ticked. The unticked click is answered with a message on the checkbox and the pump stays; once
-     * ticked, the same click removes it and the list shows a note naming it. Red first: with the check removed from the handler the unticked click deletes.
+     * AC2, the gate (plan-372 section 39, K9 fix round 1, F2): the Delete button is disabled until the acknowledgement is ticked, so an unticked click sends no
+     * event and the pump stays; once ticked, the button is enabled, the click removes the pump and the list shows a note naming it, and unticking disables it
+     * again. Red first: without {@code withDisabledUntilChecked} the button is enabled on the unticked dialog and the first assertion fails.
      */
     @Test
-    public void testDeleteIsRefusedWithAMessageUntilTheAcknowledgementIsTickedThenRemovesThePumpAndNamesItInANote()
+    public void testDeleteIsDisabledUntilTheAcknowledgementIsTickedThenRemovesThePumpAndNamesItInANote()
     {
         this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
         int before = this.page.locator(ROWS)
                               .count();
+        List<String> events = AcknowledgementWire.recordEventBodies(this.page);
         this.openDelete("Pump 7");
         Locator dialog = this.dialogTitled(String.format(CrudListTemplate.DELETE_TITLE, "Pump 7"));
         Locator delete = dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(CrudListTemplate.DELETE_LABEL)
                                                                                          .setExact(true));
+        Locator box = dialog.getByLabel(CrudListTemplate.ACKNOWLEDGEMENT_LABEL, new Locator.GetByLabelOptions().setExact(true));
 
-        delete.click();
-        dialog.getByText(CrudListTemplate.ACKNOWLEDGEMENT_NEEDED)
-              .waitFor(new Locator.WaitForOptions().setTimeout(10000));
+        assertTrue(delete.isDisabled(), "unticked: the Delete button is disabled");
+        events.clear();
+        delete.click(new Locator.ClickOptions().setForce(true)
+                                               .setTimeout(2000));
         this.page.waitForFunction(SETTLED_JS);
+        assertEquals(List.of(), events, "a click on the disabled button sends no event");
         assertEquals(1, this.page.getByRole(AriaRole.DIALOG)
                                  .count(),
                      "the unticked click leaves the dialog open");
@@ -440,14 +445,12 @@ abstract class CrudListTemplateChecks extends ThemeBrowserSupport
         assertEquals(before, this.page.locator(ROWS)
                                       .count());
 
-        delete.click();
+        box.check();
         this.page.waitForFunction(SETTLED_JS);
-        assertEquals(1, this.pumpLinks("Pump 7")
-                            .count(),
-                     "a second unticked click still removes nothing");
-
-        dialog.getByLabel(CrudListTemplate.ACKNOWLEDGEMENT_LABEL, new Locator.GetByLabelOptions().setExact(true))
-              .check();
+        assertTrue(delete.isEnabled(), "ticked: the Delete button is enabled");
+        box.uncheck();
+        assertTrue(delete.isDisabled(), "unticked again: the Delete button is disabled again");
+        box.check();
         this.page.waitForFunction(SETTLED_JS);
         delete.click();
         this.closed();
@@ -464,6 +467,54 @@ abstract class CrudListTemplateChecks extends ThemeBrowserSupport
                    && note.innerText()
                           .contains(String.format(CrudListTemplate.DELETED_NOTE_TEXT, "Pump 7")),
                    "the note names what was deleted: " + note.innerText());
+    }
+
+    /**
+     * The second line of defence stays: the server's own check. The page cannot press a disabled button, so the event of a legitimate click (box ticked) is
+     * captured and kept from the server (the request is aborted), the acknowledgement of it is set to false and the event is replayed on the wire. The server
+     * answers it with the message on the checkbox and removes nothing.
+     */
+    @Test
+    public void testAnEventSentWithTheGateBypassedIsRefusedByTheServerAndThePumpStays() throws Exception
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        int before = this.page.locator(ROWS)
+                              .count();
+        this.openDelete("Pump 6");
+        Locator dialog = this.dialogTitled(String.format(CrudListTemplate.DELETE_TITLE, "Pump 6"));
+        dialog.getByLabel(CrudListTemplate.ACKNOWLEDGEMENT_LABEL, new Locator.GetByLabelOptions().setExact(true))
+              .check();
+        this.page.waitForFunction(SETTLED_JS);
+
+        List<String> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
+        this.page.route("**/ui/event", route ->
+        {
+            if (route.request()
+                     .postData() != null)
+            {
+                bodies.add(route.request()
+                                .postData());
+            }
+            route.abort();
+        });
+        dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(CrudListTemplate.DELETE_LABEL)
+                                                                        .setExact(true))
+              .click();
+        this.page.waitForCondition(() -> !bodies.isEmpty());
+        this.page.unroute("**/ui/event");
+        assertEquals(1, bodies.size(), "the legitimate click sent one event: " + bodies);
+
+        AcknowledgementWire.Unticked bypass = AcknowledgementWire.untick(bodies.get(0), "acknowledged");
+        assertTrue(bypass.changed > 0, "the captured event carries the acknowledgement, so it can be replayed unticked: " + bodies.get(0));
+        String refusal = AcknowledgementWire.replay(this.page, this.baseUrl(), bypass.body);
+        assertTrue(refusal.contains(CrudListTemplate.ACKNOWLEDGEMENT_NEEDED), "the bypassed event is refused by the server: " + refusal);
+
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        assertEquals(before, this.page.locator(ROWS)
+                                      .count(),
+                     "the bypassed event removed nothing");
+        assertEquals(1, this.pumpLinks("Pump 6")
+                            .count());
     }
 
     @Test
@@ -615,15 +666,12 @@ abstract class CrudListTemplateChecks extends ThemeBrowserSupport
 
                 this.openDelete("Pump 1");
                 Locator dialog = this.dialogTitled(String.format(CrudListTemplate.DELETE_TITLE, "Pump 1"));
-                dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(CrudListTemplate.DELETE_LABEL)
-                                                                                .setExact(true))
-                      .click();
-                dialog.getByText(CrudListTemplate.ACKNOWLEDGEMENT_NEEDED)
-                      .waitFor(new Locator.WaitForOptions().setTimeout(10000));
-                List<String> refusal = new ArrayList<>();
-                this.collectAxe(refusal, mode, width + " delete dialog with the refusal");
-                // the validation feedback of a refusal is a known contrast finding of the theme sheets, reported to the orchestrator (R4) and printed, not gated here
-                refusal.forEach(line -> System.out.println("K7a1 REFUSAL-STATE FINDING " + line));
+                // since the gate (plan-372 section 39) the refusal state cannot be reached by a click: the dialog is read with the button disabled and with it enabled
+                this.collectAxe(failures, mode, width + " delete dialog, Delete disabled");
+                dialog.getByLabel(CrudListTemplate.ACKNOWLEDGEMENT_LABEL, new Locator.GetByLabelOptions().setExact(true))
+                      .check();
+                this.page.waitForFunction(SETTLED_JS);
+                this.collectAxe(failures, mode, width + " delete dialog, Delete enabled");
                 this.page.keyboard()
                          .press("Escape");
                 this.closed();

@@ -272,35 +272,66 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
     }
 
     /**
-     * Plan-372 K7a1 (AC2): "Create vault" does not proceed unless the acknowledgement is ticked. The vault creation of this sample is an empty handler, so the
-     * observable difference is the answer: an unticked click is answered with the message on the checkbox, a ticked one with none. Red first: before the
-     * checkbox existed the click found nothing to complain about and the checkbox was missing.
+     * Plan-372 section 39 (K9 fix round 1, F2), the gate: "Create vault" is disabled until the acknowledgement is ticked, enabled as soon as it is, and
+     * disabled again when it is unticked, at both widths, and a click on the disabled button sends no event. Red first: without
+     * {@code withDisabledUntilChecked} the button is enabled on the unticked page and the first assertion fails.
      */
     @Test
-    public void testCreateVaultIsRefusedWithAMessageOnTheCheckboxUntilTheAcknowledgementIsTicked()
+    public void testCreateVaultIsDisabledUntilTheAcknowledgementIsTickedAndEnabledOnTickAtBothWidths()
+    {
+        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        {
+            this.openAt(width);
+            List<String> events = AcknowledgementWire.recordEventBodies(this.page);
+            Locator button = this.createVaultButton();
+
+            assertTrue(button.isDisabled(), "unticked: the button is disabled (" + width + ")");
+            assertTrue(button.evaluate("b => b.disabled")
+                             .equals(Boolean.TRUE),
+                       "the native disabled attribute is set (" + width + ")");
+            button.click(new Locator.ClickOptions().setForce(true)
+                                                   .setTimeout(2000));
+            this.page.waitForFunction(SETTLED_JS);
+            assertEquals(List.of(), events, "a click on the disabled button sends no event (" + width + ")");
+            assertEquals(0, this.page.getByText(LoginSetupTemplate.ACKNOWLEDGEMENT_NEEDED, new Page.GetByTextOptions().setExact(true))
+                                     .count(),
+                         "the disabled button cannot even produce the refusal (" + width + ")");
+
+            this.acknowledgement()
+                .check();
+            assertTrue(button.isEnabled(), "ticked: the button is enabled (" + width + ")");
+
+            this.acknowledgement()
+                .uncheck();
+            assertTrue(button.isDisabled(), "unticked again: the button is disabled again (" + width + ")");
+        }
+    }
+
+    /**
+     * The second line of defence stays: the server's own check. A bypass cannot be made in the page (the client ignores a click on a disabled button), so the
+     * event of a legitimate click is captured and replayed on the wire with the acknowledgement unticked. The server answers it with the message on the
+     * checkbox and answers the legitimate one without it.
+     */
+    @Test
+    public void testAnEventSentWithTheGateBypassedIsStillRefusedByTheServerWithAMessageOnTheCheckbox() throws Exception
     {
         this.openAt(DESKTOP_WIDTH);
-        Locator message = this.page.getByText(LoginSetupTemplate.ACKNOWLEDGEMENT_NEEDED, new Page.GetByTextOptions().setExact(true));
-        assertEquals(0, message.count(), "no message before anything was clicked");
-
-        this.clickCreateVault();
-        message.waitFor(new Locator.WaitForOptions().setTimeout(10000));
-        assertTrue(message.isVisible(), "the unticked click is refused with a visible message");
-        assertEquals(1, this.page.locator("main .invalid-feedback")
-                                 .filter(new Locator.FilterOptions().setHasText(LoginSetupTemplate.ACKNOWLEDGEMENT_NEEDED))
-                                 .count(),
-                     "the message is the checkbox's validation feedback");
-
+        List<String> events = AcknowledgementWire.recordEventBodies(this.page);
         this.acknowledgement()
             .check();
         this.page.waitForFunction(SETTLED_JS);
+        events.clear();
         this.clickCreateVault();
         this.page.waitForFunction(SETTLED_JS);
-        assertTrue(this.acknowledgement()
-                       .isChecked());
-        assertFalse(this.page.getByText(LoginSetupTemplate.ACKNOWLEDGEMENT_NEEDED, new Page.GetByTextOptions().setExact(true))
-                             .isVisible(),
-                    "a ticked click proceeds: the refusal is gone");
+        assertEquals(1, events.size(), "the legitimate click sent one event: " + events);
+
+        AcknowledgementWire.Unticked bypass = AcknowledgementWire.untick(events.get(0), LoginSetupTemplate.ACKNOWLEDGED_FIELD);
+        assertTrue(bypass.changed > 0, "the captured event carries the acknowledgement, so it can be replayed unticked: " + events.get(0));
+
+        String confirmation = AcknowledgementWire.replay(this.page, this.baseUrl(), events.get(0));
+        assertFalse(confirmation.contains(LoginSetupTemplate.ACKNOWLEDGEMENT_NEEDED), "the legitimate event is not refused: " + confirmation);
+        String refusal = AcknowledgementWire.replay(this.page, this.baseUrl(), bypass.body);
+        assertTrue(refusal.contains(LoginSetupTemplate.ACKNOWLEDGEMENT_NEEDED), "the bypassed event is refused by the server: " + refusal);
     }
 
     @Test
@@ -317,24 +348,23 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
     }
 
     /**
-     * Plan-372 K7a1 (AC4): axe-core finds no critical violation and no serious {@code color-contrast} at 1280 and 400, with the acknowledgement message shown
-     * and without it; every other finding is printed with its source. Its negative control is the light grey on white text of the lint test below.
+     * Plan-372 K7a1 (AC4): axe-core finds no critical violation and no serious {@code color-contrast} at 1280 and 400, with the button disabled (fresh) and with
+     * the acknowledgement ticked (button enabled); every other finding is printed with its source. Its negative control is the light grey on white text of the
+     * lint test below.
      */
     @Test
-    public void testAxeFindsNoCriticalViolationAndNoSeriousColorContrastAtBothWidthsAlsoWithTheRefusalShown() throws IOException
+    public void testAxeFindsNoCriticalViolationAndNoSeriousColorContrastAtBothWidthsWithTheButtonDisabledAndEnabled() throws IOException
     {
         List<String> failures = new ArrayList<>();
         for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
         {
             this.openAt(width);
             this.collectAxe(failures, "K7a1 login-setup axe " + width + " fresh");
-            this.clickCreateVault();
-            this.page.getByText(LoginSetupTemplate.ACKNOWLEDGEMENT_NEEDED, new Page.GetByTextOptions().setExact(true))
-                     .waitFor(new Locator.WaitForOptions().setTimeout(10000));
-            List<String> refusal = new ArrayList<>();
-            this.collectAxe(refusal, "K7a1 login-setup axe " + width + " refused");
-            // the validation feedback of a refusal is a known contrast finding of the theme sheets, reported to the orchestrator (R4) and printed, not gated here
-            refusal.forEach(line -> System.out.println("K7a1 REFUSAL-STATE FINDING " + line));
+            // since the gate (plan-372 section 39) the refusal state cannot be reached by a click; the other state of the form is the ticked one, with the button enabled
+            this.acknowledgement()
+                .check();
+            this.page.waitForFunction(SETTLED_JS);
+            this.collectAxe(failures, "section 39 login-setup axe " + width + " ticked");
         }
         assertEquals(List.of(), failures);
     }
@@ -481,11 +511,16 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
         return this.page.getByLabel(LoginSetupTemplate.ACKNOWLEDGEMENT_LABEL, new Page.GetByLabelOptions().setExact(true));
     }
 
+    private Locator createVaultButton()
+    {
+        return this.page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(LoginSetupTemplate.SUBMIT_LABEL)
+                                                                               .setExact(true));
+    }
+
     private void clickCreateVault()
     {
-        this.page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(LoginSetupTemplate.SUBMIT_LABEL)
-                                                                        .setExact(true))
-                 .click();
+        this.createVaultButton()
+            .click();
     }
 
     private double topOf(Locator element)

@@ -57,9 +57,9 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
  * <li><b>One container for the whole screen.</b> An event refreshes only the rerendering container that encloses the control that raised it, so the screen,
  * its page header with the "New pump" action included, is built inside one container; that is also what lets the subtitle show the live count. Keep every
  * control that changes the state inside it.</li>
- * <li><b>The acknowledgement of an irreversible action.</b> The delete form carries a checkbox, and the Delete button does nothing until it is ticked: an
- * unticked click answers with a validation message on the checkbox. The framework cannot disable a form button depending on another field, so the check is
- * made in the click handler; keep it there, on the server, whatever the browser shows.</li>
+ * <li><b>The acknowledgement of an irreversible action.</b> The delete form carries a checkbox, and the Delete button is disabled until it is ticked
+ * ({@code Form.ButtonFormElement#withDisabledUntilChecked}). The check in the click handler stays: an unticked click that reaches the server answers with a
+ * validation message on the checkbox. Keep it there, on the server, whatever the browser shows.</li>
  * <li>Keep the bold lead of the warning ("This cannot be undone.") and name the record in it: it is the sentence people read before they decide.</li>
  * </ul>
  */
@@ -431,6 +431,7 @@ public class CrudListTemplate implements UIComponentFactoryFunction
                                                              }));
                               form.addButton(button -> button.withText(DELETE_LABEL)
                                                              .withVariant(Form.ButtonFormElement.Variant.DANGER)
+                                                             .withDisabledUntilChecked(acknowledged)
                                                              .onClick((data, messaging, context) ->
                                                              {
                                                                  boolean ticked = data.getFieldValue(acknowledged)

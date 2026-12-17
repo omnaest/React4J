@@ -103,9 +103,9 @@ public class JLiteRubricReportTest
         assertEquals("SETUP", document.get("brief")
                                       .asText());
         assertEquals(List.of("modern-light@1280", "tabler-dark@400"), new ObjectMapper().convertValue(document.get("combinations"), List.class));
-        assertEquals(12, document.get("checks")
+        assertEquals(13, document.get("checks")
                                  .size(),
-                     "all twelve checks are written, also those that never ran");
+                     "all twelve checks and the C9v1 measurement are written, also those that never ran");
         JsonNode c7 = document.get("checks")
                               .get(6);
         assertEquals("C7", c7.get("id")
@@ -123,7 +123,9 @@ public class JLiteRubricReportTest
                           .get("columns")
                           .asInt());
         JsonNode c12 = document.get("checks")
-                               .get(11);
+                               .get(12);
+        assertEquals("C12", c12.get("id")
+                               .asText());
         assertEquals("pass bar", c12.get("role")
                                     .asText());
         assertEquals("FAIL", c12.get("aggregate")
@@ -132,6 +134,39 @@ public class JLiteRubricReportTest
         assertEquals(1, document.get("program")
                                 .get("applicable")
                                 .asInt());
+    }
+
+    /**
+     * Plan-372 section 39: C9 v1 stays in the document as a separate measurement beside C9 v2, so that old and new results can be compared, and it never counts
+     * in the program score. It would fail on the report as it was: the document held no C9v1.
+     */
+    @Test
+    public void testTheFirstWordingOfC9IsKeptAsAMeasurementBesideTheNewOneAndNeverScores() throws Exception
+    {
+        JLiteRubricReport report = new JLiteRubricReport("org.omnaest.react4j.jlite.abc.PumpDashboardScreen", Brief.DASHBOARD);
+        report.add(combination(JLiteLook.MODERN_LIGHT, 1280), List.of(outcome("C9", Result.PASS), outcome("C9v1", Result.FAIL)));
+
+        JsonNode document = new ObjectMapper().readTree(report.toJson());
+        JsonNode c9 = document.get("checks")
+                              .get(8);
+        JsonNode c9v1 = document.get("checks")
+                                .get(9);
+
+        assertEquals("C9", c9.get("id")
+                             .asText());
+        assertEquals("scored", c9.get("role")
+                                 .asText());
+        assertEquals("PASS", c9.get("aggregate")
+                               .asText());
+        assertEquals("C9v1", c9v1.get("id")
+                                 .asText());
+        assertEquals("measurement", c9v1.get("role")
+                                        .asText());
+        assertEquals("FAIL", c9v1.get("aggregate")
+                                 .asText(),
+                     "the v1 verdict is kept as it was");
+        assertEquals(1, report.passedChecks());
+        assertEquals(1, report.applicableChecks(), "C9v1 is not scored: v1 failing does not lower the score");
     }
 
     @Test

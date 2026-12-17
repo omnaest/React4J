@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.util.Map;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -411,6 +412,36 @@ public class JLiteRubricControlsIT
         assertResult(Result.PASS, JLiteRubricChecks.c6EntryNamesLinkToDetail(this.page), "Details: Pump 5");
     }
 
+    /**
+     * Plan-372 section 39 (F1 changed the shape): a React4J stacked record shows the first column as its title line and the other fields as dt/dd pairs. The name
+     * is the title line's link, not the first value; the old rule took the first value (the city) and failed such a screen at 400 with "no link", and the phone-detail
+     * capture, which taps the same target, wrote nothing for it.
+     */
+    @Test
+    void c6PositiveStackedRecordsWithTheNameLinkInTheTitleLineWorkAndTheTapTargetIsThatLink()
+    {
+        this.load("<div role=\"list\">"
+                  + "<div role=\"listitem\"><div class=\"react4j-table-record-title\"><button class=\"btn\" data-id=\"1\">Pump 5</button></div><dl><dt>Location</dt><dd>Well house</dd></dl></div>"
+                  + "<div role=\"listitem\"><div class=\"react4j-table-record-title\"><button class=\"btn\" data-id=\"2\">Pump 3</button></div><dl><dt>Location</dt><dd>Cooling loop</dd></dl></div></div>"
+                  + "<aside id=\"detail\">Nothing</aside><script>" + SHOW_DETAIL + "</script>",
+                  400);
+
+        Map<String, Object> target = JLiteRubricChecks.c6PrepareTarget(this.page);
+        assertEquals(Boolean.TRUE, target.get("hasTarget"), "the name in the title line is a button, so there is something to tap: " + target);
+        assertEquals("Pump 5", target.get("name"));
+        JLiteRubricChecks.c6ActivateTarget(this.page);
+        assertEquals("Details: Pump 5", this.page.locator("#detail")
+                                                 .innerText(),
+                     "tapping the target is what shows the detail");
+
+        this.load("<div role=\"list\">"
+                  + "<div role=\"listitem\"><div class=\"react4j-table-record-title\"><button class=\"btn\" data-id=\"1\">Pump 5</button></div><dl><dt>Location</dt><dd>Well house</dd></dl></div>"
+                  + "<div role=\"listitem\"><div class=\"react4j-table-record-title\"><button class=\"btn\" data-id=\"2\">Pump 3</button></div><dl><dt>Location</dt><dd>Cooling loop</dd></dl></div></div>"
+                  + "<aside id=\"detail\">Nothing</aside><script>" + SHOW_DETAIL + "</script>",
+                  400);
+        assertResult(Result.PASS, JLiteRubricChecks.c6EntryNamesLinkToDetail(this.page), "Details: Pump 5");
+    }
+
     @Test
     void c6NotApplicableWhenThereIsNoListOfEntries()
     {
@@ -528,12 +559,51 @@ public class JLiteRubricControlsIT
         assertResult(Result.FAIL, this.script("C9", "JLiteRubric.c9()"), "2 filled primary");
     }
 
-    @Test
-    void c9NegativeNoFilledPrimaryButtonFailsBecauseExactlyOneIsAskedFor()
-    {
-        this.load("<button class=\"btn btn-outline-primary\">Save</button> <button class=\"btn\">Cancel</button>", 1280);
+    // C9 v2 (plan-372 section 39): at most one filled primary; exactly one when the view holds a form with a submit button
 
-        assertResult(Result.FAIL, this.script("C9", "JLiteRubric.c9()"), "0 filled primary");
+    @Test
+    void c9NegativeTwoFilledPrimaryButtonsInAFormFail()
+    {
+        this.load("<form><input aria-label=\"Name\"><button type=\"button\" class=\"btn btn-primary\">Save</button> <button type=\"button\" class=\"btn btn-primary\">Create</button></form>", 1280);
+
+        Outcome outcome = this.script("C9", "JLiteRubric.c9()");
+
+        assertResult(Result.FAIL, outcome, "2 filled primary");
+        assertEquals("exactly-one-with-form", outcome.data()
+                                                     .get("rule"));
+    }
+
+    @Test
+    void c9NegativeNoFilledPrimaryButtonInAFormFailsBecauseAFormWithASubmitNeedsExactlyOne()
+    {
+        this.load("<form><input aria-label=\"Name\"><button type=\"button\" class=\"btn btn-outline-primary\">Save</button> <button type=\"button\" class=\"btn btn-link\">Cancel</button></form>",
+                  1280);
+
+        Outcome outcome = this.script("C9", "JLiteRubric.c9()");
+
+        assertResult(Result.FAIL, outcome, "0 filled primary");
+        assertEquals("exactly-one-with-form", outcome.data()
+                                                     .get("rule"));
+        assertTrue(outcome.evidence()
+                          .contains("exactly one filled primary is required"),
+                   outcome.evidence());
+    }
+
+    @Test
+    void c9PositiveNoFilledPrimaryButtonOnAViewWithoutAFormPassesBecauseNoActionIsRequired()
+    {
+        this.load("<h2>Pumps</h2><button class=\"btn btn-outline-primary\">Refresh</button> <button class=\"btn\">Export</button>", 1280);
+
+        Outcome outcome = this.script("C9", "JLiteRubric.c9()");
+
+        assertResult(Result.PASS, outcome, "0 filled primary");
+        assertEquals("at-most-one", outcome.data()
+                                           .get("rule"));
+        assertEquals(0, ((Number) outcome.data()
+                                         .get("count")).intValue());
+        assertTrue(outcome.evidence()
+                          .contains("at most one filled primary is allowed"),
+                   outcome.evidence());
     }
 
     @Test
@@ -542,6 +612,45 @@ public class JLiteRubricControlsIT
         this.load("<button class=\"btn btn-primary\">Save</button> <button class=\"btn btn-outline-primary\">Preview</button> <button class=\"btn\">Cancel</button>", 1280);
 
         assertResult(Result.PASS, this.script("C9", "JLiteRubric.c9()"), "1 filled primary");
+    }
+
+    @Test
+    void c9PositiveOneFilledPrimaryInAFormPasses()
+    {
+        this.load("<form><input aria-label=\"Name\"><button type=\"button\" class=\"btn btn-link\">Cancel</button> <button type=\"button\" class=\"btn btn-primary\">Save</button></form>", 1280);
+
+        Outcome outcome = this.script("C9", "JLiteRubric.c9()");
+
+        assertResult(Result.PASS, outcome, "1 filled primary");
+        assertEquals("exactly-one-with-form", outcome.data()
+                                                     .get("rule"));
+    }
+
+    @Test
+    void c9PositiveAFormWithOnlyALinkButtonAndAFieldToggleHasNoSubmitButtonSoNoPrimaryIsRequired()
+    {
+        this.load("<form><div class=\"input-group\"><input aria-label=\"Password\"><button type=\"button\" class=\"input-group-text\" aria-pressed=\"false\">Show</button></div>"
+                  + "<button type=\"button\" class=\"btn btn-link\">Cancel</button></form>",
+                  1280);
+
+        Outcome outcome = this.script("C9", "JLiteRubric.c9()");
+
+        assertResult(Result.PASS, outcome, "0 filled primary");
+        assertEquals("at-most-one", outcome.data()
+                                           .get("rule"));
+    }
+
+    @Test
+    void c9V1StillAnswersAsItDidOnePrimaryPassesNoneAndTwoFail()
+    {
+        this.load("<button class=\"btn btn-primary\">Save</button>", 1280);
+        assertResult(Result.PASS, this.script("C9v1", "JLiteRubric.c9v1()"), "1 filled primary");
+
+        this.load("<button class=\"btn btn-outline-primary\">Refresh</button>", 1280);
+        assertResult(Result.FAIL, this.script("C9v1", "JLiteRubric.c9v1()"), "0 filled primary");
+
+        this.load("<button class=\"btn btn-primary\">Save</button> <button class=\"btn btn-primary\">Create</button>", 1280);
+        assertResult(Result.FAIL, this.script("C9v1", "JLiteRubric.c9v1()"), "2 filled primary");
     }
 
     // ---------------------------------------------------------------------------------------------------------------- C10

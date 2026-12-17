@@ -212,7 +212,13 @@
     return Array.prototype.slice.call(collection.rows[0].querySelectorAll('dt')).map(function (t) { return normalise(t.textContent); });
   }
 
+  /**
+   * The cell that holds the entry's name: the first cell of a table row, the first value of a plain stacked record, and, since plan-372 section 39 (F1), the title line
+   * of a React4J stacked record (the first column is shown there, and its fields are in the dd values), found by its hook class
+   */
   function nameCellOf(row) {
+    var title = row.tagName === 'TR' ? null : row.querySelector('.react4j-table-record-title');
+    if (title && visible(title)) { return title; }
     var cells = cellsOf(row).filter(visible);
     return cells.length ? cells[0] : row;
   }
@@ -499,7 +505,8 @@
 
   // ---------------------------------------------------------------------------------------------------------------- C9
 
-  function c9() {
+  /** The visible buttons of the view and the filled primary ones among them */
+  function primaryButtons() {
     var sc = scope();
     var probe = document.createElement('button');
     probe.className = 'btn btn-primary';
@@ -516,8 +523,48 @@
       return c[3] > 0 && primary[3] > 0 && maxChannelDifference(c, primary) <= 1;
     });
     var names = filled.map(function (b) { return describe(b) + ' "' + snippet(b.innerText || b.value, 24) + '"'; });
-    var evidence = filled.length + ' filled primary button(s) of ' + buttons.length + ' visible buttons' + (names.length ? ': ' + names.join(' | ') : '');
-    return filled.length === 1 ? pass(evidence, { count: 1 }) : fail(evidence, { count: filled.length });
+    return { buttons: buttons, filled: filled, names: names };
+  }
+
+  /**
+   * The submit buttons of the forms of the view (plan-372 section 39): a visible button inside a visible form that is not a link-styled button (Cancel), not a
+   * reset button and not a show/hide toggle of a field. React4J renders every form button as type="button", so the test is "an action button of a form", not
+   * type=submit alone.
+   */
+  function submitButtons() {
+    var sc = scope();
+    var found = [];
+    Array.prototype.slice.call(sc.querySelectorAll('form')).filter(visible).forEach(function (form) {
+      Array.prototype.slice.call(form.querySelectorAll('button, input[type=submit], [role=button]')).filter(visible).forEach(function (b) {
+        if (b.matches('.btn-link, [type=reset], [aria-pressed], .input-group-text, .input-group > button')) { return; }
+        found.push(b);
+      });
+    });
+    return found;
+  }
+
+  /** C9 v1 (kept as a separate measurement, K9 fix round 1): exactly one filled primary button, whatever the view holds */
+  function c9v1() {
+    var p = primaryButtons();
+    var evidence = p.filled.length + ' filled primary button(s) of ' + p.buttons.length + ' visible buttons' + (p.names.length ? ': ' + p.names.join(' | ') : '');
+    return p.filled.length === 1 ? pass(evidence, { count: 1 }) : fail(evidence, { count: p.filled.length });
+  }
+
+  /**
+   * C9 v2 (plan-372 section 39, decision (e)): at most one filled primary button; and exactly one when the view holds a form with a submit button. The count and the
+   * rule that applied are reported. A view with no primary action at all (a dashboard, a list with nothing selected) passes: the only way to pass v1 there was to
+   * invent a button.
+   */
+  function c9() {
+    var p = primaryButtons();
+    var submits = submitButtons();
+    var count = p.filled.length;
+    var rule = submits.length > 0 ? 'the view holds a form with a submit button (' + submits.length + ': ' + submits.slice(0, 3).map(function (b) { return '"' + snippet(b.innerText || b.value, 24) + '"'; }).join(', ') + '), so exactly one filled primary is required'
+                                  : 'the view holds no form with a submit button, so at most one filled primary is allowed';
+    var evidence = count + ' filled primary button(s) of ' + p.buttons.length + ' visible buttons' + (p.names.length ? ': ' + p.names.join(' | ') : '') + '; rule: ' + rule;
+    var data = { count: count, rule: submits.length > 0 ? 'exactly-one-with-form' : 'at-most-one', submitButtons: submits.length };
+    var ok = submits.length > 0 ? count === 1 : count <= 1;
+    return ok ? pass(evidence, data) : fail(evidence, data);
   }
 
   // ---------------------------------------------------------------------------------------------------------------- C10
@@ -807,7 +854,7 @@
   }
 
   window.JLiteRubric = {
-    c1: c1, c2: c2, c3: c3, c4: c4, c7: c7, c8: c8, c9: c9, c10: c10, c11: c11,
+    c1: c1, c2: c2, c3: c3, c4: c4, c7: c7, c8: c8, c9: c9, c9v1: c9v1, c10: c10, c11: c11,
     c5SetupPrepare: c5SetupPrepare, actionDisabled: actionDisabled, snapshot: snapshot, c5SetupClassify: c5SetupClassify,
     c5DeletePrepare: c5DeletePrepare, c5DeleteFindAfterToggle: c5DeleteFindAfterToggle, c5DeleteClassify: c5DeleteClassify,
     c6Prepare: c6Prepare, c6Verdict: c6Verdict, theme: theme, hiddenOverflow: hiddenOverflow, visibleLines: visibleLines

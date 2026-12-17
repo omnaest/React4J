@@ -73,6 +73,11 @@ public class JLiteJudgePackScriptTest
                     Files.write(this.captures.resolve(CODES.get(i) + "-" + view + suffix + ".png"), png(i * 20 + (view.equals("phone") ? 7 : 0) + (suffix.isEmpty() ? 0 : 3), null));
                 }
             }
+            // plan-372 section 39: the phone after the first entry name was tapped exists for the screens that have a list (not for aaa and bbb, the setup pair)
+            if (i >= 2)
+            {
+                Files.write(this.captures.resolve(CODES.get(i) + "-phone-detail-full.png"), png(i * 20 + 11, null));
+            }
         }
     }
 
@@ -175,9 +180,10 @@ public class JLiteJudgePackScriptTest
         Run run = this.run(output, 3, 42, "-Full");
 
         assertEquals(0, run.exitCode(), run.output());
-        List<String> expected = List.of("pair-m1-X-desktop.png", "pair-m1-X-phone.png", "pair-m1-Y-desktop.png", "pair-m1-Y-phone.png", "pair-s1-X-desktop.png", "pair-s1-X-phone.png",
-                                        "pair-s1-Y-desktop.png", "pair-s1-Y-phone.png", "single-1-desktop.png", "single-1-phone.png", "single-2-desktop.png", "single-2-phone.png",
-                                        "single-3-desktop.png", "single-3-phone.png");
+        List<String> expected = List.of("pair-m1-X-desktop.png", "pair-m1-X-phone-detail.png", "pair-m1-X-phone.png", "pair-m1-Y-desktop.png", "pair-m1-Y-phone-detail.png", "pair-m1-Y-phone.png",
+                                        "pair-s1-X-desktop.png", "pair-s1-X-phone.png", "pair-s1-Y-desktop.png", "pair-s1-Y-phone.png", "single-1-desktop.png", "single-1-phone-detail.png",
+                                        "single-1-phone.png", "single-2-desktop.png", "single-2-phone-detail.png", "single-2-phone.png", "single-3-desktop.png", "single-3-phone-detail.png",
+                                        "single-3-phone.png");
         Set<String> folders = new HashSet<>();
         try (Stream<Path> children = Files.list(output))
         {
@@ -195,9 +201,87 @@ public class JLiteJudgePackScriptTest
                 {
                     assertFalse(name.contains(code), name + " names the code " + code);
                 }
-                assertTrue(Pattern.matches("(pair-[A-Za-z0-9-]+-[XY]|single-[0-9]+)-(desktop|phone)\\.png", name), name);
+                assertTrue(Pattern.matches("(pair-[A-Za-z0-9-]+-[XY]|single-[0-9]+)-(desktop|phone|phone-detail)\\.png", name), name);
             }
         }
+    }
+
+    /**
+     * Plan-372 section 39: a code with a {@code -phone-detail-full.png} capture gets {@code ...-phone-detail.png} beside its other images, under the same neutral
+     * names, as a byte copy of that capture, and the manifest names the codes that had one; a code without one (the setup pair, which has no list) gets none.
+     * It would fail on the script as it was: its folders held no {@code phone-detail} file and its manifest no {@code phoneDetailCodes}.
+     */
+    @Test
+    public void testThePhoneDetailImageIsCopiedBesideTheOthersForCodesThatHaveOneAndForNoOther() throws Exception
+    {
+        Path output = this.work.resolve("pack");
+        assertEquals(0, this.run(output, 3, 7, "-Full").exitCode());
+
+        JsonNode manifest = MAPPER.readTree(Files.readString(output.resolve("manifest.json")));
+        Set<String> listed = new HashSet<>();
+        manifest.get("phoneDetailCodes")
+                .forEach(code -> listed.add(code.asText()));
+        assertEquals(Set.of("ccc", "ddd", "eee", "fff", "ggg"), listed, "the manifest names the codes that had a phone-detail capture");
+        for (JsonNode judge : manifest.get("judges"))
+        {
+            Path folder = output.resolve(judge.get("folder")
+                                              .asText());
+            for (String pair : List.of("s1", "m1"))
+            {
+                for (String side : List.of("X", "Y"))
+                {
+                    String code = judge.get("pairs")
+                                       .get(pair)
+                                       .get(side)
+                                       .asText();
+                    Path copy = folder.resolve("pair-" + pair + "-" + side + "-phone-detail.png");
+                    if (listed.contains(code))
+                    {
+                        assertArrayEquals(Files.readAllBytes(this.captures.resolve(code + "-phone-detail-full.png")), Files.readAllBytes(copy), pair + " " + side);
+                    }
+                    else
+                    {
+                        assertFalse(Files.exists(copy), "no phone-detail capture exists for " + code + ", so there is no image for " + pair + " " + side);
+                    }
+                }
+            }
+            for (int number = 1; number <= 3; number++)
+            {
+                String code = judge.get("singles")
+                                   .get(String.valueOf(number))
+                                   .asText();
+                assertArrayEquals(Files.readAllBytes(this.captures.resolve(code + "-phone-detail-full.png")), Files.readAllBytes(folder.resolve("single-" + number + "-phone-detail.png")));
+            }
+        }
+    }
+
+    @Test
+    public void testTheViewportSuffixLooksForTheViewportPhoneDetailAndFindsNoneWhenOnlyTheFullOnesExist() throws Exception
+    {
+        Path output = this.work.resolve("pack");
+        assertEquals(0, this.run(output, 1, 1, "").exitCode());
+
+        assertFalse(names(output.resolve("judge-1")).stream()
+                                                    .anyMatch(name -> name.contains("phone-detail")),
+                    "with the viewport suffix the full-length phone-detail captures are not used");
+        assertEquals(0, MAPPER.readTree(Files.readString(output.resolve("manifest.json")))
+                              .get("phoneDetailCodes")
+                              .size());
+    }
+
+    @Test
+    public void testAPhoneDetailCaptureThatCarriesATextChunkIsRefusedBeforeAnythingIsWritten() throws Exception
+    {
+        Files.write(this.captures.resolve("ccc-phone-detail-full.png"), png(1, textChunk("C:\\secret\\path\\ccc")));
+        Path output = this.work.resolve("pack");
+
+        Run run = this.run(output, 1, 1, "-Full");
+
+        assertNotEquals(0, run.exitCode(), run.output());
+        assertTrue(run.output()
+                      .contains("metadata chunks"),
+                   run.output());
+        assertFalse(Files.exists(output));
     }
 
     @Test

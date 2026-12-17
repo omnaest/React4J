@@ -94,6 +94,11 @@ photographed identically. The harness holds no screen design: nothing but a triv
   content: the application scrolls inside the page, so a full-page screenshot is not enough; the viewport grows by the hidden vertical overflow (`OVERFLOW_JS`, measured again after
   every step, at most 8 steps and 16000px) until it is 0, and the capture asserts it is 0 at capture time. It runs after, and on a page of its own beside, the viewport captures,
   which are written exactly as before (the option does not touch them).
+  **Phone detail (plan-372 section 39, F3):** with the same option, after the two full-length captures, a screen that has a list of entries is opened once more at 400 wide, the name of the first
+  entry is tapped, the page is settled, and `<code>-phone-detail-full.png` is written as a full-length capture (hidden vertical overflow 0 asserted): the state a phone user reaches next. The entry is found and
+  activated by `JLiteRubricChecks.c6PrepareTarget` / `c6ActivateTarget`, the very functions C6 uses (the first entry, or the second when the first is already shown outside the list), so the check and the
+  photograph agree. A screen with no list (setup), or whose entry names are not links or buttons, writes nothing and prints a `JLITE-PHONE-DETAIL` line saying why. The default output and the other
+  full-length files are byte-identical to what they were (shown by hashing runs of the old and the new code); the full-length writing was extracted into one method that both captures use.
 
 ## Rubric checks and judge packs (plan-372 slice K9-O, kanban 7b80a925)
 
@@ -111,7 +116,10 @@ selectors, text snippets and numbers).
   action needs a confirmation (setup: both password fields filled with a synthetic value, nothing ticked, the primary action pressed; master-detail and dashboard: a delete or
   remove control, found in a row menu if need be); C6 the entry names are links or buttons and the first one changes an area outside the list (the second one when the first is
   already shown there); C7 columns and fields shown (measurement, `MEASURED`, never scored); C8 a summary precedes the first table or list (an integer equal to the number of entries
-  or to a status count, or `Section` role SUMMARY / `StatTile` markup); C9 exactly one filled primary button; C10 the key warning container's first sentence is bold (weight 600+);
+  or to a status count, or `Section` role SUMMARY / `StatTile` markup); C9 (v2, plan-372 section 39) at most one filled primary button, and exactly one when the view holds a form with a submit button (a visible non-link, non-toggle button inside a visible `form`; React4J renders every
+  form button as `type="button"`); the evidence names the count and the rule that applied (`data.rule`: `at-most-one` or `exactly-one-with-form`); **the v1 wording (exactly one, whatever the view holds) stays in every
+  `-checks.json` as the unscored measurement `C9v1`**, so old and new can be compared; a dashboard or a list with nothing selected has no primary action and passes v2 (the only way to pass v1 there was to invent a
+  button); C10 the key warning container's first sentence is bold (weight 600+);
   C11 headings never skip a level on descent, are never drawn larger than a higher level, frames nest at most 3 deep; C12 axe finds nothing. C3 and C4 apply at 400 only.
 - **Absence needs evidence.** C5, C8 and C10 pass only with the thing found; finding nothing is FAIL or N_A with the reason. The **brief** is the simple class name
   (`VaultSetupScreen` setup, `PartnerManagementScreen` master-detail, `PumpDashboardScreen` dashboard); any other name makes the brief-specific checks N_A with that reason.
@@ -128,7 +136,9 @@ selectors, text snippets and numbers).
 - **`jlite/New-JLiteJudgePack.ps1`** builds the blind folders: `-CaptureFolder`, `-Full` (or `-Suffix '-full'`; none for the viewport captures of `docs/jlite`), `-Pairs 'id=codeA,codeB;...'`,
   `-Singles code,code`, `-JudgeCount`, `-Seed`, `-OutputRoot` (must be under `%TEMP%`, `-Force` rebuilds). Per judge folder only `pair-<id>-X|Y-desktop|phone.png` and
   `single-<n>-desktop|phone.png`; X/Y per judge and pair and the numbering of the singles are drawn at random (own 32-bit generator, so a seed gives the same draws on every runtime);
-  ONE `manifest.json` beside the judge folders maps judge, pair, X/Y and single number to the codes. It refuses a capture or a copied image that carries a text, EXIF or other
+  ONE `manifest.json` beside the judge folders maps judge, pair, X/Y and single number to the codes (and lists `phoneDetailCodes`). **Phone detail (section 39, F3):** for a code whose capture folder holds
+  `<code>-phone-detail<Suffix>.png` (so `-phone-detail-full.png` with `-Full`) the judge folder also gets `pair-<id>-X|Y-phone-detail.png` / `single-<n>-phone-detail.png`, under the same naming and metadata
+  rules; a code without it (setup) gets none, and the draws are unchanged. It refuses a capture or a copied image that carries a text, EXIF or other
   metadata chunk. `JLiteJudgePackScriptTest` runs it for real (content, manifest truth, determinism, refusals; Windows PowerShell only).
 - **A spotless note.** `mvn spotless:apply` on this module reformats about 40 files that origin/master carries unformatted (other slices' tests and the trial screens): run it, then revert
   the files that are not yours, or scope it with `-DspotlessFiles=<regex>`.
@@ -347,7 +357,7 @@ is created per `apply`, so each served root has its own eight in-memory partners
 Section of role DETAIL titled with the partner's name, a `DescriptionList`, and a `Form` with `withContextKey("partner-<id>-r<revision>")` and `withButtonRow()` (Cancel, then Save last; Save validates the name, stores the values
 and bumps the revision so the form starts again from the stored data; Cancel only bumps it). **The field names carry the form key too** (`name-partner-2-r0`): the browser sends the data of every context it holds with each event and the server
 merges it BY FIELD NAME into the form it renders next, so equal field names in two record forms carried the previous partner's typed values into the next form (and into a Cancel that starts again); measured red: after
-selecting another partner the City input still showed the first partner's city while the server held the right one (a `withContextKey` change alone does not prevent it; reported to the orchestrator). Nothing selected: an `EmptyState` "Select a partner to see and edit it". `withActivePane` follows the selection and "back" (`withBackAction("All
+selecting another partner the City input still showed the first partner's city while the server held the right one (a `withContextKey` change alone does not prevent it; reported to the orchestrator). **It opens with the first partner selected** (plan-372 section 39, F2: the detail and the form are visible at once, Save is the one filled primary; the phone still opens on the list, `detailsActive` is false, so tapping a name opens the detail); the `EmptyState` "Select a partner to see and edit it" shows only when nothing can be selected (the selected partner was deleted). `withActivePane` follows the selection and "back" (`withBackAction("All
 partners", ...)`) only switches the pane: the selection survives it, so the list shows the selected row and the focus returns to its link.
 
 `MasterDetailTemplateChecks` (`MasterDetailTemplate{Modern,ModernDark,Tabler,TablerDark,Stock}IT`; stock checks dark through `data-bs-theme`; Modern/Tabler light and dark write screenshots to
@@ -370,9 +380,10 @@ naming the deleted pump and an `EmptyState` with its own "New pump" action when 
 
 - **One rerendering container holds the whole screen, Page included.** An event refreshes only the rerendering container enclosing the control that raised it, so a `Page.addAction` button outside any container
   changes state and shows nothing (found red: the header "New pump" did nothing). It also keeps the subtitle count live (`Page.withSubtitle` is static per render).
-- **The acknowledgement is enforced on the server, as a validation message on the checkbox** (`messaging.addValidationMessage(field, INVALID, ...)`): `ButtonFormElement` has no disabled state and
-  `CheckboxFormElement.withDisabled` is static, so "disabled until ticked" is not expressible without a framework change. The same mechanism guards `LoginSetupTemplate`'s "I understand the master password
-  cannot be recovered" before "Create vault". The delete form key and the checkbox field name carry an `openings` counter, so a reopened dialog starts unticked.
+- **The acknowledgement is a gate in the browser and a check on the server** (plan-372 section 39, F2): the Delete button is `withDisabledUntilChecked(acknowledged)`, and the handler still answers an unticked
+  event with a validation message on the checkbox (`messaging.addValidationMessage(field, INVALID, ...)`). The same pair guards `LoginSetupTemplate`'s "I understand the master password
+  cannot be recovered" before "Create vault". Since the button cannot be pressed unticked, the checks prove the server line on the wire (`AcknowledgementWire`: the event of a legitimate click is captured,
+  its acknowledgement field set to false, and replayed through the browser's request context; the crud-list test aborts the legitimate request so that nothing is deleted by it). The delete form key and the checkbox field name carry an `openings` counter, so a reopened dialog starts unticked.
 - **Checks:** `CrudListTemplateChecks` (`CrudListTemplate{Modern,ModernDark,Tabler,TablerDark,Stock}IT`, 16 tests; Modern light also writes the delete dialog screenshot; stock writes none) with `@TestMethodOrder`:
   the pristine page is `@Order(0)`, screenshots `@Order(1)`, the test that deletes every pump through the UI and checks the empty state is `@Order(MAX)`, because the pumps are server state shared by the
   tests of one Spring context (`openAt` closes a leftover dialog with Escape). Screenshots: `React4J/docs/templates/crud-list/`.
@@ -399,7 +410,9 @@ presets of each.
   eight sample pumps), then the section "Pumps" with a COMPACT hover table (`withStackedBelow(MD)`, name links that select the pump and move the detail line in the section subtitle, location, status badge, flow and last
   service inline; the pump in fault is the selected row, bold on a tint, location and last service `Text.Style.MUTED`), then a NOTE section with one sentence. No filled button. The page sits in one rerendering container (the
   link changes server state). `DashboardTemplateChecks`: the first section is SUMMARY with the four tiles, the table has all five declared columns visible at 1280 (header and every cell inside the viewport, not clipped) and
-  stacked records with all five fields at 400, the emphasis (one `aria-current` row, weight, muted cells), no filled button, the click moves the selection (last, `@Order(MAX)`), ids, clipping, axe and the two lints.
+  stacked records with all five fields at 400, the emphasis (one `aria-current` row, weight, muted cells), no filled button, the click moves the selection (last, `@Order(MAX)`), ids, clipping, axe and the two lints. **F2 finding (section 39, no change made):** the dashboard already opens with its most urgent pump selected, and the detail of the selected pump is
+  one sentence in the section subtitle that repeats the row's own location, status and last service (the flow is only in the row). No detail section was added: the brief's five pump facts are exactly the five columns, so a
+  section would repeat them. The weakness is on a phone, where the sentence sits above eight stacked records, so tapping a name far down changes text that is off screen (`-phone-detail-full.png` shows it).
 - **`settings`:** a `DEFAULT` page "Settings" with one section per group (Profile, Notifications, Security, Delete account), each holding ONE `Form` with its own `withContextKey("settings-<group>-r<revision>")` and
   `withButtonRow()`: Cancel as `Variant.LINK` first (it raises the group's revision, so the form starts again from the stored values), the primary Save last; on/off settings are `CheckboxType.SWITCH` (the committed API has
   no other on/off element), choices are drop downs; Save stores only its own group and answers with a `VALID` message. Delete account is acknowledged (bold lead, a checkbox, a `DANGER` button that answers with a validation

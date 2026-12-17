@@ -43,7 +43,8 @@ final class JLiteRubricReport
                                                   new CheckInfo("C6", "entry names link to the detail", List.of(4), true),
                                                   new CheckInfo("C7", "columns and key attributes shown (measurement)", List.of(1), false),
                                                   new CheckInfo("C8", "a summary precedes the detail", List.of(1, 5), true),
-                                                  new CheckInfo("C9", "exactly one primary button", List.of(2), true),
+                                                  new CheckInfo("C9", "at most one filled primary button (exactly one when the view holds a form with a submit button)", List.of(2), true),
+                                                  new CheckInfo("C9v1", "exactly one filled primary button (C9 as first worded, kept as a measurement)", List.of(2), false),
                                                   new CheckInfo("C10", "the key warning has a bold lead sentence", List.of(2), true),
                                                   new CheckInfo("C11", "headings and nesting are consistent", List.of(6), true),
                                                   new CheckInfo("C12", "axe finds no violation", List.of(), true));

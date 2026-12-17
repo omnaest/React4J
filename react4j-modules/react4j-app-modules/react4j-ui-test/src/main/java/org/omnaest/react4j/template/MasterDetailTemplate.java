@@ -37,8 +37,9 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
  * record, the key attributes city, status and email stand inline in their own columns, the selected row is bold and tinted, every row has an action menu with
  * Edit and Delete, and below the md breakpoint the table becomes stacked records that keep every field); the details pane is a level 1 {@code Section} of
  * role {@code DETAIL} titled with the record's name, holding a description list of the attributes and an edit form whose buttons sit in a button row (Cancel,
- * then Save last). With nothing selected the details pane shows an empty state. On a phone one pane shows at a time: selecting a record shows its details, and
- * the back action above them returns to the list with the keyboard focus on the record that was selected.
+ * then Save last: the one filled primary action). The screen opens with the first record selected, so the details and the form are visible at once; only when
+ * nothing can be selected (the selected record was deleted) does the details pane show an empty state. On a phone one pane shows at a time and the list is the
+ * first one: tapping a name shows its details, and the back action above them returns to the list with the keyboard focus on the record that was selected.
  * <p>
  * <b>How to use it.</b> Copy this one file into your application and change the package. Everything it needs is the React4J API: there is no Spring
  * annotation, no injection and no CSS. Serve it by returning it from {@code ReactUI#addNewComponent(...)}, for example
@@ -146,15 +147,16 @@ public class MasterDetailTemplate implements UIComponentFactoryFunction
      */
     private static class Screen
     {
-        private final List<Partner> partners = new ArrayList<>(List.of(new Partner(1, "Aqua Systems GmbH", "Hamburg", Status.ACTIVE, "office@aqua-systems.example", "Lena Fischer"),
-                                                                       new Partner(2, "Brandt Pumpen", "Munich", Status.ACTIVE, "info@brandt-pumpen.example", "Jonas Brandt"),
-                                                                       new Partner(3, "Cascade Water Ltd", "Bristol", Status.PENDING, "hello@cascade-water.example", "Priya Nair"),
-                                                                       new Partner(4, "Delta Flow", "Rotterdam", Status.ACTIVE, "sales@delta-flow.example", "Bram de Vries"),
-                                                                       new Partner(5, "Eco Valve SA", "Lyon", Status.INACTIVE, "contact@eco-valve.example", "Claire Moreau"),
-                                                                       new Partner(6, "Fontana Impianti", "Turin", Status.ACTIVE, "ufficio@fontana-impianti.example", "Marco Rossi"),
-                                                                       new Partner(7, "Grundwasser Nord", "Kiel", Status.PENDING, "kontakt@grundwasser-nord.example", "Tina Schulz"),
-                                                                       new Partner(8, "Hydro Partners", "Vienna", Status.ACTIVE, "team@hydro-partners.example", "Paul Weber")));
-        private Integer             selectedId;
+        private final List<Partner> partners   = new ArrayList<>(List.of(new Partner(1, "Aqua Systems GmbH", "Hamburg", Status.ACTIVE, "office@aqua-systems.example", "Lena Fischer"),
+                                                                         new Partner(2, "Brandt Pumpen", "Munich", Status.ACTIVE, "info@brandt-pumpen.example", "Jonas Brandt"),
+                                                                         new Partner(3, "Cascade Water Ltd", "Bristol", Status.PENDING, "hello@cascade-water.example", "Priya Nair"),
+                                                                         new Partner(4, "Delta Flow", "Rotterdam", Status.ACTIVE, "sales@delta-flow.example", "Bram de Vries"),
+                                                                         new Partner(5, "Eco Valve SA", "Lyon", Status.INACTIVE, "contact@eco-valve.example", "Claire Moreau"),
+                                                                         new Partner(6, "Fontana Impianti", "Turin", Status.ACTIVE, "ufficio@fontana-impianti.example", "Marco Rossi"),
+                                                                         new Partner(7, "Grundwasser Nord", "Kiel", Status.PENDING, "kontakt@grundwasser-nord.example", "Tina Schulz"),
+                                                                         new Partner(8, "Hydro Partners", "Vienna", Status.ACTIVE, "team@hydro-partners.example", "Paul Weber")));
+        /** The screen opens with the first partner selected, so its details and form are visible at once (an empty details pane is for when nothing can be selected). */
+        private Integer             selectedId = 1;
         /** Whether a phone shows the details (true after a selection) or the list (after "back"); the selection itself survives "back". */
         private boolean             detailsActive;
         private String              deletedName;

@@ -146,17 +146,29 @@ final class JLiteRubricChecks
         outcomes.add(brief.hasEntries() ? script(page, "C7", "JLiteRubric.c7()") : notApplicable("C7", entriesReason(brief)));
         outcomes.add(brief.hasEntries() ? script(page, "C8", "JLiteRubric.c8()") : notApplicable("C8", entriesReason(brief)));
         outcomes.add(script(page, "C9", "JLiteRubric.c9()"));
+        // v1 (exactly one filled primary button), kept as a separate measurement so that old and new results can be compared (plan-372 section 39)
+        outcomes.add(script(page, "C9v1", "JLiteRubric.c9v1()"));
         outcomes.add(brief == Brief.UNKNOWN ? notApplicable("C10", unknownBriefReason()) : script(page, "C10", "JLiteRubric.c10('" + brief.name() + "')"));
         outcomes.add(script(page, "C11", "JLiteRubric.c11()"));
         outcomes.add(c12Axe(page));
         outcomes.add(c5IrreversibleActionNeedsConfirmation(page, brief));
-        outcomes.sort((first, second) -> Integer.compare(number(first.id()), number(second.id())));
+        outcomes.sort((first, second) -> number(first.id()) != number(second.id()) ? Integer.compare(number(first.id()), number(second.id()))
+                : first.id()
+                       .compareTo(second.id()));
         return outcomes;
     }
 
+    /**
+     * The number of a check id: 9 for {@code C9} and for its measurement {@code C9v1}
+     */
     private static int number(String id)
     {
-        return Integer.parseInt(id.substring(1));
+        int end = 1;
+        while (end < id.length() && Character.isDigit(id.charAt(end)))
+        {
+            end++;
+        }
+        return Integer.parseInt(id.substring(1, end));
     }
 
     static String unknownBriefReason()
@@ -318,25 +330,17 @@ final class JLiteRubricChecks
     @SuppressWarnings("unchecked")
     static Outcome c6EntryNamesLinkToDetail(Page page)
     {
-        install(page);
-        Map<String, Object> prepared = (Map<String, Object>) page.evaluate("JLiteRubric.c6Prepare(0)");
+        Map<String, Object> prepared = c6PrepareTarget(page);
         if (!Boolean.TRUE.equals(prepared.get("found")))
         {
             return notApplicable("C6", String.valueOf(prepared.get("why")));
-        }
-        if (Boolean.TRUE.equals(prepared.get("alreadyShown")) && ((Number) prepared.get("entries")).intValue() > 1)
-        {
-            prepared = (Map<String, Object>) page.evaluate("JLiteRubric.c6Prepare(1)");
         }
         boolean clicked = false;
         if (Boolean.TRUE.equals(prepared.get("hasTarget")))
         {
             try
             {
-                page.locator("[data-rubric-target]")
-                    .first()
-                    .click(new Locator.ClickOptions().setTimeout(5000));
-                settle(page);
+                c6ActivateTarget(page);
                 clicked = true;
             }
             catch (PlaywrightException e)
@@ -345,6 +349,38 @@ final class JLiteRubricChecks
             }
         }
         return parse("C6", (Map<String, Object>) page.evaluate("arg => JLiteRubric.c6Verdict(arg.prep, arg.clicked)", Map.of("prep", prepared, "clicked", clicked)));
+    }
+
+    /**
+     * The entry name C6 activates, found and tagged ({@code data-rubric-target}): the first entry's, or the second one's when the first is already shown
+     * outside the list. The answer of the script: {@code found} (a list with two entries or more exists, else {@code why}), {@code hasTarget} (that entry's name
+     * is a link or a button), {@code entries}, {@code name}. Plan-372 section 39 (F2): the phone-detail capture of {@code JLiteScreenshotIT} taps the very same
+     * target, so the check and the photograph agree on what "the first entry" is.
+     */
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> c6PrepareTarget(Page page)
+    {
+        install(page);
+        Map<String, Object> prepared = (Map<String, Object>) page.evaluate("JLiteRubric.c6Prepare(0)");
+        if (Boolean.TRUE.equals(prepared.get("found")) && Boolean.TRUE.equals(prepared.get("alreadyShown")) && ((Number) prepared.get("entries")).intValue() > 1)
+        {
+            prepared = (Map<String, Object>) page.evaluate("JLiteRubric.c6Prepare(1)");
+        }
+        return prepared;
+    }
+
+    /**
+     * Activates the target {@link #c6PrepareTarget(Page)} tagged and waits until the page has settled
+     *
+     * @throws PlaywrightException
+     *             if it cannot be activated within 5 seconds
+     */
+    static void c6ActivateTarget(Page page)
+    {
+        page.locator("[data-rubric-target]")
+            .first()
+            .click(new Locator.ClickOptions().setTimeout(5000));
+        settle(page);
     }
 
     private static String firstLine(Exception e)

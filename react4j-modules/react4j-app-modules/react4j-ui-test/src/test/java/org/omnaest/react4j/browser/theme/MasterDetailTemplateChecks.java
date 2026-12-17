@@ -45,12 +45,13 @@ import com.microsoft.playwright.options.ScreenshotCaret;
  * <li>At 400 only the active pane shows: the list while nothing is selected, the details with the back action once a partner is; "back" returns to the list
  * with the focus on the link of the partner that was selected (the selection survives "back"); nothing scrolls sideways.</li>
  * <li>The form data follows the record (plan-372 e71534a5 O3): switching partners shows the new partner's data, saving one changes no other.</li>
- * <li>The empty state shows while nothing is selected; the ids are unique and every reference resolves; axe finds no critical violation and no serious
+ * <li>The screen opens with the first partner selected (details and form visible, Save the one filled primary); the empty state shows only when nothing
+ * can be selected any more (the selected partner was deleted); the ids are unique and every reference resolves; axe finds no critical violation and no serious
  * {@code color-contrast}; the structure lint and the context id lint are clean.</li>
  * </ul>
  * Every geometry, focus and contrast limb has a negative control in this class (testing P13). The partners and the selection are server state shared by the
- * tests of one context, so the one test that needs "nothing selected" runs first, each other test selects what it needs through the UI, and the one test that
- * deletes a partner runs last.
+ * tests of one context, so the one test that needs the pristine start (the first partner selected, nothing saved) runs first, each other test selects what it
+ * needs through the UI, and the one test that deletes a partner (and so reaches the empty state) runs last.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 abstract class MasterDetailTemplateChecks extends ThemeBrowserSupport
@@ -172,12 +173,14 @@ abstract class MasterDetailTemplateChecks extends ThemeBrowserSupport
     }
 
     /**
-     * Runs first: nothing is selected yet. The details pane holds the empty state and no form at 1280, the list shows alone at 400 (no details, no back
-     * action), the page has one main and one h1, and the list holds the eight partners, each name a link.
+     * Runs first, on the pristine start (plan-372 section 39, K9 fix round 1, F2): the screen opens with the first partner selected. At 1280 the details pane holds
+     * that partner's details and form, not the empty state, with exactly one filled primary button, Save; the selected row is the first one; at 400 the list is
+     * still the first pane (no details, no back action), so tapping a name still opens the detail. The page has one main and one h1, and the list holds the eight
+     * partners, each name a link. Red first: with no initial selection the "no empty state" assertion fails.
      */
     @Test
     @Order(0)
-    public void testNothingSelectedShowsTheEmptyStateAtDesktopAndTheListAloneAtPhoneWidthAndTheListHoldsEightPartners()
+    public void testTheScreenOpensWithTheFirstPartnerSelectedItsDetailAndFormVisibleAndSaveTheOneFilledPrimaryAndAtPhoneWidthTheListIsStillTheFirstPane() throws IOException
     {
         this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
 
@@ -195,25 +198,43 @@ abstract class MasterDetailTemplateChecks extends ThemeBrowserSupport
         assertEquals(8, this.page.locator("main table.table-sm tbody button.react4j-inline-link")
                                  .count(),
                      "every partner name is a link");
-        assertTrue(this.page.getByText(MasterDetailTemplate.EMPTY_TITLE, new Page.GetByTextOptions().setExact(true))
-                            .isVisible(),
-                   "the detail pane holds the empty state");
-        assertEquals(0, this.page.locator("main form")
+        assertFalse(this.page.getByText(MasterDetailTemplate.EMPTY_TITLE, new Page.GetByTextOptions().setExact(true))
+                             .isVisible(),
+                    "a partner is selected from the start: no empty state");
+        assertEquals(1, this.page.locator("main table tr[aria-current=true]")
                                  .count(),
-                     "no form while nothing is selected");
-        assertEquals(0, this.page.locator("main table tr[aria-current=true]")
+                     "one row is selected");
+        assertEquals(FIRST, this.page.locator("main table tr[aria-current=true] button.react4j-inline-link")
+                                     .innerText(),
+                     "the first partner is the selected one");
+        assertEquals(List.of(), selectedRowViolations(this.measure(ROW_WEIGHTS_JS), 0));
+        assertEquals(FIRST, this.page.locator(DETAIL_SECTION + " h2")
+                                     .innerText(),
+                     "the details are those of the first partner");
+        assertEquals(1, this.page.locator("main form")
                                  .count(),
-                     "no row is selected");
+                     "the edit form is visible");
+        assertEquals(List.of(MasterDetailTemplate.SAVE_LABEL), this.page.locator("main button.btn-primary")
+                                                                        .allInnerTexts(),
+                     "Save is the one filled primary action");
         assertEquals(List.of(), desktopViolations(this.measure(PANES_JS)));
+        if (this.screenshotStem() != null)
+        {
+            this.persistScreenshot(this.screenshotStem() + "-open-desktop.png");
+        }
 
         this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
-        assertEquals(List.of(), phoneViolations(this.measure(PANES_JS), MasterDetails.Pane.MASTER), "nothing selected: the list alone at 400");
+        if (this.screenshotStem() != null)
+        {
+            this.persistScreenshot(this.screenshotStem() + "-open-phone.png");
+        }
+        assertEquals(List.of(), phoneViolations(this.measure(PANES_JS), MasterDetails.Pane.MASTER), "a partner is selected but the list is still the first pane at 400");
         assertEquals(8, this.page.locator("main [role=list] > [role=listitem]")
                                  .count(),
                      "the list is stacked records at 400");
         assertFalse(this.page.getByText(MasterDetailTemplate.EMPTY_TITLE, new Page.GetByTextOptions().setExact(true))
                              .isVisible(),
-                    "the empty state is in the hidden details pane at 400");
+                    "there is no empty state at 400 either");
     }
 
     // ---- 1280: both panes side by side

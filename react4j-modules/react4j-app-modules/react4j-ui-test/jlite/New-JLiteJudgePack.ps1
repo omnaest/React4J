@@ -6,6 +6,9 @@
   For every judge it writes one folder holding ONLY images:
     pair-<id>-X-desktop.png, pair-<id>-X-phone.png, pair-<id>-Y-desktop.png, pair-<id>-Y-phone.png   (per pair)
     single-<n>-desktop.png, single-<n>-phone.png                                                       (per single screen)
+  and, for a code whose capture folder holds <code>-phone-detail<Suffix>.png (plan-372 section 39: the phone after the first entry
+  name was tapped), also pair-<id>-X-phone-detail.png / pair-<id>-Y-phone-detail.png / single-<n>-phone-detail.png, under the same
+  neutral naming and metadata rules. A code without that image (a screen with no list) gets none, and nothing else changes.
   Which of the two codes of a pair is X and which is Y is drawn at random per judge and pair, and the numbers of the single
   screens are a random permutation per judge. The mapping (judge, pair, X/Y -> code; judge, single number -> code) is written to
   ONE manifest.json at the root of the output, next to the judge folders and never inside one.
@@ -128,6 +131,23 @@ foreach ($code in $allCodes) {
     }
 }
 
+# The phone-detail capture is optional per code: it exists only for a screen with a list of entries.
+function Get-PhoneDetailSource {
+    param([string]$Code)
+    $candidate = Join-Path $captures ($Code + '-phone-detail' + $Suffix + '.png')
+    if (Test-Path -LiteralPath $candidate) { return $candidate }
+    return $null
+}
+$phoneDetailCodes = @()
+foreach ($code in $allCodes) {
+    $detail = Get-PhoneDetailSource -Code $code
+    if ($detail) {
+        $bad = @((Get-PngChunkTypes -Path $detail) | Where-Object { $ForbiddenPngChunks -contains $_ })
+        if ($bad.Count -gt 0) { throw "the capture $detail carries metadata chunks ($($bad -join ', ')) that could name a code or a path" }
+        $phoneDetailCodes += $code
+    }
+}
+
 # ---- output location: under %TEMP%, empty
 
 $tempRoot = [System.IO.Path]::GetFullPath($env:TEMP).TrimEnd('\') + '\'
@@ -154,6 +174,9 @@ for ($judge = 1; $judge -le $JudgeCount; $judge++) {
             foreach ($view in 'desktop', 'phone') {
                 Copy-Item -LiteralPath (Join-Path $captures ($side[1] + '-' + $view + $Suffix + '.png')) -Destination (Join-Path $folder ('pair-' + $pair.Id + '-' + $side[0] + '-' + $view + '.png'))
             }
+            if ($phoneDetailCodes -contains $side[1]) {
+                Copy-Item -LiteralPath (Get-PhoneDetailSource -Code $side[1]) -Destination (Join-Path $folder ('pair-' + $pair.Id + '-' + $side[0] + '-phone-detail.png'))
+            }
         }
     }
     $order = @($singleList)
@@ -168,6 +191,9 @@ for ($judge = 1; $judge -le $JudgeCount; $judge++) {
         foreach ($view in 'desktop', 'phone') {
             Copy-Item -LiteralPath (Join-Path $captures ($order[$n] + '-' + $view + $Suffix + '.png')) -Destination (Join-Path $folder ('single-' + $number + '-' + $view + '.png'))
         }
+        if ($phoneDetailCodes -contains $order[$n]) {
+            Copy-Item -LiteralPath (Get-PhoneDetailSource -Code $order[$n]) -Destination (Join-Path $folder ('single-' + $number + '-phone-detail.png'))
+        }
     }
     $judges += [ordered]@{ judge = $judge; folder = ('judge-' + $judge); pairs = $pairMap; singles = $singleMap }
 }
@@ -176,7 +202,7 @@ for ($judge = 1; $judge -le $JudgeCount; $judge++) {
 
 foreach ($judgeFolder in (Get-ChildItem -LiteralPath $output -Directory)) {
     foreach ($file in (Get-ChildItem -LiteralPath $judgeFolder.FullName -Force)) {
-        if ($file.Name -notmatch '^(pair-[A-Za-z0-9-]+-[XY]|single-[0-9]+)-(desktop|phone)\.png$') { throw "unexpected file in a judge folder: $($file.FullName)" }
+        if ($file.Name -notmatch '^(pair-[A-Za-z0-9-]+-[XY]|single-[0-9]+)-(desktop|phone|phone-detail)\.png$') { throw "unexpected file in a judge folder: $($file.FullName)" }
         foreach ($code in $allCodes) {
             if ($file.Name -match [regex]::Escape($code)) { throw "the file name $($file.Name) carries the code $code" }
         }
@@ -193,6 +219,7 @@ $manifest = [ordered]@{
     suffix       = $Suffix
     captureFolder = $captures
     judgeCount   = $JudgeCount
+    phoneDetailCodes = @($phoneDetailCodes)
     judges       = $judges
 }
 $manifestPath = Join-Path $output 'manifest.json'

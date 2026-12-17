@@ -43,9 +43,10 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
  * <li>Behaviour: the click handler of the button is where the vault is created. It receives the form data, in which the fields are named
  * {@value #PASSWORD_FIELD} and {@value #CONFIRMATION_FIELD}; this sample returns the data unchanged and checks only the acknowledgement (below), so
  * compare the two values before you accept the password.</li>
- * <li><b>The acknowledgement.</b> Creating the vault cannot be undone, so the form carries a checkbox ({@link #ACKNOWLEDGEMENT_LABEL}) and the button does
- * not proceed until it is ticked: an unticked click answers with a validation message on the checkbox. The framework cannot disable a form button depending
- * on another field, so the check is made in the click handler, on the server. Keep it.</li>
+ * <li><b>The acknowledgement.</b> Creating the vault cannot be undone, so the form carries a checkbox ({@link #ACKNOWLEDGEMENT_LABEL}) and the button is
+ * disabled until it is ticked ({@code Form.ButtonFormElement#withDisabledUntilChecked}). The check in the click handler stays: an unticked click that
+ * reaches the server answers with a validation message on the checkbox, because the disabled button is a convenience of the browser and not a guarantee.
+ * Keep both.</li>
  * <li>Width: keep {@link Page.Width#NARROW}. A form of this size reads badly across a wide column.</li>
  * <li><b>The login variant</b> (the screen shown on every later start, once the password exists) drops the confirmation: delete the
  * {@link #CONFIRMATION_LABEL} input and change {@link #TITLE}, {@link #SUBTITLE} and {@link #SUBMIT_LABEL} to the words of unlocking (for example
@@ -96,11 +97,11 @@ public class LoginSetupTemplate implements UIComponentFactoryFunction
                                              .withLabel(ACKNOWLEDGEMENT_LABEL));
         form.addButton(button -> button.withText(SUBMIT_LABEL)
                                        .withVariant(Form.ButtonFormElement.Variant.PRIMARY)
+                                       .withDisabledUntilChecked(acknowledged)
                                        .onClick((data, messaging, context) ->
                                        {
-                                           // Creating the vault is irreversible: it only proceeds once the acknowledgement is ticked. The framework cannot disable a
-                                           // form button depending on another field, so the click answers with a message on the checkbox until then; the check stays
-                                           // on the server.
+                                           // Creating the vault is irreversible: the button is disabled until the acknowledgement is ticked (withDisabledUntilChecked,
+                                           // a convenience of the browser) and the click handler checks the box again, because only a check on the server is a guarantee.
                                            boolean ticked = data.getFieldValue(acknowledged)
                                                                 .map(Value::asBoolean)
                                                                 .orElse(false);
