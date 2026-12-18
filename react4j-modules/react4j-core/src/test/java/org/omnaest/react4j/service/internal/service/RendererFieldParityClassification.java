@@ -108,6 +108,7 @@ final class RendererFieldParityClassification
              "ScrollbarContainerNode#announcedUpdates", "TableNode.OptionsNode#size", "TableNode.OptionsNode#responsive", "AnkerNode#title");
         both(declared, "TableNode.OptionsNode#density", "TableNode.OptionsNode#hover", "TableNode.OptionsNode#striped", "TableNode.RowNode#actions", "TableNode#rowActionsLabel",
              "TableNode.RowNode#selected");
+        both(declared, "StackNode#wrap", "CardNode#horizontalScroll", "HeadingNode#visualLevel");
         both(declared, "StreamingTextNode#text");
         both(declared, "PageNode#title", "PageNode#subtitle", "PageNode#width");
         both(declared, "SectionNode#title", "SectionNode#subtitle", "SectionNode#headingId", "SectionNode#level", "SectionNode#role");
@@ -127,6 +128,10 @@ final class RendererFieldParityClassification
                              + "a cell is no breakpoint span, so honouring them would add wrappers around every cell of every grid. Pinned by "
                              + "GridContainerStaticRenderTest#testBreakpointSpansAndHiddenBelowDoNotChangeTheStaticOutput and GridContainerStaticRenderTest#testHiddenFromDoesNotChangeTheStaticOutput",
                    "GridContainerNode.CellNode#spans", "GridContainerNode.CellNode#hiddenBelow", "GridContainerNode.CellNode#hiddenFrom");
+        structural(declared, "documented structural difference of the static render, not a missing field (plan-410 L1): GridContainer.Cell#withVerticalAlignment javadoc. It is the "
+                             + "align-self class of the cell's column wrapper, which the static render never writes, and a cell does not ask for one by default, so honouring it would "
+                             + "add wrappers around every cell of every grid. Pinned by GridContainerStaticRenderTest#testVerticalAlignmentDoesNotChangeTheStaticOutput",
+                   "GridContainerNode.CellNode#verticalAlignment");
         structural(declared, "documented structural difference of the static render, not a missing field (plan-372 K3d): Table#withStackedBelow javadoc. The reflow is chosen by "
                              + "the viewport width through window.matchMedia in the client, and a static HTML page has no media queries and no script, so the static render "
                              + "always writes the table form. Pinned by TableStaticRenderTest#testStackedBelowDoesNotChangeTheStaticOutput",

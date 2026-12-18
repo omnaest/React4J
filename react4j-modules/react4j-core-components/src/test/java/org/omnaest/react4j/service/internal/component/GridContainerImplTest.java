@@ -299,6 +299,68 @@ public class GridContainerImplTest
         }
     }
 
+    /**
+     * plan-410 L1, criterion E: the client maps these names to {@code align-self-*} through one total function ({@code verticalAlignmentToken} in Cell.tsx,
+     * pinned there over exactly this list). A new member fails here BY NAME, which says the client mapping is the thing to extend; each member is carried by
+     * name, a cell that never asked (or asked for null) carries none, and the key is absent from the JSON then.
+     */
+    @Test
+    public void testTheVerticalAlignmentVocabularyIsTheOneTheClientMapsTotally()
+    {
+        assertEquals(List.of("TOP", "CENTER", "BOTTOM", "BASELINE", "STRETCH"),
+                     java.util.Arrays.stream(org.omnaest.react4j.domain.GridContainer.VerticalAlignment.values())
+                                     .map(Enum::name)
+                                     .collect(java.util.stream.Collectors.toList()));
+        for (org.omnaest.react4j.domain.GridContainer.VerticalAlignment alignment : org.omnaest.react4j.domain.GridContainer.VerticalAlignment.values())
+        {
+            assertEquals(alignment.name(), this.renderOneCell(c -> c.withVerticalAlignment(alignment))
+                                               .getVerticalAlignment(),
+                         "member " + alignment + " is not carried to the node by name");
+        }
+        assertEquals(null, this.renderOneCell(c -> c.withColumnSpan(6)).getVerticalAlignment());
+        assertEquals(null, this.renderOneCell(c -> c.withVerticalAlignment(org.omnaest.react4j.domain.GridContainer.VerticalAlignment.TOP)
+                                                    .withVerticalAlignment(null))
+                               .getVerticalAlignment());
+    }
+
+    /**
+     * plan-410 L1, criterion D: the serialised cell of a cell that never asked carries no {@code verticalAlignment} key.
+     */
+    @Test
+    public void testTheSerialisedDefaultCellCarriesNoVerticalAlignment()
+    {
+        com.fasterxml.jackson.databind.JsonNode json = com.fasterxml.jackson.databind.json.JsonMapper.builder()
+                                                                                                     .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS).build()
+                                                                                                     .valueToTree(this.renderOneCell(c -> c.withColumnSpan(4)));
+        org.junit.jupiter.api.Assertions.assertFalse(json.has("verticalAlignment"), json.toString());
+        com.fasterxml.jackson.databind.JsonNode aligned = com.fasterxml.jackson.databind.json.JsonMapper.builder()
+                                                                                                        .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
+                                                                                                        .build()
+                                                                                                        .valueToTree(this.renderOneCell(c -> c.withVerticalAlignment(org.omnaest.react4j.domain.GridContainer.VerticalAlignment.BASELINE)));
+        assertEquals("BASELINE", aligned.get("verticalAlignment")
+                                        .asText());
+    }
+
+    /**
+     * plan-410 L1, criterion R: the alignment survives templating (the cells are shared by the template copy).
+     */
+    @Test
+    public void testVerticalAlignmentSurvivesTemplating()
+    {
+        GridContainerImpl grid = new GridContainerImpl(this.newContext());
+        grid.addRow(row -> row.addCell(cell -> cell.withVerticalAlignment(org.omnaest.react4j.domain.GridContainer.VerticalAlignment.CENTER)
+                                                   .withContent(mock(UIComponent.class))));
+        GridContainerImpl templated = (GridContainerImpl) grid.asTemplateProvider()
+                                                              .get();
+
+        assertEquals("CENTER", ((GridContainerNode) templated.asRenderer()
+                                                             .render(mock(RenderingProcessor.class), Location.of("root"), Optional.empty())).getRows()
+                                                                                                                                            .get(0)
+                                                                                                                                            .getCells()
+                                                                                                                                            .get(0)
+                                                                                                                                            .getVerticalAlignment());
+    }
+
     @Test
     public void testSpansAndHiddenBelowSurviveTemplating()
     {

@@ -55,6 +55,18 @@ public interface GridContainer extends UIComponent<GridContainer>
         SM, MD, LG, XL, XXL
     }
 
+    /**
+     * How a {@link Cell} sits on the vertical axis of its row when the cells of the row differ in height: at the top, in the middle, at the bottom, on the
+     * text baseline shared with the other cells, or stretched to the height of the row.
+     * <p>
+     * The node carries the member NAME; the client maps every member to one Bootstrap {@code align-self-*} class through one total function
+     * ({@code verticalAlignmentToken} in {@code Cell.tsx}), pinned over {@link #values()} on both sides.
+     */
+    public static enum VerticalAlignment
+    {
+        TOP, CENTER, BOTTOM, BASELINE, STRETCH
+    }
+
     public static interface Row extends UIContentHolder<Row>
     {
         public Row addCell(Consumer<Cell> cellConsumer);
@@ -171,6 +183,28 @@ public interface GridContainer extends UIComponent<GridContainer>
          * @return this
          */
         public Cell withHiddenFrom(Breakpoint breakpoint);
+
+        /**
+         * Places the cell on the vertical axis of its row, for the cells of one row that are not equally high. The typical use is {@link VerticalAlignment#BASELINE}
+         * on every cell of a row that holds controls of different heights (a badge next to a button, a label next to an input), so that their texts sit on one
+         * line instead of one control hanging from the top. {@link VerticalAlignment#CENTER} centres a short cell against a tall one.
+         * <p>
+         * <b>What BASELINE aligns, measured:</b> the first LINE baseline of each cell. A badge sits on that baseline exactly, but a Bootstrap button carries
+         * {@code vertical-align: middle}, so its own text lies about 2 px off the line baseline of its cell. Measured in a browser at 1280 (text baseline of a badge
+         * against the text baseline of a button in the next cell): without the option 9.6 px (MODERN), 12.0 px (TABLER) and 10.0 px (stock); with BASELINE on both
+         * cells 1.6 px, 1.5 px and 2.0 px. So it removes about 8 of the 10 px, and does not give a pixel-exact match for a button.
+         * <p>
+         * Without the call (or with {@code null}) the cell is placed as before, which is stretched to the height of the row. Set it on each cell of the row that
+         * should take part: the option aligns a cell, not the row.
+         * <p>
+         * <b>Structural difference of the static render, not a missing field:</b> it is a class of the cell's column wrapper, which the static HTML render never
+         * writes (it emits the cells' content one after the other, see {@link #withColumnSpan(int)}), so the option has no effect there.
+         *
+         * @param verticalAlignment
+         *            the placement, or {@code null} for the default
+         * @return this
+         */
+        public Cell withVerticalAlignment(VerticalAlignment verticalAlignment);
 
         public Cell withHorizontalAlignment(HorizontalAlignment horizontalAlignment);
     }

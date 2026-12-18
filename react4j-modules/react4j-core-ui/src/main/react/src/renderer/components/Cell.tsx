@@ -11,6 +11,8 @@ export interface CellNode extends Node
     hiddenBelow?: string | null;
     /** The breakpoint name from which the cell is hidden (plan-372 K3c); absent when it is hidden at no width. */
     hiddenFrom?: string | null;
+    /** The `GridContainer.VerticalAlignment` member name of the cell (plan-410 L1); absent when the cell is placed as it always was. */
+    verticalAlignment?: string | null;
 }
 
 export interface Props
@@ -28,6 +30,23 @@ const BREAKPOINT_ORDER: string[] = ["SM", "MD", "LG", "XL", "XXL"];
 export function breakpointToken(name: string): string | null
 {
     return Object.prototype.hasOwnProperty.call(BREAKPOINT_TOKENS, name) ? BREAKPOINT_TOKENS[name] : null;
+}
+
+/**
+ * The ONE total mapping from the server's `GridContainer.VerticalAlignment` names to Bootstrap's `align-self-*` utilities (plan-410 L1). An unknown name (a
+ * newer server) yields no token and adds nothing.
+ */
+const VERTICAL_ALIGNMENT_TOKENS: { [name: string]: string } = {
+    TOP: "align-self-start",
+    CENTER: "align-self-center",
+    BOTTOM: "align-self-end",
+    BASELINE: "align-self-baseline",
+    STRETCH: "align-self-stretch"
+};
+
+export function verticalAlignmentToken(name: string): string | null
+{
+    return Object.prototype.hasOwnProperty.call(VERTICAL_ALIGNMENT_TOKENS, name) ? VERTICAL_ALIGNMENT_TOKENS[name] : null;
 }
 
 /**
@@ -59,6 +78,11 @@ export function cellClassName(node: CellNode): string
     if (hiddenFromToken !== null)
     {
         classes.push("d-" + hiddenFromToken + "-none");
+    }
+    const alignmentToken = node.verticalAlignment ? verticalAlignmentToken(node.verticalAlignment) : null;
+    if (alignmentToken !== null)
+    {
+        classes.push(alignmentToken);
     }
     return classes.join(" ");
 }

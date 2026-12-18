@@ -17,21 +17,29 @@ package org.omnaest.react4j.service.internal.nodes;
 
 import org.omnaest.react4j.domain.raw.Node;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class StackNode extends AbstractNode implements Node
 {
     @JsonProperty
-    private String type = "STACK";
+    private String  type = "STACK";
 
     @JsonProperty
-    private Node   content;
+    private Node    content;
 
     @JsonProperty
-    private String direction;
+    private String  direction;
 
     @JsonProperty
-    private int    gap;
+    private int     gap;
+
+    /**
+     * {@code true} when the children may wrap onto further lines (plan-410 L1); ABSENT otherwise, so the node of a stack that never asked is unchanged.
+     */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean wrap;
 
     @Override
     public String getType()
@@ -69,6 +77,24 @@ public class StackNode extends AbstractNode implements Node
     public StackNode setGap(int gap)
     {
         this.gap = gap;
+        return this;
+    }
+
+    /**
+     * @return {@code true} when the stack wraps, otherwise {@code null} (never {@code false}: the property is absent then)
+     */
+    public Boolean getWrap()
+    {
+        return this.wrap;
+    }
+
+    /**
+     * @param wrap
+     *            {@code true} to wrap; {@code false} stores nothing, so the property stays absent
+     */
+    public StackNode setWrap(boolean wrap)
+    {
+        this.wrap = wrap ? Boolean.TRUE : null;
         return this;
     }
 

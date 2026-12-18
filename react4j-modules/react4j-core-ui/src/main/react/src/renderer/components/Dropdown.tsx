@@ -18,6 +18,8 @@ export interface DropdownNode extends Node {
     ariaLabel?: string;
     /** Internal: the dropdown is the action menu of a table row (Table.Row#withActions); absent for every other dropdown. */
     rowActions?: boolean;
+    /** plan-410 L2: the opened menu scrolls inside a maximum height (see Dropdown.withScrollableMenu); absent unless true. */
+    scrollableMenu?: boolean | null;
 }
 
 export interface Props {
@@ -86,11 +88,16 @@ const SETTLE_MODIFIER = {
 
 const FIXED_POPPER_CONFIG = { strategy: "fixed" as const, modifiers: [SETTLE_MODIFIER, { name: "computeStyles", options: { adaptive: false } }] };
 
+/** The framework-owned hook class that custom.css gives the scrolling menu rule (plan-410 L2). It sits on the dropdown ROOT, whose .dropdown-menu child the rule targets. */
+export const SCROLLABLE_MENU_CLASS = "react4j-dropdown-scroll-menu";
+
 export class Dropdown extends React.Component<Props, {}> {
     public static TYPE: string = "DROPDOWN";
 
     public render(): JSX.Element {
         const node = this.props.node;
+        // plan-410 L2: undefined, not an empty string, so a dropdown that never asked adds no class and no attribute at all
+        const menuClass = node.scrollableMenu === true ? SCROLLABLE_MENU_CLASS : undefined;
 
         if (node.rowActions) {
             return (
@@ -105,6 +112,7 @@ export class Dropdown extends React.Component<Props, {}> {
             return (
                 <BSNavDropdown
                     title={renderToggleContent(node)}
+                    className={menuClass}
                     drop={node.drop ? (node.drop as "up" | "down" | "start" | "end") : undefined}
                 >
                     {node.items.map(renderDropdownItem)}
@@ -116,6 +124,7 @@ export class Dropdown extends React.Component<Props, {}> {
             <BSDropdownButton
                 title={renderToggleContent(node)}
                 variant={node.style || "primary"}
+                className={menuClass}
                 drop={node.drop ? (node.drop as "up" | "down" | "start" | "end") : undefined}
             >
                 {node.items.map(renderDropdownItem)}

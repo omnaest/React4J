@@ -272,6 +272,35 @@ final class RendererFieldParityCases
                                              .withContent(factory.newText()
                                                                  .addText("zqbody"))));
 
+        // --- plan-410 L1: the two container options honoured by both renderers (the third, the cell alignment, is STRUCTURAL)
+        cases.add(selector("StackNode#wrap", "div.flex-wrap", //
+                           factory -> factory.newStack()
+                                             .withDirection(org.omnaest.react4j.domain.Stack.Direction.HORIZONTAL)
+                                             .withWrap(true)
+                                             .withContent(factory.newText()
+                                                                 .addText("zqstackbody")),
+                           factory -> factory.newStack()
+                                             .withDirection(org.omnaest.react4j.domain.Stack.Direction.HORIZONTAL)
+                                             .withContent(factory.newText()
+                                                                 .addText("zqstackbody"))));
+        cases.add(selector("CardNode#horizontalScroll", "div.card.react4j-card-no-hscroll", //
+                           factory -> factory.newCard()
+                                             .withHorizontalScroll(false)
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody")),
+                           factory -> factory.newCard()
+                                             .withContent(factory.newText()
+                                                                 .addText("zqbody"))));
+
+        // --- plan-410 L2: the visual level of a heading, honoured by both renderers (the scrollable menu of a Dropdown has no static renderer, so no case)
+        cases.add(selector("HeadingNode#visualLevel", "h1.h4", //
+                           factory -> factory.newHeading()
+                                             .withText("zqheading")
+                                             .withLevel(1)
+                                             .withVisualLevel(org.omnaest.react4j.domain.Heading.Level.H4),
+                           factory -> factory.newHeading()
+                                             .withText("zqheading")
+                                             .withLevel(1)));
         // --- plan-363: the initial text of a StreamingText (the rendering application enables server push)
         cases.add(text("StreamingTextNode#text", "zqstreamtext", //
                        factory -> factory.newStreamingText()

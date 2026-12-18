@@ -36,6 +36,7 @@ public class StackImpl extends AbstractUIComponentAndContentHolder<Stack> implem
     private UIComponent<?> content;
     private Direction      direction = Direction.VERTICAL;
     private int            gap;
+    private boolean        wrap      = false;
 
     public StackImpl(ComponentContext context)
     {
@@ -48,6 +49,12 @@ public class StackImpl extends AbstractUIComponentAndContentHolder<Stack> implem
         this.content = content;
         this.direction = direction;
         this.gap = gap;
+    }
+
+    private StackImpl(ComponentContext context, UIComponent<?> content, Direction direction, int gap, boolean wrap)
+    {
+        this(context, content, direction, gap);
+        this.wrap = wrap;
     }
 
     @Override
@@ -72,6 +79,13 @@ public class StackImpl extends AbstractUIComponentAndContentHolder<Stack> implem
     }
 
     @Override
+    public Stack withWrap(boolean wrap)
+    {
+        this.wrap = wrap;
+        return this;
+    }
+
+    @Override
     public UIComponentRenderer asRenderer()
     {
         return new UIComponentRenderer() {
@@ -87,7 +101,8 @@ public class StackImpl extends AbstractUIComponentAndContentHolder<Stack> implem
                 return new StackNode().setContent(renderingProcessor.process(StackImpl.this.content, location))
                                       .setDirection(StackImpl.this.direction.name()
                                                                             .toLowerCase())
-                                      .setGap(StackImpl.this.gap);
+                                      .setGap(StackImpl.this.gap)
+                                      .setWrap(StackImpl.this.wrap);
             }
 
             @Override
@@ -95,8 +110,10 @@ public class StackImpl extends AbstractUIComponentAndContentHolder<Stack> implem
             {
                 registry.register(StackNode.class, NodeRenderType.HTML, (node, nodeRenderingProcessor) ->
                 {
-                    String flexDirection = "horizontal".equals(node.getDirection()) ? "row" : "column";
-                    return "<div class=\"d-flex flex-" + flexDirection + " gap-" + node.getGap() + "\">"
+                    boolean horizontal = "horizontal".equals(node.getDirection());
+                    String flexDirection = horizontal ? "row" : "column";
+                    String wrapClass = horizontal && Boolean.TRUE.equals(node.getWrap()) ? " flex-wrap" : "";
+                    return "<div class=\"d-flex flex-" + flexDirection + wrapClass + " gap-" + node.getGap() + "\">"
                            + nodeRenderingProcessor.render(node.getContent()) + "</div>";
                 });
             }
@@ -118,6 +135,6 @@ public class StackImpl extends AbstractUIComponentAndContentHolder<Stack> implem
     @Override
     public UIComponentProvider<Stack> asTemplateProvider()
     {
-        return () -> new StackImpl(this.context, this.content, this.direction, this.gap);
+        return () -> new StackImpl(this.context, this.content, this.direction, this.gap, this.wrap);
     }
 }

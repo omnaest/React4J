@@ -18,6 +18,7 @@ package org.omnaest.react4j.service.internal.nodes;
 import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Node;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class HeadingNode extends AbstractNode implements Node
@@ -30,6 +31,13 @@ public class HeadingNode extends AbstractNode implements Node
 
     @JsonProperty
     private int           level;
+
+    /**
+     * The level (1 to 6) whose look the heading takes (plan-410 L2); ABSENT unless asked, so the node of a heading that never asked is unchanged.
+     */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer       visualLevel;
 
     @Override
     public String getType()
@@ -56,6 +64,20 @@ public class HeadingNode extends AbstractNode implements Node
     public HeadingNode setLevel(int level)
     {
         this.level = level;
+        return this;
+    }
+
+    /**
+     * @return the level (1 to 6) whose look the heading takes, or {@code null} for the look of its own level
+     */
+    public Integer getVisualLevel()
+    {
+        return this.visualLevel;
+    }
+
+    public HeadingNode setVisualLevel(Integer visualLevel)
+    {
+        this.visualLevel = visualLevel;
         return this;
     }
 

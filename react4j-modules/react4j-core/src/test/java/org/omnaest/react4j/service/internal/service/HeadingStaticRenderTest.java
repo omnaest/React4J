@@ -86,4 +86,48 @@ public class HeadingStaticRenderTest
         assertTrue(html.contains("<h2>Section</h2>"), () -> "expected a semantic <h2> heading in: " + html);
         assertFalse(html.contains("<h3>"), () -> "did not expect an <h3> tag in: " + html);
     }
+
+    private String renderHeading(java.util.function.Function<org.omnaest.react4j.domain.Heading, org.omnaest.react4j.domain.Heading> configure) throws Exception
+    {
+        ReactUIServiceImpl uiService = this.newUiService();
+        uiService.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> configure.apply(factory.newHeading()
+                                                                                                              .withText("Hi"))));
+        return uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML);
+    }
+
+    /**
+     * plan-410 L2, criterion D, pinned BEFORE the visual level existed: the complete output of a heading that never asked, for every level, and the same
+     * output for a visual level set to {@code null}.
+     */
+    @Test
+    public void testAHeadingThatNeverAskedForAVisualLevelRendersAsItAlwaysDid() throws Exception
+    {
+        for (org.omnaest.react4j.domain.Heading.Level level : org.omnaest.react4j.domain.Heading.Level.values())
+        {
+            String expected = "<h" + level.level() + ">Hi</h" + level.level() + ">";
+            assertTrue(this.renderHeading(heading -> heading.withLevel(level))
+                           .contains(expected),
+                       "default output of " + level);
+            assertTrue(this.renderHeading(heading -> heading.withLevel(level)
+                                                            .withVisualLevel(null))
+                           .contains(expected),
+                       "null visual level of " + level);
+        }
+    }
+
+    /**
+     * plan-410 L2, criteria R and E: the element keeps its semantic level and carries Bootstrap's class of the visual level, as {@code Heading.tsx} does;
+     * every {@code Level} member is checked, and a member without a class fails naming itself.
+     */
+    @Test
+    public void testAVisualLevelAddsTheClassOfEveryLevelMemberAndKeepsTheElement() throws Exception
+    {
+        for (org.omnaest.react4j.domain.Heading.Level visual : org.omnaest.react4j.domain.Heading.Level.values())
+        {
+            String expected = "<h1 class=\"h" + visual.level() + "\">Hi</h1>";
+            String html = this.renderHeading(heading -> heading.withLevel(1)
+                                                               .withVisualLevel(visual));
+            assertTrue(html.contains(expected), () -> "member " + visual + " has no class on the static render, expected " + expected + " in: " + html);
+        }
+    }
 }

@@ -164,6 +164,55 @@ public class CardImplTest
                                 .getComponent());
     }
 
+    private CardNode renderCard(CardImpl card)
+    {
+        return (CardNode) card.asRenderer()
+                              .render(mock(RenderingProcessor.class), mock(Location.class), Optional.empty());
+    }
+
+    /**
+     * plan-410 L1, criterion D: a card that never asked, or asked for {@code true} (the default), has no horizontalScroll on the node and no key in the JSON.
+     */
+    @Test
+    public void testHorizontalScrollIsAbsentFromTheNodeAndTheJsonUnlessSwitchedOff() throws Exception
+    {
+        com.fasterxml.jackson.databind.ObjectMapper mapper = com.fasterxml.jackson.databind.json.JsonMapper.builder()
+                                                                                                           .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
+                                                                                                           .build();
+        CardImpl untouched = new CardImpl(this.newContext(mock(UIComponentFactory.class)));
+        CardImpl explicitTrue = new CardImpl(this.newContext(mock(UIComponentFactory.class)));
+        explicitTrue.withHorizontalScroll(false);
+        explicitTrue.withHorizontalScroll(true);
+
+        assertNull(this.renderCard(untouched).getHorizontalScroll());
+        assertNull(this.renderCard(explicitTrue).getHorizontalScroll());
+        assertFalse(mapper.valueToTree(this.renderCard(untouched))
+                          .has("horizontalScroll"));
+        assertFalse(mapper.valueToTree(this.renderCard(explicitTrue))
+                          .has("horizontalScroll"));
+    }
+
+    /**
+     * plan-410 L1, criterion R: {@code false} reaches the node and the JSON the client reads, and survives templating.
+     */
+    @Test
+    public void testHorizontalScrollFalseReachesTheNodeAndSurvivesTemplating() throws Exception
+    {
+        CardImpl card = new CardImpl(this.newContext(mock(UIComponentFactory.class)));
+        card.withHorizontalScroll(false);
+
+        assertEquals(Boolean.FALSE, this.renderCard(card)
+                                        .getHorizontalScroll());
+        assertFalse(com.fasterxml.jackson.databind.json.JsonMapper.builder().disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS).build()
+                                                                  .valueToTree(this.renderCard(card))
+                                                                  .get("horizontalScroll")
+                                                                  .asBoolean());
+        CardImpl templated = (CardImpl) card.asTemplateProvider()
+                                            .get();
+        assertEquals(Boolean.FALSE, this.renderCard(templated)
+                                        .getHorizontalScroll());
+    }
+
     @Test
     public void testDefaultsHaveNoImageAndNoAdjustment()
     {

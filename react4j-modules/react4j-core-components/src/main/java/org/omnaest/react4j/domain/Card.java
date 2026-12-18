@@ -80,6 +80,28 @@ public interface Card extends UIComponentWithContent<Card>
     public Card withFullHeight(boolean fullHeight);
 
     /**
+     * Whether the body of the card may become a sideways scroller. {@code true} is the default and today's behaviour: content wider than the card is
+     * reached by scrolling the card body horizontally. With {@code false} the body is not a scroller: it keeps the {@code overflow-x} of an ordinary block
+     * ({@code visible}), so content that is wider than the card is NOT clipped or scrolled by the card but overflows it, and whatever scrolls (or wraps) is
+     * decided by the content itself and the page.
+     * <p>
+     * Use it for a card whose content wraps by itself (text, a row of {@link Stack#withWrap(boolean) wrapping} chips, a stacked table) and must never turn
+     * into a sideways scroller, and for a card whose content draws outside the card on purpose (an open menu or a popover). Leave the default for a card that
+     * holds something genuinely wider than the card, such as a wide table without its own scroll wrapper, so that the card scrolls it.
+     * <p>
+     * <b>Known limit with {@link #withFullHeight(boolean)}:</b> a full-height card already scrolls its body vertically ({@code overflow-y: auto}), and CSS
+     * computes {@code overflow-x: visible} to {@code auto} when the other axis is not {@code visible}. So for a full-height card the option cannot remove the
+     * horizontal scroller. No {@code hidden} or {@code clip} is used to force it, because that would clip content silently.
+     * <p>
+     * Honoured by the interactive renderer and by the static HTML render alike.
+     *
+     * @param horizontalScroll
+     *            {@code true} (the default) to let the body scroll sideways, {@code false} to keep it a non-scrolling block
+     * @return this
+     */
+    public Card withHorizontalScroll(boolean horizontalScroll);
+
+    /**
      * An accessible name for this card, which also promotes it to a landmark region a screen reader user can jump
      * between. Emits {@code role="region"} with {@code aria-label}.
      * <p>

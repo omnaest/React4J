@@ -50,6 +50,7 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
     private StandardIcon           icon;
     private String                 ariaLabel;
     private boolean                rowActions;
+    private boolean                scrollableMenu;
     private List<DropdownItemImpl> items        = new ArrayList<>();
 
     public DropdownImpl(ComponentContext context)
@@ -122,6 +123,13 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
     }
 
     @Override
+    public Dropdown withScrollableMenu(boolean scrollableMenu)
+    {
+        this.scrollableMenu = scrollableMenu;
+        return this;
+    }
+
+    @Override
     public Dropdown addItem(Consumer<DropdownItem> dropdownItemConsumer)
     {
         DropdownItemImpl item = new DropdownItemImpl(this.context, this.items.size(), DropdownItemImpl.Kind.LINK);
@@ -167,6 +175,7 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
                                          .setIcon(DropdownImpl.this.icon != null ? DropdownImpl.this.icon.get() : null)
                                          .setAriaLabel(DropdownImpl.this.ariaLabel)
                                          .setRowActions(DropdownImpl.this.rowActions ? Boolean.TRUE : null)
+                                         .setScrollableMenu(DropdownImpl.this.scrollableMenu)
                                          .setTitle(DropdownImpl.this.title != null ? textResolver.apply(DropdownImpl.this.title, location) : null)
                                          .setStyle(DropdownImpl.this.style != null ? DropdownImpl.this.style.name()
                                                                                                             .toLowerCase()
@@ -209,6 +218,7 @@ public class DropdownImpl extends AbstractUIComponentWithSubComponents<Dropdown>
             copy.withIcon(this.icon)
                 .withAriaLabel(this.ariaLabel);
             copy.rowActions = this.rowActions;
+            copy.scrollableMenu = this.scrollableMenu;
             return copy;
         };
     }

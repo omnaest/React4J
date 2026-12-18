@@ -200,6 +200,28 @@ breakpoint a cell has a span for, the cells of a row stack, which is the phone l
 text, else nothing. The client derives nothing. Pinned by `DescriptionList.test.tsx` and the parity cases `DescriptionListNode.ItemNode#term|description`. **No custom CSS and no Tabler rule was needed**: the
 measured term contrast is 4.96:1 (TABLER light) to 7.32:1 and the term is a third of the list at 1280 on every sheet (`ResponsiveLayoutChecks` in `react4j-ui-test`).
 
+## Stack wrap, Card horizontal scroll and Cell vertical alignment client (plan-410 L1, kanban 0a162117)
+
+Three additive node fields, each absent by default so the markup of a consumer that never asks is byte for byte what it was (pinned by `Stack.test.tsx`, `Card.test.tsx` and `Cell.test.tsx`, default strings captured from the
+unchanged components). **`Stack.tsx`**: `wrap === true` on a HORIZONTAL stack passes `className="flex-wrap"` to react-bootstrap's `Stack` (`flex-wrap hstack gap-N`); false, absent and a vertical stack add nothing, as the
+static renderer does. **`Card.tsx`**: `horizontalScroll === false` writes the hook class `react4j-card-no-hscroll` (exported as `NO_HORIZONTAL_SCROLL_CLASS`) on the card root after `h-100`; the ONE rule that gives it meaning is
+`.card.react4j-card-no-hscroll > .card-body { overflow-x: visible }` in `src/main/react/public/css/custom.css` (the tracked source; `src/main/resources/public/css/custom.css` is a build output), next to the `:has(.dropdown-menu.show)` rule it
+follows. A full-height card still computes `overflow-x: auto` (its body has `overflow-y: auto`, `Card.css`), measured on MODERN, TABLER and stock. **`Cell.tsx`**: `verticalAlignment` goes through the ONE total
+`verticalAlignmentToken` (TOP `align-self-start`, CENTER `-center`, BOTTOM `-end`, BASELINE `-baseline`, STRETCH `-stretch`; unknown adds nothing) and its class comes last in `cellClassName`. Tabler redefines none of them (computed
+`flex-wrap: wrap`, `align-self: baseline`, `overflow-x: visible` measured on all three sheets by `LayoutOptionsChecks` and `CardScrollChecks` in `react4j-ui-test`). The parity cases are `StackNode#wrap` and `CardNode#horizontalScroll`
+(BOTH); `CellNode#verticalAlignment` is STRUCTURAL (the static grid has no cell wrapper).
+
+## Dropdown scrollable menu and Heading visual level client (plan-410 L2, kanban 2c94e1ca)
+
+Two additive node fields, absent by default, so the markup of a consumer that never asks is byte for byte what it was (pinned by `Dropdown.test.tsx` and the new `Heading.test.tsx`, default strings captured from the unchanged
+components). **`Dropdown.tsx`**: `scrollableMenu === true` passes the hook class `react4j-dropdown-scroll-menu` (exported `SCROLLABLE_MENU_CLASS`) as `className` to react-bootstrap's `DropdownButton` (BUTTON) and `NavDropdown` (NAV), which put it on the
+dropdown root (`react4j-dropdown-scroll-menu dropdown`, `react4j-dropdown-scroll-menu nav-item dropdown`) next to the menu as a direct `.dropdown-menu` child; the row-actions branch ignores it. The ONE rule that gives the class meaning is
+`.react4j-dropdown-scroll-menu > .dropdown-menu { max-height: min(24rem, 40vh); overflow-y: auto; overscroll-behavior: contain }` in `src/main/react/public/css/custom.css` (the tracked source), and a jest test fails when the
+hook name in `custom.css` and in `Dropdown.tsx` drift apart (a renamed class on one side would be a silent no-op). 40% of the viewport because popper flips a menu that does not fit below its toggle, and at most 40% always
+fits on one side. **`Heading.tsx`**: `visualLevel` goes through the ONE total `visualLevelClass` (1 to 6 to `h1` to `h6`; anything else, absent included, adds no class) and the class is written on the element of the semantic `level`
+(`<h1 class="h4">`), as the static `HeadingImpl` renderer does; a `level` outside 1 to 6 still renders nothing. Tabler redefines none of `.h1` to `.h6` for this purpose: computed sizes equal those of the plain heading
+of the visual level on all three sheets (`MenuAndHeadingChecks` in `react4j-ui-test`). The parity case is `HeadingNode#visualLevel` (BOTH); `DropdownNode` has no static renderer, so no case.
+
 ## Framework labels client (plan-372 A2, kanban 23676d3c)
 
 `HomePage.tsx` (skip link text, toggle `aria-label`), `BusyIndicator.tsx` (the announced "Working") and `DiagramViewer.tsx` (the control band's and scroll region's names, the Reset text, the

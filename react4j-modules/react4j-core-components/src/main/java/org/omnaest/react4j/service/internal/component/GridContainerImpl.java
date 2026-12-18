@@ -30,6 +30,7 @@ import java.util.stream.Stream;
 
 import org.omnaest.react4j.domain.GridContainer;
 import org.omnaest.react4j.domain.GridContainer.Breakpoint;
+import org.omnaest.react4j.domain.GridContainer.VerticalAlignment;
 import org.omnaest.react4j.domain.Location;
 import org.omnaest.react4j.domain.TextAlignmentContainer.HorizontalAlignment;
 import org.omnaest.react4j.domain.UIComponent;
@@ -161,6 +162,7 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
                                                                                                                                      .setSpans(cell.getSpansByName())
                                                                                                                                      .setHiddenBelow(cell.getHiddenBelowName())
                                                                                                                                      .setHiddenFrom(cell.getHiddenFromName())
+                                                                                                                                     .setVerticalAlignment(cell.getVerticalAlignmentName())
                                                                                                                                      .setContent(Optional.ofNullable(cell)
                                                                                                                                                          .map(CellImpl::getContent)
                                                                                                                                                          .map(component -> renderingProcessor.process(component,
@@ -337,6 +339,7 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
         private Map<Breakpoint, Integer> spans    = new EnumMap<>(Breakpoint.class);
         private Breakpoint               hiddenBelow;
         private Breakpoint               hiddenFrom;
+        private VerticalAlignment        verticalAlignment;
 
         public CellImpl(UIComponentFactory uiComponentFactory)
         {
@@ -415,6 +418,18 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
         public String getHiddenFromName()
         {
             return this.hiddenFrom == null ? null : this.hiddenFrom.name();
+        }
+
+        @Override
+        public Cell withVerticalAlignment(VerticalAlignment verticalAlignment)
+        {
+            this.verticalAlignment = verticalAlignment;
+            return this;
+        }
+
+        public String getVerticalAlignmentName()
+        {
+            return this.verticalAlignment == null ? null : this.verticalAlignment.name();
         }
 
         @SuppressWarnings({"rawtypes"})

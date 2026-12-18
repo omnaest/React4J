@@ -58,6 +58,31 @@ public class DropdownNode extends AbstractNode implements Node
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean                rowActions;
 
+    /**
+     * {@code true} when the opened menu scrolls inside a maximum height (plan-410 L2); ABSENT otherwise, so the node of a dropdown that never asked is unchanged.
+     */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean                scrollableMenu;
+
+    /**
+     * @return {@code true} when the menu scrolls, otherwise {@code null} (never {@code false}: the property is absent then)
+     */
+    public Boolean getScrollableMenu()
+    {
+        return this.scrollableMenu;
+    }
+
+    /**
+     * @param scrollableMenu
+     *            {@code true} for a scrolling menu; {@code false} stores nothing, so the property stays absent
+     */
+    public DropdownNode setScrollableMenu(boolean scrollableMenu)
+    {
+        this.scrollableMenu = scrollableMenu ? Boolean.TRUE : null;
+        return this;
+    }
+
     public Boolean getRowActions()
     {
         return this.rowActions;

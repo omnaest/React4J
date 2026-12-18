@@ -319,4 +319,57 @@ public class DropdownImplTest
         assertEquals("ellipsis-v", node.getIcon());
         assertEquals("Row actions", node.getAriaLabel());
     }
+
+    /**
+     * plan-410 L2, criterion D: a dropdown that never asked, or asked for {@code false}, has no scrollable menu on the node and no key in the JSON.
+     */
+    @Test
+    public void testScrollableMenuIsAbsentFromTheNodeAndTheJsonUnlessAsked() throws Exception
+    {
+        com.fasterxml.jackson.databind.ObjectMapper mapper = com.fasterxml.jackson.databind.json.JsonMapper.builder()
+                                                                                                           .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
+                                                                                                           .build();
+        DropdownImpl untouched = new DropdownImpl(this.newContext());
+        DropdownImpl explicitlyFalse = new DropdownImpl(this.newContext());
+        explicitlyFalse.withScrollableMenu(true);
+        explicitlyFalse.withScrollableMenu(false);
+
+        assertNull(this.renderDropdown(untouched)
+                       .getScrollableMenu());
+        assertNull(this.renderDropdown(explicitlyFalse)
+                       .getScrollableMenu());
+        assertFalse(mapper.valueToTree(this.renderDropdown(untouched))
+                          .has("scrollableMenu"));
+        assertFalse(mapper.valueToTree(this.renderDropdown(explicitlyFalse))
+                          .has("scrollableMenu"));
+    }
+
+    /**
+     * plan-410 L2, criterion R: the value reaches the node (in both presentations) and the JSON the client reads, and survives templating.
+     */
+    @Test
+    public void testScrollableMenuReachesTheNodeAndSurvivesTemplating() throws Exception
+    {
+        for (Presentation presentation : Presentation.values())
+        {
+            DropdownImpl dropdown = new DropdownImpl(this.newContext());
+            dropdown.withPresentation(presentation)
+                    .withScrollableMenu(true);
+
+            assertEquals(Boolean.TRUE, this.renderDropdown(dropdown)
+                                           .getScrollableMenu(),
+                         "presentation " + presentation);
+            assertTrue(com.fasterxml.jackson.databind.json.JsonMapper.builder()
+                                                                     .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
+                                                                     .build()
+                                                                     .valueToTree(this.renderDropdown(dropdown))
+                                                                     .get("scrollableMenu")
+                                                                     .asBoolean());
+            DropdownImpl templated = (DropdownImpl) dropdown.asTemplateProvider()
+                                                            .get();
+            assertEquals(Boolean.TRUE, this.renderDropdown(templated)
+                                           .getScrollableMenu(),
+                         "presentation " + presentation + " after templating");
+        }
+    }
 }

@@ -19,6 +19,7 @@ import org.omnaest.react4j.component.value.node.ValueNode;
 import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Node;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class CardNode extends AbstractNode implements Node
@@ -58,6 +59,14 @@ public class CardNode extends AbstractNode implements Node
 
     @JsonProperty
     private String        ariaLabel;
+
+    /**
+     * {@code false} when the body of the card must not become a horizontal scroller (plan-410 L1); ABSENT otherwise, which means the default {@code true}, so
+     * the node of a card that never asked is unchanged.
+     */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean       horizontalScroll;
 
     @Override
     public String getType()
@@ -128,6 +137,24 @@ public class CardNode extends AbstractNode implements Node
     public CardNode setAriaLabel(String ariaLabel)
     {
         this.ariaLabel = ariaLabel;
+        return this;
+    }
+
+    /**
+     * @return {@code false} when the card asked for no horizontal scrolling, otherwise {@code null} (never {@code true}: the property is absent then)
+     */
+    public Boolean getHorizontalScroll()
+    {
+        return this.horizontalScroll;
+    }
+
+    /**
+     * @param horizontalScroll
+     *            {@code false} to switch the scroller off; {@code true} (the default) stores nothing, so the property stays absent
+     */
+    public CardNode setHorizontalScroll(boolean horizontalScroll)
+    {
+        this.horizontalScroll = horizontalScroll ? null : Boolean.FALSE;
         return this;
     }
 

@@ -163,4 +163,28 @@ public class GridContainerStaticRenderTest
 
         assertEquals(this.render(plain), this.render(hidden));
     }
+
+    /**
+     * Plan-410 L1: {@code withVerticalAlignment} is structural like the other cell options (the parity classification says so): the static grid has no cell
+     * wrapper for an {@code align-self-*} class to sit on, so every member renders what a cell that does not ask renders.
+     */
+    @Test
+    public void testVerticalAlignmentDoesNotChangeTheStaticOutput() throws Exception
+    {
+        ReactUIServiceImpl plain = this.newUiService();
+        plain.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newGridContainer()
+                                                                                          .withLinkLocator("loc")
+                                                                                          .addRow(row -> row.addCellContent(factory.newText()
+                                                                                                                                   .addText("A")))));
+        for (org.omnaest.react4j.domain.GridContainer.VerticalAlignment alignment : org.omnaest.react4j.domain.GridContainer.VerticalAlignment.values())
+        {
+            ReactUIServiceImpl aligned = this.newUiService();
+            aligned.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newGridContainer()
+                                                                                                .withLinkLocator("loc")
+                                                                                                .addRow(row -> row.addCell(cell -> cell.withVerticalAlignment(alignment)
+                                                                                                                                       .withContent(factory.newText()
+                                                                                                                                                           .addText("A"))))));
+            assertEquals(this.render(plain), this.render(aligned), "static output with " + alignment);
+        }
+    }
 }

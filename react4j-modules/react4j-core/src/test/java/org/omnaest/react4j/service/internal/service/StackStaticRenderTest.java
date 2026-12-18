@@ -15,6 +15,7 @@
  ******************************************************************************/
 package org.omnaest.react4j.service.internal.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -73,5 +74,42 @@ public class StackStaticRenderTest
         assertTrue(html.contains("flex-row"), () -> "expected the horizontal direction class in: " + html);
         assertTrue(html.contains("gap-4"), () -> "expected the configured gap class in: " + html);
         assertTrue(html.contains("Item"), () -> "expected the composed content in: " + html);
+    }
+
+    private String renderStack(java.util.function.Function<org.omnaest.react4j.domain.Stack, org.omnaest.react4j.domain.Stack> configure) throws Exception
+    {
+        ReactUIServiceImpl uiService = this.newUiService();
+        uiService.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> configure.apply(factory.newStack())
+                                                                                                .withContent(factory.newText()
+                                                                                                                    .addText("Item"))));
+        return uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML);
+    }
+
+    /**
+     * plan-410 L1, policy criterion 2a, pinned BEFORE the wrap option existed: the complete output of a stack that never asked for wrapping, in both
+     * directions, and the same output when wrap is explicitly {@code false}.
+     */
+    @Test
+    public void testAStackThatNeverAskedForWrappingRendersAsItAlwaysDid() throws Exception
+    {
+        assertEquals("<div class=\"d-flex flex-row gap-2\"><span>Item</span></div>", this.renderStack(stack -> stack.withDirection(Direction.HORIZONTAL)
+                                                                                                                    .withGap(2)));
+        assertEquals("<div class=\"d-flex flex-column gap-0\"><span>Item</span></div>", this.renderStack(stack -> stack));
+        assertEquals("<div class=\"d-flex flex-row gap-2\"><span>Item</span></div>", this.renderStack(stack -> stack.withDirection(Direction.HORIZONTAL)
+                                                                                                                    .withGap(2)
+                                                                                                                    .withWrap(false)));
+    }
+
+    /**
+     * plan-410 L1: a horizontal stack with wrap adds Bootstrap's {@code flex-wrap}, as {@code Stack.tsx} does; a vertical stack ignores the option.
+     */
+    @Test
+    public void testWrapAddsFlexWrapToAHorizontalStackOnly() throws Exception
+    {
+        assertEquals("<div class=\"d-flex flex-row flex-wrap gap-2\"><span>Item</span></div>", this.renderStack(stack -> stack.withDirection(Direction.HORIZONTAL)
+                                                                                                                              .withGap(2)
+                                                                                                                              .withWrap(true)));
+        assertEquals("<div class=\"d-flex flex-column gap-3\"><span>Item</span></div>", this.renderStack(stack -> stack.withGap(3)
+                                                                                                                       .withWrap(true)));
     }
 }

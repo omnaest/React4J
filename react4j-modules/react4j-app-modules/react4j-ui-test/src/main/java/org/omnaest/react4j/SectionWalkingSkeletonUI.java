@@ -196,6 +196,56 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
     public static final java.util.List<String> CONTENT_FIT_EMAILS             = java.util.List.of("hello@cascade-water.example", "kontakt@grundwasser-nord.example",
                                                                                                   "ufficio@fontana-impianti.example");
 
+    /**
+     * Together with {@link #PROFILE}: serve {@link #layoutOptionsFixture} (plan-410 L1, {@code Stack#withWrap} and {@code GridContainer.Cell#withVerticalAlignment}):
+     * a card with a wrapping horizontal stack of twelve badges and a control card with the same stack without the option, and two rows of a badge and a button
+     * (one with every cell {@code BASELINE}, one without). Cards stand directly in the page, not in a section (a card in a section is what the structure lint reports).
+     */
+    public static final String                 LAYOUT_OPTIONS_PROFILE         = "layoutOptionsFixture";
+    public static final String                 LAYOUT_OPTIONS_PAGE_TITLE      = "Layout options";
+    public static final String                 WRAP_CARD_LOCATOR              = "wrap-card";
+    public static final String                 PLAIN_ROW_CARD_LOCATOR         = "plain-row-card";
+    public static final String                 BASELINE_ROW_LOCATOR           = "baseline-row";
+    public static final String                 PLAIN_ALIGN_ROW_LOCATOR        = "plain-align-row";
+    public static final int                    WRAP_BADGE_COUNT               = 12;
+    public static final String                 ALIGN_BADGE_TEXT               = "Active";
+    public static final String                 ALIGN_BUTTON_TEXT              = "Restart";
+
+    /**
+     * Together with {@link #PROFILE}: serve {@link #menuAndHeadingFixture} (plan-410 L2, {@code Dropdown#withScrollableMenu} and {@code Heading#withVisualLevel}):
+     * a scrolling dropdown of {@value #MENU_ITEM_COUNT} items standing directly in the page, one inside a card, a NAV one inside a card and a control dropdown
+     * without the option in a card; and a card of three headings, an h1 that looks like an h4, a plain h4 and a plain h1. The last item of every menu records its
+     * text in {@link #lastMenuChoice()} when clicked, so a browser test can show that a click on a scrolled-to item reaches its handler.
+     */
+    public static final String                 MENU_HEADING_PROFILE           = "menuHeadingFixture";
+    public static final String                 MENU_HEADING_PAGE_TITLE        = "Menus and headings";
+    public static final int                    MENU_ITEM_COUNT                = 18;
+    public static final String                 MENU_STANDALONE_TOGGLE         = "Standalone menu";
+    public static final String                 MENU_IN_CARD_TOGGLE            = "Menu in a card";
+    public static final String                 MENU_NAV_TOGGLE                = "Navigation menu in a card";
+    public static final String                 MENU_PLAIN_TOGGLE              = "Menu without the option";
+    public static final String                 MENU_CARD_LOCATOR              = "menu-card";
+    public static final String                 MENU_NAV_CARD_LOCATOR          = "menu-nav-card";
+    public static final String                 MENU_PLAIN_CARD_LOCATOR        = "menu-plain-card";
+    public static final String                 HEADING_CARD_LOCATOR           = "heading-card";
+    public static final String                 HEADING_VISUAL_TEXT            = "Looks like an h4";
+    public static final String                 HEADING_PLAIN_H4_TEXT          = "Plain h4";
+    public static final String                 HEADING_PLAIN_H1_TEXT          = "Plain h1";
+
+    /**
+     * Together with {@link #PROFILE}: serve {@link #cardScrollFixture} (plan-410 L1, {@code Card#withHorizontalScroll}): four cards holding a 2000 pixel wide container
+     * much wider than any card, the default card, one with {@code withHorizontalScroll(false)}, a full-height one and a full-height one that also switched the
+     * scroll off. A separate page because the content that overflows a card on purpose also overflows the page.
+     */
+    public static final String                 CARD_SCROLL_PROFILE            = "cardScrollFixture";
+    public static final String                 CARD_SCROLL_PAGE_TITLE         = "Card scrolling";
+    public static final String                 SCROLL_CARD_LOCATOR            = "scroll-card";
+    public static final String                 NO_SCROLL_CARD_LOCATOR         = "no-scroll-card";
+    public static final String                 FULL_HEIGHT_CARD_LOCATOR       = "full-height-card";
+    public static final String                 FULL_HEIGHT_NO_SCROLL_LOCATOR  = "full-height-no-scroll-card";
+    /** A container of a fixed width: wider than any card, and no sheet shrinks or breaks it (a Tabler badge shrinks, a button wraps, plain text breaks). */
+    public static final int                    WIDE_CONTENT_PIXELS            = 2000;
+
     public static final int                    CLAMP_DEPTH                    = 5;
     public static final String                 ROLES_PAGE_TITLE               = "Operations";
     public static final java.util.List<String> ROLES_TILE_LABELS              = java.util.List.of("Online", "Alerts", "Flow", "Uptime");
@@ -299,6 +349,18 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
         else if (this.environment.acceptsProfiles(Profiles.of(SHARED_CONTEXT_PROFILE)))
         {
             reactUI.addNewComponent(this::sharedContextFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(LAYOUT_OPTIONS_PROFILE)))
+        {
+            reactUI.addNewComponent(this::layoutOptionsFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(MENU_HEADING_PROFILE)))
+        {
+            reactUI.addNewComponent(this::menuAndHeadingFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(CARD_SCROLL_PROFILE)))
+        {
+            reactUI.addNewComponent(this::cardScrollFixture);
         }
         else if (this.environment.acceptsProfiles(Profiles.of(CONTENT_FIT_PROFILE)))
         {
@@ -785,6 +847,176 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
                                                                    .withAction(factory.newButton()
                                                                                       .withName(EMPTY_STATE_ACTION)
                                                                                       .withStyle(Button.Style.PRIMARY))));
+    }
+
+    private java.util.List<UIComponent<?>> badges(UIComponentFactory factory, int count)
+    {
+        java.util.List<UIComponent<?>> badges = new java.util.ArrayList<>();
+        for (int index = 1; index <= count; index++)
+        {
+            badges.add(factory.newBadge()
+                              .withText(String.format("Tag %02d", index))
+                              .withStyle(Badge.Style.PRIMARY));
+        }
+        return badges;
+    }
+
+    /**
+     * A grid row of one badge and one button, each cell with the given alignment (null: the cell is placed as it always was).
+     */
+    private GridContainer alignedRow(UIComponentFactory factory, String locator, GridContainer.VerticalAlignment alignment)
+    {
+        return factory.newGridContainer()
+                      .withLinkLocator(locator)
+                      .addRow(row -> row.addCell(cell -> cell.withColumnSpan(3)
+                                                             .withVerticalAlignment(alignment)
+                                                             .withContent(factory.newBadge()
+                                                                                 .withText(ALIGN_BADGE_TEXT)
+                                                                                 .withStyle(Badge.Style.SUCCESS)))
+                                        .addCell(cell -> cell.withColumnSpan(3)
+                                                             .withVerticalAlignment(alignment)
+                                                             .withContent(factory.newButton()
+                                                                                 .withName(ALIGN_BUTTON_TEXT)
+                                                                                 .withStyle(Button.Style.SECONDARY))));
+    }
+
+    /**
+     * Layout options (plan-410 L1): the card "Wrapping row" holds a horizontal stack of twelve badges with {@code withWrap(true)}, "Plain row" the same
+     * stack without it, and two grid rows hold a badge and a button, the one {@code withVerticalAlignment(BASELINE)} on both cells, the other without.
+     */
+    private Page layoutOptionsFixture(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle(LAYOUT_OPTIONS_PAGE_TITLE)
+                      .addContent(factory.newCard()
+                                         .withLinkLocator(WRAP_CARD_LOCATOR)
+                                         .withTitle("Wrapping row")
+                                         .withContent(factory.newStack()
+                                                             .withDirection(org.omnaest.react4j.domain.Stack.Direction.HORIZONTAL)
+                                                             .withGap(2)
+                                                             .withWrap(true)
+                                                             .withContent(this.badges(factory, WRAP_BADGE_COUNT))))
+                      .addContent(factory.newCard()
+                                         .withLinkLocator(PLAIN_ROW_CARD_LOCATOR)
+                                         .withTitle("Plain row")
+                                         .withContent(factory.newStack()
+                                                             .withDirection(org.omnaest.react4j.domain.Stack.Direction.HORIZONTAL)
+                                                             .withGap(2)
+                                                             .withContent(this.badges(factory, WRAP_BADGE_COUNT))))
+                      .addContent(factory.newCard()
+                                         .withTitle("Aligned on the text baseline")
+                                         .withContent(this.alignedRow(factory, BASELINE_ROW_LOCATOR, GridContainer.VerticalAlignment.BASELINE)))
+                      .addContent(factory.newCard()
+                                         .withTitle("Placed as before")
+                                         .withContent(this.alignedRow(factory, PLAIN_ALIGN_ROW_LOCATOR, null)));
+    }
+
+    /** The text of the menu item last clicked in any menu of the fixture, or null. A static field because the test and the application share one JVM. */
+    private static final java.util.concurrent.atomic.AtomicReference<String> MENU_CHOICE = new java.util.concurrent.atomic.AtomicReference<>();
+
+    /**
+     * @return the text of the menu item last clicked in any menu of the fixture since {@link #forgetMenuChoice()}, or {@code null}
+     */
+    public static String lastMenuChoice()
+    {
+        return MENU_CHOICE.get();
+    }
+
+    public static void forgetMenuChoice()
+    {
+        MENU_CHOICE.set(null);
+    }
+
+    /**
+     * A dropdown of {@value #MENU_ITEM_COUNT} items "Item 01" to "Item 18"; each item records its text for {@link #lastMenuChoice()}.
+     */
+    private org.omnaest.react4j.domain.Dropdown manyItemsDropdown(UIComponentFactory factory, String title, org.omnaest.react4j.domain.Dropdown.Presentation presentation, boolean scrollableMenu)
+    {
+        org.omnaest.react4j.domain.Dropdown dropdown = factory.newDropdown()
+                                                              .withTitle(title)
+                                                              .withPresentation(presentation)
+                                                              .withStyle(org.omnaest.react4j.domain.Dropdown.Style.PRIMARY)
+                                                              .withScrollableMenu(scrollableMenu);
+        for (int index = 1; index <= MENU_ITEM_COUNT; index++)
+        {
+            String text = String.format("Item %02d", index);
+            dropdown.addItem(item -> item.withText(text)
+                                         .onClick(() -> MENU_CHOICE.set(text)));
+        }
+        return dropdown;
+    }
+
+    /**
+     * Menus and headings (plan-410 L2): see {@link #MENU_HEADING_PROFILE}.
+     */
+    private Page menuAndHeadingFixture(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle(MENU_HEADING_PAGE_TITLE)
+                      .addContent(this.manyItemsDropdown(factory, MENU_STANDALONE_TOGGLE, org.omnaest.react4j.domain.Dropdown.Presentation.BUTTON, true))
+                      .addContent(factory.newCard()
+                                         .withLinkLocator(MENU_CARD_LOCATOR)
+                                         .withTitle("Scrolling menu in a card")
+                                         .withContent(this.manyItemsDropdown(factory, MENU_IN_CARD_TOGGLE, org.omnaest.react4j.domain.Dropdown.Presentation.BUTTON, true)))
+                      .addContent(factory.newCard()
+                                         .withLinkLocator(MENU_NAV_CARD_LOCATOR)
+                                         .withTitle("Scrolling navigation menu in a card")
+                                         .withContent(this.manyItemsDropdown(factory, MENU_NAV_TOGGLE, org.omnaest.react4j.domain.Dropdown.Presentation.NAV, true)))
+                      .addContent(factory.newCard()
+                                         .withLinkLocator(MENU_PLAIN_CARD_LOCATOR)
+                                         .withTitle("Menu as before")
+                                         .withContent(this.manyItemsDropdown(factory, MENU_PLAIN_TOGGLE, org.omnaest.react4j.domain.Dropdown.Presentation.BUTTON, false)))
+                      .addContent(factory.newCard()
+                                         .withLinkLocator(HEADING_CARD_LOCATOR)
+                                         .withTitle("Heading looks")
+                                         .withContent(factory.newStack()
+                                                             .withGap(2)
+                                                             .withContent(java.util.List.<UIComponent<?>>of(factory.newHeading()
+                                                                                                                   .withText(HEADING_VISUAL_TEXT)
+                                                                                                                   .withLevel(org.omnaest.react4j.domain.Heading.Level.H1)
+                                                                                                                   .withVisualLevel(org.omnaest.react4j.domain.Heading.Level.H4),
+                                                                                                            factory.newHeading()
+                                                                                                                   .withText(HEADING_PLAIN_H4_TEXT)
+                                                                                                                   .withLevel(org.omnaest.react4j.domain.Heading.Level.H4),
+                                                                                                            factory.newHeading()
+                                                                                                                   .withText(HEADING_PLAIN_H1_TEXT)
+                                                                                                                   .withLevel(org.omnaest.react4j.domain.Heading.Level.H1)))));
+    }
+
+    /**
+     * Card scrolling (plan-410 L1): four cards, each holding a 2000 pixel wide container that cannot fit any card.
+     */
+    private Page cardScrollFixture(UIComponentFactory factory)
+    {
+        java.util.function.Supplier<UIComponent<?>> wide = () -> factory.newSizedContainer()
+                                                                        .withWidthInPixel(WIDE_CONTENT_PIXELS)
+                                                                        .withContent(factory.newText()
+                                                                                            .addText("Content that is " + WIDE_CONTENT_PIXELS + " pixels wide"));
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle(CARD_SCROLL_PAGE_TITLE)
+                      .addContent(factory.newCard()
+                                         .withLinkLocator(SCROLL_CARD_LOCATOR)
+                                         .withTitle("Default card")
+                                         .withContent(wide.get()))
+                      .addContent(factory.newCard()
+                                         .withLinkLocator(NO_SCROLL_CARD_LOCATOR)
+                                         .withTitle("No sideways scroll")
+                                         .withHorizontalScroll(false)
+                                         .withContent(wide.get()))
+                      .addContent(factory.newCard()
+                                         .withLinkLocator(FULL_HEIGHT_CARD_LOCATOR)
+                                         .withTitle("Full height")
+                                         .withFullHeight(true)
+                                         .withContent(wide.get()))
+                      .addContent(factory.newCard()
+                                         .withLinkLocator(FULL_HEIGHT_NO_SCROLL_LOCATOR)
+                                         .withTitle("Full height, no sideways scroll")
+                                         .withFullHeight(true)
+                                         .withHorizontalScroll(false)
+                                         .withContent(wide.get()));
     }
 
     /**

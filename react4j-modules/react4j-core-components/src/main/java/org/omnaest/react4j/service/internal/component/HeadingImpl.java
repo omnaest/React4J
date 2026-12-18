@@ -35,6 +35,7 @@ public class HeadingImpl extends AbstractUIComponent<Heading> implements Heading
 {
     private I18nText text;
     private int      level = 1;
+    private Level    visualLevel;
 
     public HeadingImpl(ComponentContext context)
     {
@@ -46,6 +47,12 @@ public class HeadingImpl extends AbstractUIComponent<Heading> implements Heading
         super(context);
         this.text = text;
         this.level = level;
+    }
+
+    private HeadingImpl(ComponentContext context, I18nText text, int level, Level visualLevel)
+    {
+        this(context, text, level);
+        this.visualLevel = visualLevel;
     }
 
     @Override
@@ -64,7 +71,8 @@ public class HeadingImpl extends AbstractUIComponent<Heading> implements Heading
             {
                 return new HeadingNode().setText(HeadingImpl.this.getTextResolver()
                                                                  .apply(HeadingImpl.this.text, location))
-                                        .setLevel(HeadingImpl.this.level);
+                                        .setLevel(HeadingImpl.this.level)
+                                        .setVisualLevel(HeadingImpl.this.visualLevel != null ? HeadingImpl.this.visualLevel.level() : null);
             }
 
             @Override
@@ -76,7 +84,9 @@ public class HeadingImpl extends AbstractUIComponent<Heading> implements Heading
                     String body = Optional.ofNullable(node.getText())
                                           .map(nodeRenderingProcessor::render)
                                           .orElse("");
-                    return "<h" + level + ">" + body + "</h" + level + ">";
+                    // plan-410 L2: the look of another level is Bootstrap's .h1 to .h6, written only when asked, as Heading.tsx does
+                    String visualClass = node.getVisualLevel() != null ? " class=\"h" + node.getVisualLevel() + "\"" : "";
+                    return "<h" + level + visualClass + ">" + body + "</h" + level + ">";
                 });
             }
 
@@ -122,9 +132,16 @@ public class HeadingImpl extends AbstractUIComponent<Heading> implements Heading
     }
 
     @Override
+    public Heading withVisualLevel(Level level)
+    {
+        this.visualLevel = level;
+        return this;
+    }
+
+    @Override
     public UIComponentProvider<Heading> asTemplateProvider()
     {
-        return () -> new HeadingImpl(this.context, this.text, this.level);
+        return () -> new HeadingImpl(this.context, this.text, this.level, this.visualLevel);
     }
 
 }

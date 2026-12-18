@@ -106,7 +106,27 @@ li {
 	overflow: visible;
 }
 
-.width-max-content {	
+/* plan-410 L1, Card#withHorizontalScroll(false): the card carries the framework hook class and its body stops being a sideways scroller. This is the one rule of
+   the option; the hook is written by Card.tsx and card.html only for a card that asked, so every other card keeps the overflow-x:auto above. The two class
+   selectors out-rank `.card-body` (also Tabler's); the rule follows the `:has(.dropdown-menu.show)` one above, which already sets `visible` for an open menu.
+   Known limit: a full-height card's body has overflow-y:auto (Card.css), and CSS computes a visible overflow-x to auto next to it, so that card keeps a
+   scroller; clip/hidden is deliberately not used (no silent clipping). */
+.card.react4j-card-no-hscroll > .card-body {
+	overflow-x: visible;
+}
+
+/* plan-410 L2, Dropdown#withScrollableMenu(true): Dropdown.tsx puts the hook class on the dropdown root only for a dropdown that asked, and its menu is the root's
+   direct .dropdown-menu child (react-bootstrap DropdownButton and NavDropdown alike; pinned by Dropdown.test.tsx). The menu gets a maximum height of the smaller of
+   24rem and 40% of the viewport and scrolls inside itself. 40% because popper flips a menu that does not fit below its toggle to above it, and a toggle anywhere in
+   the viewport has at least about half of it free on one side, so a menu of at most 40% fits on that side; the height is a viewport fraction and not a fixed size so
+   that a short phone landscape screen is covered as well. overscroll-behavior keeps a scrolled-to-the-end menu from scrolling the page behind it. */
+.react4j-dropdown-scroll-menu > .dropdown-menu {
+	max-height: min(24rem, 40vh);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.width-max-content {
 	width: max-content;
 }
 

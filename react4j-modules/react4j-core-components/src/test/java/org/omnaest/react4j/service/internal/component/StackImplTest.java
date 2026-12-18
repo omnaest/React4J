@@ -84,6 +84,55 @@ public class StackImplTest
         assertEquals(5, ((StackNode) node).getGap());
     }
 
+    private StackNode render(StackImpl stack)
+    {
+        return (StackNode) stack.asRenderer()
+                                .render(mock(RenderingProcessor.class), mock(Location.class), Optional.empty());
+    }
+
+    /**
+     * plan-410 L1, criterion D: a stack that never asked, or asked for {@code false}, has no wrap on the node and no key in the JSON.
+     */
+    @Test
+    public void testWrapIsAbsentFromTheNodeAndTheJsonUnlessAsked() throws Exception
+    {
+        com.fasterxml.jackson.databind.ObjectMapper mapper = com.fasterxml.jackson.databind.json.JsonMapper.builder()
+                                                                                                           .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
+                                                                                                           .build();
+        StackImpl untouched = new StackImpl(this.newContext());
+        StackImpl explicitlyFalse = new StackImpl(this.newContext());
+        explicitlyFalse.withWrap(true);
+        explicitlyFalse.withWrap(false);
+
+        assertEquals(null, this.render(untouched).getWrap());
+        assertEquals(null, this.render(explicitlyFalse).getWrap());
+        assertEquals(false, mapper.valueToTree(this.render(untouched))
+                                  .has("wrap"));
+        assertEquals(false, mapper.valueToTree(this.render(explicitlyFalse))
+                                  .has("wrap"));
+    }
+
+    /**
+     * plan-410 L1, criterion R: the value reaches the node (and the JSON the client reads), and survives templating.
+     */
+    @Test
+    public void testWrapReachesTheNodeAndSurvivesTemplating() throws Exception
+    {
+        StackImpl stack = new StackImpl(this.newContext());
+        stack.withDirection(Direction.HORIZONTAL);
+        stack.withWrap(true);
+
+        assertEquals(Boolean.TRUE, this.render(stack).getWrap());
+        assertEquals(true,
+                     com.fasterxml.jackson.databind.json.JsonMapper.builder().disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS).build()
+                                                                   .valueToTree(this.render(stack))
+                                                                   .get("wrap")
+                                                                   .asBoolean());
+        StackImpl templated = (StackImpl) stack.asTemplateProvider()
+                                               .get();
+        assertEquals(Boolean.TRUE, this.render(templated).getWrap());
+    }
+
     @Test
     public void testDirectionOfRoundTrip()
     {

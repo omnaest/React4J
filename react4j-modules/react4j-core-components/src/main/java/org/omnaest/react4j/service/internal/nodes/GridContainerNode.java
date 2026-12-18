@@ -96,6 +96,24 @@ public class GridContainerNode extends AbstractNode
         @JsonInclude(JsonInclude.Include.NON_NULL)
         private String               hiddenFrom;
 
+        /**
+         * The {@code GridContainer.VerticalAlignment} member name of the cell; ABSENT when the cell asked for none (plan-410 L1).
+         */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private String               verticalAlignment;
+
+        public String getVerticalAlignment()
+        {
+            return this.verticalAlignment;
+        }
+
+        public CellNode setVerticalAlignment(String verticalAlignment)
+        {
+            this.verticalAlignment = verticalAlignment;
+            return this;
+        }
+
         public String getHiddenFrom()
         {
             return this.hiddenFrom;

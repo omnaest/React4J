@@ -19,6 +19,7 @@ import java.security.Principal;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
+import org.omnaest.react4j.domain.provider.PageAttachment;
 import org.omnaest.react4j.push.PushView;
 import org.omnaest.react4j.push.ServerPush;
 import org.springframework.web.context.request.RequestAttributes;
@@ -35,7 +36,7 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class ServerPushImpl implements ServerPush
 {
-    public static final String       VIEW_HEADER          = "X-React4J-View";
+    public static final String       VIEW_HEADER          = PageAttachment.HEADER_NAME;
 
     private static final String      UI_EVENT_PATH_SUFFIX = "/ui/event";
 

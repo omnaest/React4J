@@ -275,6 +275,38 @@ public class CardStaticRenderTest
     }
 
     /**
+     * plan-410 L1: {@code withHorizontalScroll(true)} (the default, said explicitly) renders exactly what a card that never asked renders, and
+     * {@code withHorizontalScroll(false)} adds the framework hook class {@code react4j-card-no-hscroll} that {@code Card.tsx} adds, after {@code h-100}.
+     */
+    @Test
+    public void testHorizontalScrollFalseAddsTheHookClassAndTheDefaultIsUnchanged() throws Exception
+    {
+        ReactUIServiceImpl explicitDefault = this.newUiService();
+        explicitDefault.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newCard()
+                                                                                                    .withHorizontalScroll(true)
+                                                                                                    .withContent(factory.newText()
+                                                                                                                        .addText("Body"))));
+        assertEquals("<div class=\"card\">\n\t<div class=\"card-body\">\n\t\t<div class=\"card-inner-body\"><span>Body</span></div>\n\t</div>\n</div>", this.render(explicitDefault));
+
+        ReactUIServiceImpl noScroll = this.newUiService();
+        noScroll.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newCard()
+                                                                                             .withHorizontalScroll(false)
+                                                                                             .withContent(factory.newText()
+                                                                                                                 .addText("Body"))));
+        assertEquals("<div class=\"card react4j-card-no-hscroll\">\n\t<div class=\"card-body\">\n\t\t<div class=\"card-inner-body\"><span>Body</span></div>\n\t</div>\n</div>",
+                     this.render(noScroll));
+
+        ReactUIServiceImpl both = this.newUiService();
+        both.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newCard()
+                                                                                         .withFullHeight(true)
+                                                                                         .withHorizontalScroll(false)
+                                                                                         .withContent(factory.newText()
+                                                                                                             .addText("Body"))));
+        String bothHtml = this.render(both);
+        assertTrue(bothHtml.startsWith("<div class=\"card h-100 react4j-card-no-hscroll\">"), () -> "expected h-100 then the hook class in: " + bothHtml);
+    }
+
+    /**
      * Card.tsx lines 55-56: an aria label promotes the card to a landmark region with that accessible name.
      */
     @Test

@@ -53,7 +53,16 @@ public abstract class SectionFixtureLintChecks
     {
         String body = this.renderUI();
 
-        assertTrue(body.contains("\"type\":\"SECTION\""), "the served fixture holds no section, so a clean result would prove nothing");
+        assertTrue(body.contains("\"type\":\"" + this.denominatorNodeType() + "\""),
+                   "the served fixture holds no " + this.denominatorNodeType() + ", so a clean result would prove nothing");
+    }
+
+    /**
+     * The node type the denominator test looks for: a section, unless the fixture is built without sections on purpose (it then names the node it is about)
+     */
+    protected String denominatorNodeType()
+    {
+        return "SECTION";
     }
 
     protected static SectionStructureFinding finding(SectionLintRule rule, String pathBelowThePage)

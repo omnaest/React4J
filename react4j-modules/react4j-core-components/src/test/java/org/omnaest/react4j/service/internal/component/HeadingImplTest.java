@@ -197,4 +197,81 @@ public class HeadingImplTest
         assertEquals(5, ((HeadingNode) node).getLevel());
         assertSame(resolvedText, ((HeadingNode) node).getText());
     }
+
+    private HeadingNode renderHeading(HeadingImpl heading)
+    {
+        return (HeadingNode) heading.asRenderer()
+                                    .render(mock(RenderingProcessor.class), mock(Location.class), Optional.empty());
+    }
+
+    private static com.fasterxml.jackson.databind.ObjectMapper mapper()
+    {
+        return com.fasterxml.jackson.databind.json.JsonMapper.builder()
+                                                             .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
+                                                             .build();
+    }
+
+    /**
+     * plan-410 L2, criterion D: a heading that never asked, or asked for {@code null}, has no visual level on the node and no key in the JSON.
+     */
+    @Test
+    public void testVisualLevelIsAbsentFromTheNodeAndTheJsonUnlessAsked()
+    {
+        HeadingImpl untouched = new HeadingImpl(this.newContext());
+        HeadingImpl unset = new HeadingImpl(this.newContext());
+        unset.withVisualLevel(Level.H4);
+        unset.withVisualLevel(null);
+
+        assertNull(this.renderHeading(untouched).getVisualLevel());
+        assertNull(this.renderHeading(unset).getVisualLevel());
+        assertFalse(mapper().valueToTree(this.renderHeading(untouched))
+                            .has("visualLevel"));
+        assertFalse(mapper().valueToTree(this.renderHeading(unset))
+                            .has("visualLevel"));
+    }
+
+    /**
+     * plan-410 L2, criterion E: the client and the static renderer map the carried number to Bootstrap's {@code h<n>} through one total function each. This pins the
+     * Java side of that vocabulary: the member list, and that EVERY member reaches the node as its number, without touching the semantic level. A new member fails
+     * here BY NAME, which says the two renderer mappings are the thing to extend.
+     */
+    @Test
+    public void testTheLevelVocabularyIsTheOneTheRenderersMapTotally()
+    {
+        assertEquals(java.util.List.of("H1", "H2", "H3", "H4", "H5", "H6"), java.util.Arrays.stream(Level.values())
+                                                                                            .map(Enum::name)
+                                                                                            .collect(java.util.stream.Collectors.toList()));
+        for (Level member : Level.values())
+        {
+            HeadingImpl heading = new HeadingImpl(this.newContext());
+            heading.withLevel(3)
+                   .withVisualLevel(member);
+            HeadingNode node = this.renderHeading(heading);
+            assertEquals(Integer.valueOf(Integer.parseInt(member.name()
+                                                                .substring(1))),
+                         node.getVisualLevel(), "member " + member + " is not carried to the node as its number");
+            assertEquals(3, node.getLevel(), "member " + member + " changed the semantic level");
+        }
+    }
+
+    /**
+     * plan-410 L2, criterion R: the value reaches the JSON the client reads and survives templating.
+     */
+    @Test
+    public void testVisualLevelReachesTheJsonAndSurvivesTemplating()
+    {
+        HeadingImpl heading = new HeadingImpl(this.newContext());
+        heading.withLevel(Level.H1)
+               .withVisualLevel(Level.H4);
+
+        assertEquals(4, mapper().valueToTree(this.renderHeading(heading))
+                                .get("visualLevel")
+                                .asInt());
+        HeadingImpl templated = (HeadingImpl) heading.asTemplateProvider()
+                                                     .get();
+        assertEquals(Integer.valueOf(4), this.renderHeading(templated)
+                                             .getVisualLevel());
+        assertEquals(1, this.renderHeading(templated)
+                            .getLevel());
+    }
 }

@@ -1,4 +1,4 @@
-<div class="card<#if fullHeight> h-100</#if>"<#if locator??> id="${locator}"</#if><#if ariaLabel??> role="region" aria-label="${ariaLabel}"</#if>>
+<div class="card<#if fullHeight> h-100</#if><#if noHorizontalScroll> react4j-card-no-hscroll</#if>"<#if locator??> id="${locator}"</#if><#if ariaLabel??> role="region" aria-label="${ariaLabel}"</#if>>
 <#if header??>
 	<div class="card-header">${header}</div>
 </#if>

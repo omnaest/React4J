@@ -50,6 +50,22 @@ public interface Dropdown extends UIComponent<Dropdown>
 
     public Dropdown withDrop(Drop drop);
 
+    /**
+     * Gives the opened menu a maximum height within the viewport and lets it scroll inside itself, so that a menu with many items never runs off the screen
+     * and its last item can still be reached and clicked.
+     * <p>
+     * Use it for a menu whose number of items is not known in advance or can be large (a list of records, of saved views, of recent files). A short, fixed
+     * menu does not need it. It applies to both presentations ({@link Presentation#BUTTON} and {@link Presentation#NAV}); a {@code SplitButton} and the row
+     * action menu of a table are not changed by it. Without the call (or with {@code false}) the menu is drawn as it always was and its markup is unchanged.
+     * <p>
+     * A {@code Dropdown} has no static HTML render, so the option is honoured by the interactive renderer only.
+     *
+     * @param scrollableMenu
+     *            {@code true} for a menu that scrolls inside a maximum height, {@code false} (the default) for a menu as tall as its items
+     * @return this
+     */
+    public Dropdown withScrollableMenu(boolean scrollableMenu);
+
     public Dropdown addItem(Consumer<DropdownItem> dropdownItemConsumer);
 
     public Dropdown addDivider();

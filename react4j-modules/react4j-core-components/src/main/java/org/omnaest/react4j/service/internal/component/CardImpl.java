@@ -49,14 +49,15 @@ public class CardImpl extends AbstractUIComponentAndContentHolder<Card> implemen
     private TextValueSource featuredTitle;
     private TextValueSource title;
     private I18nText        subTitle;
-    private Optional<Image> image      = Optional.empty();
+    private Optional<Image> image            = Optional.empty();
     private String          locator;
     private UIComponent<?>  header;
     private UIComponent<?>  content;
     private UIComponent<?>  footer;
-    private boolean         adjust     = false;
-    private boolean         fullHeight = false;
+    private boolean         adjust           = false;
+    private boolean         fullHeight       = false;
     private String          ariaLabel;
+    private boolean         horizontalScroll = true;
 
     public CardImpl(ComponentContext context)
     {
@@ -112,6 +113,7 @@ public class CardImpl extends AbstractUIComponentAndContentHolder<Card> implemen
                                      .setAdjust(CardImpl.this.adjust)
                                      .setFullHeight(CardImpl.this.fullHeight)
                                      .setAriaLabel(CardImpl.this.ariaLabel)
+                                     .setHorizontalScroll(CardImpl.this.horizontalScroll)
                                      .setHeader(Optional.ofNullable(CardImpl.this.header)
                                                         .map(header -> renderingProcessor.process(header, location))
                                                         .orElse(null))
@@ -136,6 +138,7 @@ public class CardImpl extends AbstractUIComponentAndContentHolder<Card> implemen
                                                                                                     .map(nodeRenderingProcessor::render)
                                                                                                     .orElse(""))
                                                                             .add("fullHeight", node.isFullHeight())
+                                                                            .add("noHorizontalScroll", Boolean.FALSE.equals(node.getHorizontalScroll()))
                                                                             .add("adjust", node.isAdjust());
 
                         // The optional parts stay absent from the template model while unset, so that the template emits no element or attribute for them and
@@ -329,6 +332,13 @@ public class CardImpl extends AbstractUIComponentAndContentHolder<Card> implemen
     }
 
     @Override
+    public Card withHorizontalScroll(boolean horizontalScroll)
+    {
+        this.horizontalScroll = horizontalScroll;
+        return this;
+    }
+
+    @Override
     public Card withAdjustment(boolean value)
     {
         this.adjust = value;
@@ -342,8 +352,13 @@ public class CardImpl extends AbstractUIComponentAndContentHolder<Card> implemen
     @Override
     public UIComponentProvider<Card> asTemplateProvider()
     {
-        return () -> new CardImpl(this.context, this.featuredTitle, this.title, this.subTitle, this.image, this.locator, this.header, this.content,
-                                  this.footer, this.adjust);
+        return () ->
+        {
+            CardImpl copy = new CardImpl(this.context, this.featuredTitle, this.title, this.subTitle, this.image, this.locator, this.header, this.content,
+                                         this.footer, this.adjust);
+            copy.horizontalScroll = this.horizontalScroll;
+            return copy;
+        };
     }
 
 }

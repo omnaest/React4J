@@ -1,7 +1,7 @@
 import React from "react";
 import { render } from "@testing-library/react";
 import { Renderer, Node } from "../Renderer";
-import { breakpointToken, cellClassName } from "./Cell";
+import { breakpointToken, cellClassName, verticalAlignmentToken } from "./Cell";
 
 // Explicit factory mock, same reason as in Page.test.tsx (axios ESM build is not transformable).
 jest.mock("../../backend/Backend", () => ({
@@ -81,4 +81,34 @@ test("hiddenFrom maps every breakpoint to d-<bp>-none and an unknown name adds n
 
 test("hiddenBelow and hiddenFrom combine into a window of widths", () => {
     expect(cellClassName({ colspan: 6, hiddenBelow: "SM", hiddenFrom: "LG" } as never)).toBe("column col-md-6 d-none d-sm-block d-lg-none");
+});
+
+// plan-410 L1: verticalAlignment is the cell's own align-self utility; absent adds nothing, the default markup above stays pinned.
+test("every vertical alignment maps to its Bootstrap align-self class, and the mapping is total", () => {
+    const expected: { [name: string]: string } = {
+        TOP: "align-self-start",
+        CENTER: "align-self-center",
+        BOTTOM: "align-self-end",
+        BASELINE: "align-self-baseline",
+        STRETCH: "align-self-stretch"
+    };
+    // The server's GridContainer.VerticalAlignment members, in declaration order (GridContainerImplTest pins the Java list to this one).
+    expect(Object.keys(expected)).toEqual(["TOP", "CENTER", "BOTTOM", "BASELINE", "STRETCH"]);
+    Object.keys(expected).forEach((name) => {
+        expect(verticalAlignmentToken(name)).toBe(expected[name]);
+        expect(html({ colspan: 6, verticalAlignment: name })).toBe('<div class="column col-md-6 ' + expected[name] + '"><span>x</span></div>');
+    });
+});
+
+test("an unknown, null or absent vertical alignment adds nothing", () => {
+    expect(verticalAlignmentToken("MIDDLE")).toBeNull();
+    expect(cellClassName({ colspan: 6, verticalAlignment: "MIDDLE" } as never)).toBe("column col-md-6");
+    expect(cellClassName({ colspan: 6, verticalAlignment: null } as never)).toBe("column col-md-6");
+    expect(html({ colspan: 6 })).toBe('<div class="column col-md-6"><span>x</span></div>');
+});
+
+test("the vertical alignment comes after every other class of the cell", () => {
+    expect(cellClassName({ colspan: 6, hiddenBelow: "MD", hiddenFrom: "XL", verticalAlignment: "BASELINE" } as never)).toBe(
+        "column col-md-6 d-none d-md-block d-xl-none align-self-baseline"
+    );
 });
