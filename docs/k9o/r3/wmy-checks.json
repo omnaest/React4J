@@ -1,0 +1,775 @@
+{
+  "screen" : "org.omnaest.react4j.jlite.wmy.VaultSetupScreen",
+  "code" : "wmy",
+  "brief" : "SETUP",
+  "combinations" : [ "modern-light@1280", "modern-light@400", "modern-dark@1280", "modern-dark@400", "tabler-light@1280", "tabler-light@400", "tabler-dark@1280", "tabler-dark@400" ],
+  "program" : {
+    "passed" : 9,
+    "applicable" : 9,
+    "score" : 1.0
+  },
+  "checks" : [ {
+    "id" : "C1",
+    "name" : "panel padding: text at least 8px off the edges of framed containers",
+    "rubricLines" : [ 6, 7 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "2 framed containers with text; worst: section.react4j-section.alert.alert-warning left 17px from \"A forgotten master password...\" (needs 8px)",
+        "data" : {
+          "examined" : 2,
+          "worst" : 17
+        }
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "2 framed containers with text; worst: section.react4j-section.alert.alert-warning left 17px from \"A forgotten master password...\" (needs 8px)",
+        "data" : {
+          "examined" : 2,
+          "worst" : 17
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "2 framed containers with text; worst: section.react4j-section.alert.alert-warning left 17px from \"A forgotten master password...\" (needs 8px)",
+        "data" : {
+          "examined" : 2,
+          "worst" : 17
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "2 framed containers with text; worst: section.react4j-section.alert.alert-warning left 17px from \"A forgotten master password...\" (needs 8px)",
+        "data" : {
+          "examined" : 2,
+          "worst" : 17
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "2 framed containers with text; worst: section.react4j-section.alert.alert-warning top 13px from \"A forgotten master password...\" (needs 8px)",
+        "data" : {
+          "examined" : 2,
+          "worst" : 13
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "2 framed containers with text; worst: section.react4j-section.alert.alert-warning top 13px from \"A forgotten master password...\" (needs 8px)",
+        "data" : {
+          "examined" : 2,
+          "worst" : 13
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "2 framed containers with text; worst: section.react4j-section.alert.alert-warning top 13px from \"A forgotten master password...\" (needs 8px)",
+        "data" : {
+          "examined" : 2,
+          "worst" : 13
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "2 framed containers with text; worst: section.react4j-section.alert.alert-warning top 13px from \"A forgotten master password...\" (needs 8px)",
+        "data" : {
+          "examined" : 2,
+          "worst" : 13
+        }
+      }
+    }
+  }, {
+    "id" : "C2",
+    "name" : "no overlapping boxes",
+    "rubricLines" : [ 7, 8 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "16 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 16
+        }
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "22 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 22
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "16 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 16
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "22 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 22
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "16 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 16
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "21 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 21
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "16 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 16
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "21 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 21
+        }
+      }
+    }
+  }, {
+    "id" : "C3",
+    "name" : "no clipping or sideways scroll at 400",
+    "rubricLines" : [ 8 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 4,
+    "applicableCombinations" : 4,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "45 elements at 400px: no sideways scroll, nothing past the right edge, no clipped text",
+        "data" : {
+          "examined" : 45
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "45 elements at 400px: no sideways scroll, nothing past the right edge, no clipped text",
+        "data" : {
+          "examined" : 45
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "45 elements at 400px: no sideways scroll, nothing past the right edge, no clipped text",
+        "data" : {
+          "examined" : 45
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "45 elements at 400px: no sideways scroll, nothing past the right edge, no clipped text",
+        "data" : {
+          "examined" : 45
+        }
+      }
+    }
+  }, {
+    "id" : "C4",
+    "name" : "tap targets at least 44px at 400",
+    "rubricLines" : [ 8 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 4,
+    "applicableCombinations" : 4,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "6/6 targets are at least 44x44",
+        "data" : {
+          "passed" : 6,
+          "total" : 6
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "6/6 targets are at least 44x44",
+        "data" : {
+          "passed" : 6,
+          "total" : 6
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "6/6 targets are at least 44x44",
+        "data" : {
+          "passed" : 6,
+          "total" : 6
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "6/6 targets are at least 44x44",
+        "data" : {
+          "passed" : 6,
+          "total" : 6
+        }
+      }
+    }
+  }, {
+    "id" : "C5",
+    "name" : "an irreversible action needs a confirmation",
+    "rubricLines" : [ 3 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "the action button.mt-0.btn.btn-primary \"Create vault\" is disabled while both password fields are filled and nothing is ticked"
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "the action button.mt-0.btn.btn-primary \"Create vault\" is disabled while both password fields are filled and nothing is ticked"
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "the action button.mt-0.btn.btn-primary \"Create vault\" is disabled while both password fields are filled and nothing is ticked"
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "the action button.mt-0.btn.btn-primary \"Create vault\" is disabled while both password fields are filled and nothing is ticked"
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "the action button.mt-0.btn.btn-primary \"Create vault\" is disabled while both password fields are filled and nothing is ticked"
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "the action button.mt-0.btn.btn-primary \"Create vault\" is disabled while both password fields are filled and nothing is ticked"
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "the action button.mt-0.btn.btn-primary \"Create vault\" is disabled while both password fields are filled and nothing is ticked"
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "the action button.mt-0.btn.btn-primary \"Create vault\" is disabled while both password fields are filled and nothing is ticked"
+      }
+    }
+  }, {
+    "id" : "C6",
+    "name" : "entry names link to the detail",
+    "rubricLines" : [ 4 ],
+    "role" : "scored",
+    "aggregate" : "N_A",
+    "passedCombinations" : 0,
+    "applicableCombinations" : 0,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "modern-light@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "modern-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "modern-dark@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-light@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-dark@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      }
+    }
+  }, {
+    "id" : "C7",
+    "name" : "columns and key attributes shown (measurement)",
+    "rubricLines" : [ 1 ],
+    "role" : "measurement",
+    "aggregate" : "N_A",
+    "passedCombinations" : 0,
+    "applicableCombinations" : 0,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "modern-light@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "modern-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "modern-dark@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-light@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-dark@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      }
+    }
+  }, {
+    "id" : "C8",
+    "name" : "a summary precedes the detail",
+    "rubricLines" : [ 1, 5 ],
+    "role" : "scored",
+    "aggregate" : "N_A",
+    "passedCombinations" : 0,
+    "applicableCombinations" : 0,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "modern-light@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "modern-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "modern-dark@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-light@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      },
+      "tabler-dark@400" : {
+        "result" : "N_A",
+        "evidence" : "a setup screen has no list of entries"
+      }
+    }
+  }, {
+    "id" : "C9",
+    "name" : "at most one filled primary button (exactly one when the view holds a form with a submit button)",
+    "rubricLines" : [ 2 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"; rule: the view holds a form with a submit button (1: \"Create vault\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"; rule: the view holds a form with a submit button (1: \"Create vault\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"; rule: the view holds a form with a submit button (1: \"Create vault\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"; rule: the view holds a form with a submit button (1: \"Create vault\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"; rule: the view holds a form with a submit button (1: \"Create vault\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"; rule: the view holds a form with a submit button (1: \"Create vault\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"; rule: the view holds a form with a submit button (1: \"Create vault\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"; rule: the view holds a form with a submit button (1: \"Create vault\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      }
+    }
+  }, {
+    "id" : "C9v1",
+    "name" : "exactly one filled primary button (C9 as first worded, kept as a measurement)",
+    "rubricLines" : [ 2 ],
+    "role" : "measurement",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"",
+        "data" : {
+          "count" : 1
+        }
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"",
+        "data" : {
+          "count" : 1
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"",
+        "data" : {
+          "count" : 1
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"",
+        "data" : {
+          "count" : 1
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"",
+        "data" : {
+          "count" : 1
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"",
+        "data" : {
+          "count" : 1
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"",
+        "data" : {
+          "count" : 1
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 3 visible buttons: button.mt-0.btn.btn-primary \"Create vault\"",
+        "data" : {
+          "count" : 1
+        }
+      }
+    }
+  }, {
+    "id" : "C10",
+    "name" : "the key warning has a bold lead sentence",
+    "rubricLines" : [ 2 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "section.react4j-section.alert.alert-warning (1 matching), first sentence \"A forgotten master password cannot be recovered.\" at font weight 700",
+        "data" : {
+          "weight" : 700
+        }
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "section.react4j-section.alert.alert-warning (1 matching), first sentence \"A forgotten master password cannot be recovered.\" at font weight 700",
+        "data" : {
+          "weight" : 700
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "section.react4j-section.alert.alert-warning (1 matching), first sentence \"A forgotten master password cannot be recovered.\" at font weight 700",
+        "data" : {
+          "weight" : 700
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "section.react4j-section.alert.alert-warning (1 matching), first sentence \"A forgotten master password cannot be recovered.\" at font weight 700",
+        "data" : {
+          "weight" : 700
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "section.react4j-section.alert.alert-warning (1 matching), first sentence \"A forgotten master password cannot be recovered.\" at font weight 700",
+        "data" : {
+          "weight" : 700
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "section.react4j-section.alert.alert-warning (1 matching), first sentence \"A forgotten master password cannot be recovered.\" at font weight 700",
+        "data" : {
+          "weight" : 700
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "section.react4j-section.alert.alert-warning (1 matching), first sentence \"A forgotten master password cannot be recovered.\" at font weight 700",
+        "data" : {
+          "weight" : 700
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "section.react4j-section.alert.alert-warning (1 matching), first sentence \"A forgotten master password cannot be recovered.\" at font weight 700",
+        "data" : {
+          "weight" : 700
+        }
+      }
+    }
+  }, {
+    "id" : "C11",
+    "name" : "headings and nesting are consistent",
+    "rubricLines" : [ 6 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 headings (h1), 2 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 1,
+          "depth" : 1
+        }
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "1 headings (h1), 2 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 1,
+          "depth" : 1
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 headings (h1), 2 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 1,
+          "depth" : 1
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "1 headings (h1), 2 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 1,
+          "depth" : 1
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 headings (h1), 2 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 1,
+          "depth" : 1
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "1 headings (h1), 2 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 1,
+          "depth" : 1
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 headings (h1), 2 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 1,
+          "depth" : 1
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "1 headings (h1), 2 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 1,
+          "depth" : 1
+        }
+      }
+    }
+  }, {
+    "id" : "C12",
+    "name" : "axe finds no violation",
+    "rubricLines" : [ ],
+    "role" : "pass bar",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 29 rules passed"
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 29 rules passed"
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 29 rules passed"
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 29 rules passed"
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 28 rules passed"
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 28 rules passed"
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 28 rules passed"
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 28 rules passed"
+      }
+    }
+  } ]
+}
