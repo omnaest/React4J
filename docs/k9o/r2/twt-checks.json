@@ -1,0 +1,847 @@
+{
+  "screen" : "org.omnaest.react4j.jlite.twt.PartnerManagementScreen",
+  "code" : "twt",
+  "brief" : "MASTER_DETAIL",
+  "combinations" : [ "modern-light@1280", "modern-light@400", "modern-dark@1280", "modern-dark@400", "tabler-light@1280", "tabler-light@400", "tabler-dark@1280", "tabler-dark@400" ],
+  "program" : {
+    "passed" : 9,
+    "applicable" : 9,
+    "score" : 1.0
+  },
+  "checks" : [ {
+    "id" : "C1",
+    "name" : "panel padding: text at least 8px off the edges of framed containers",
+    "rubricLines" : [ 6, 7 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "7 framed containers with text; worst: div.react4j-stat-tile.card.h-100 left 17px from \"Partners\" (needs 8px)",
+        "data" : {
+          "examined" : 7,
+          "worst" : 17
+        }
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "7 framed containers with text; worst: div.react4j-table-record.border-bottom.py-2 left 8px from \"Cascade Water Ltd\" (needs 8px)",
+        "data" : {
+          "examined" : 7,
+          "worst" : 8
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "7 framed containers with text; worst: div.react4j-stat-tile.card.h-100 left 17px from \"Partners\" (needs 8px)",
+        "data" : {
+          "examined" : 7,
+          "worst" : 17
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "7 framed containers with text; worst: div.react4j-table-record.border-bottom.py-2 left 8px from \"Cascade Water Ltd\" (needs 8px)",
+        "data" : {
+          "examined" : 7,
+          "worst" : 8
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "7 framed containers with text; worst: section.react4j-section.alert.alert-warning top 13px from \"2 partners are pending: Cas...\" (needs 8px)",
+        "data" : {
+          "examined" : 7,
+          "worst" : 13
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "7 framed containers with text; worst: div.react4j-table-record.border-bottom.py-2 left 8px from \"Cascade Water Ltd\" (needs 8px)",
+        "data" : {
+          "examined" : 7,
+          "worst" : 8
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "7 framed containers with text; worst: section.react4j-section.alert.alert-warning top 13px from \"2 partners are pending: Cas...\" (needs 8px)",
+        "data" : {
+          "examined" : 7,
+          "worst" : 13
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "7 framed containers with text; worst: div.react4j-table-record.border-bottom.py-2 left 8px from \"Cascade Water Ltd\" (needs 8px)",
+        "data" : {
+          "examined" : 7,
+          "worst" : 8
+        }
+      }
+    }
+  }, {
+    "id" : "C2",
+    "name" : "no overlapping boxes",
+    "rubricLines" : [ 7, 8 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "82 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 82
+        }
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "98 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 98
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "82 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 82
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "98 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 98
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "81 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 81
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "97 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 97
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "81 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 81
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "97 leaf boxes, no two intersect by more than 1px unless one contains the other",
+        "data" : {
+          "leaves" : 97
+        }
+      }
+    }
+  }, {
+    "id" : "C3",
+    "name" : "no clipping or sideways scroll at 400",
+    "rubricLines" : [ 8 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 4,
+    "applicableCombinations" : 4,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "225 elements at 400px: no sideways scroll, nothing past the right edge, no clipped text",
+        "data" : {
+          "examined" : 225
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "225 elements at 400px: no sideways scroll, nothing past the right edge, no clipped text",
+        "data" : {
+          "examined" : 225
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "225 elements at 400px: no sideways scroll, nothing past the right edge, no clipped text",
+        "data" : {
+          "examined" : 225
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "225 elements at 400px: no sideways scroll, nothing past the right edge, no clipped text",
+        "data" : {
+          "examined" : 225
+        }
+      }
+    }
+  }, {
+    "id" : "C4",
+    "name" : "tap targets at least 44px at 400",
+    "rubricLines" : [ 8 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 4,
+    "applicableCombinations" : 4,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "8/8 targets are at least 44x44",
+        "data" : {
+          "passed" : 8,
+          "total" : 8
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "8/8 targets are at least 44x44",
+        "data" : {
+          "passed" : 8,
+          "total" : 8
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "8/8 targets are at least 44x44",
+        "data" : {
+          "passed" : 8,
+          "total" : 8
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "applies at the phone width (400) only"
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "8/8 targets are at least 44x44",
+        "data" : {
+          "passed" : 8,
+          "total" : 8
+        }
+      }
+    }
+  }, {
+    "id" : "C5",
+    "name" : "an irreversible action needs a confirmation",
+    "rubricLines" : [ 3 ],
+    "role" : "scored",
+    "aggregate" : "N_A",
+    "passedCombinations" : 0,
+    "applicableCombinations" : 0,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "the screen offers no delete or remove action: no visible control named delete or remove; 0 menu toggles (0 menus opened)"
+      },
+      "modern-light@400" : {
+        "result" : "N_A",
+        "evidence" : "the screen offers no delete or remove action: no visible control named delete or remove; 0 menu toggles (0 menus opened)"
+      },
+      "modern-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "the screen offers no delete or remove action: no visible control named delete or remove; 0 menu toggles (0 menus opened)"
+      },
+      "modern-dark@400" : {
+        "result" : "N_A",
+        "evidence" : "the screen offers no delete or remove action: no visible control named delete or remove; 0 menu toggles (0 menus opened)"
+      },
+      "tabler-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "the screen offers no delete or remove action: no visible control named delete or remove; 0 menu toggles (0 menus opened)"
+      },
+      "tabler-light@400" : {
+        "result" : "N_A",
+        "evidence" : "the screen offers no delete or remove action: no visible control named delete or remove; 0 menu toggles (0 menus opened)"
+      },
+      "tabler-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "the screen offers no delete or remove action: no visible control named delete or remove; 0 menu toggles (0 menus opened)"
+      },
+      "tabler-dark@400" : {
+        "result" : "N_A",
+        "evidence" : "the screen offers no delete or remove action: no visible control named delete or remove; 0 menu toggles (0 menus opened)"
+      }
+    }
+  }, {
+    "id" : "C6",
+    "name" : "entry names link to the detail",
+    "rubricLines" : [ 4 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "8 of 8 entry-name cells in table.table.table-sm.table-hover hold a link or button; activating it changed the area outside the list, which now shows \"Aqua Systems GmbH\" (entry \"Aqua Systems GmbH\")"
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "8 of 8 entry-name cells in div hold a link or button; activating it changed the area outside the list, which now shows \"Aqua Systems GmbH\" (entry \"Aqua Systems GmbH\")"
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "8 of 8 entry-name cells in table.table.table-sm.table-hover hold a link or button; activating it changed the area outside the list, which now shows \"Aqua Systems GmbH\" (entry \"Aqua Systems GmbH\")"
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "8 of 8 entry-name cells in div hold a link or button; activating it changed the area outside the list, which now shows \"Aqua Systems GmbH\" (entry \"Aqua Systems GmbH\")"
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "8 of 8 entry-name cells in table.table.table-sm.table-hover hold a link or button; activating it changed the area outside the list, which now shows \"Aqua Systems GmbH\" (entry \"Aqua Systems GmbH\")"
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "8 of 8 entry-name cells in div hold a link or button; activating it changed the area outside the list, which now shows \"Aqua Systems GmbH\" (entry \"Aqua Systems GmbH\")"
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "8 of 8 entry-name cells in table.table.table-sm.table-hover hold a link or button; activating it changed the area outside the list, which now shows \"Aqua Systems GmbH\" (entry \"Aqua Systems GmbH\")"
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "8 of 8 entry-name cells in div hold a link or button; activating it changed the area outside the list, which now shows \"Aqua Systems GmbH\" (entry \"Aqua Systems GmbH\")"
+      }
+    }
+  }, {
+    "id" : "C7",
+    "name" : "columns and key attributes shown (measurement)",
+    "rubricLines" : [ 1 ],
+    "role" : "measurement",
+    "aggregate" : "MEASURED",
+    "passedCombinations" : 0,
+    "applicableCombinations" : 0,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "MEASURED",
+        "evidence" : "table table.table.table-sm.table-hover: 5 visible column headers (headers: Name | City | Status | Contact person | Email); 5 visible fields in the first entry, 5 of them inside the 1280px viewport; 8 entries",
+        "data" : {
+          "columns" : 5,
+          "fields" : 5,
+          "fieldsInViewport" : 5,
+          "entries" : 8,
+          "kind" : "table",
+          "actionColumns" : 0
+        }
+      },
+      "modern-light@400" : {
+        "result" : "MEASURED",
+        "evidence" : "list div: 0 visible column headers (titles of the stacked record fields: City | Status | Contact person | Email); 4 visible fields in the first entry, 4 of them inside the 400px viewport; 8 entries",
+        "data" : {
+          "columns" : 0,
+          "fields" : 4,
+          "fieldsInViewport" : 4,
+          "entries" : 8,
+          "kind" : "list",
+          "actionColumns" : 0
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "MEASURED",
+        "evidence" : "table table.table.table-sm.table-hover: 5 visible column headers (headers: Name | City | Status | Contact person | Email); 5 visible fields in the first entry, 5 of them inside the 1280px viewport; 8 entries",
+        "data" : {
+          "columns" : 5,
+          "fields" : 5,
+          "fieldsInViewport" : 5,
+          "entries" : 8,
+          "kind" : "table",
+          "actionColumns" : 0
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "MEASURED",
+        "evidence" : "list div: 0 visible column headers (titles of the stacked record fields: City | Status | Contact person | Email); 4 visible fields in the first entry, 4 of them inside the 400px viewport; 8 entries",
+        "data" : {
+          "columns" : 0,
+          "fields" : 4,
+          "fieldsInViewport" : 4,
+          "entries" : 8,
+          "kind" : "list",
+          "actionColumns" : 0
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "MEASURED",
+        "evidence" : "table table.table.table-sm.table-hover: 5 visible column headers (headers: NAME | CITY | STATUS | CONTACT PERSON | EMAIL); 5 visible fields in the first entry, 5 of them inside the 1280px viewport; 8 entries",
+        "data" : {
+          "columns" : 5,
+          "fields" : 5,
+          "fieldsInViewport" : 5,
+          "entries" : 8,
+          "kind" : "table",
+          "actionColumns" : 0
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "MEASURED",
+        "evidence" : "list div: 0 visible column headers (titles of the stacked record fields: City | Status | Contact person | Email); 4 visible fields in the first entry, 4 of them inside the 400px viewport; 8 entries",
+        "data" : {
+          "columns" : 0,
+          "fields" : 4,
+          "fieldsInViewport" : 4,
+          "entries" : 8,
+          "kind" : "list",
+          "actionColumns" : 0
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "MEASURED",
+        "evidence" : "table table.table.table-sm.table-hover: 5 visible column headers (headers: NAME | CITY | STATUS | CONTACT PERSON | EMAIL); 5 visible fields in the first entry, 5 of them inside the 1280px viewport; 8 entries",
+        "data" : {
+          "columns" : 5,
+          "fields" : 5,
+          "fieldsInViewport" : 5,
+          "entries" : 8,
+          "kind" : "table",
+          "actionColumns" : 0
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "MEASURED",
+        "evidence" : "list div: 0 visible column headers (titles of the stacked record fields: City | Status | Contact person | Email); 4 visible fields in the first entry, 4 of them inside the 400px viewport; 8 entries",
+        "data" : {
+          "columns" : 0,
+          "fields" : 4,
+          "fieldsInViewport" : 4,
+          "entries" : 8,
+          "kind" : "list",
+          "actionColumns" : 0
+        }
+      }
+    }
+  }, {
+    "id" : "C8",
+    "name" : "a summary precedes the detail",
+    "rubricLines" : [ 1, 5 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "7 signal(s): summary markup: section.react4j-section (\"Partners 8 Active 5 Pending 2 Need a decision I...\") | integer 8 = the number of entries (8) in text: \"8\" | integer 5 = the number of entries sharing a status (5) in text: \"5\"; 8 entries in table.table.table-sm.table-hover; status counts: Active=5, Pending=2, Inactive=1",
+        "data" : {
+          "entries" : 8,
+          "signals" : 7
+        }
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "7 signal(s): summary markup: section.react4j-section (\"Partners 8 Active 5 Pending 2 Need a decision I...\") | integer 8 = the number of entries (8) in text: \"8\" | integer 5 = the number of entries sharing a status (5) in text: \"5\"; 8 entries in div; status counts: Active=5, Pending=2, Inactive=1",
+        "data" : {
+          "entries" : 8,
+          "signals" : 7
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "7 signal(s): summary markup: section.react4j-section (\"Partners 8 Active 5 Pending 2 Need a decision I...\") | integer 8 = the number of entries (8) in text: \"8\" | integer 5 = the number of entries sharing a status (5) in text: \"5\"; 8 entries in table.table.table-sm.table-hover; status counts: Active=5, Pending=2, Inactive=1",
+        "data" : {
+          "entries" : 8,
+          "signals" : 7
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "7 signal(s): summary markup: section.react4j-section (\"Partners 8 Active 5 Pending 2 Need a decision I...\") | integer 8 = the number of entries (8) in text: \"8\" | integer 5 = the number of entries sharing a status (5) in text: \"5\"; 8 entries in div; status counts: Active=5, Pending=2, Inactive=1",
+        "data" : {
+          "entries" : 8,
+          "signals" : 7
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "7 signal(s): summary markup: section.react4j-section (\"Partners 8 Active 5 Pending 2 Need a decision I...\") | integer 8 = the number of entries (8) in text: \"8\" | integer 5 = the number of entries sharing a status (5) in text: \"5\"; 8 entries in table.table.table-sm.table-hover; status counts: Active=5, Pending=2, Inactive=1",
+        "data" : {
+          "entries" : 8,
+          "signals" : 7
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "7 signal(s): summary markup: section.react4j-section (\"Partners 8 Active 5 Pending 2 Need a decision I...\") | integer 8 = the number of entries (8) in text: \"8\" | integer 5 = the number of entries sharing a status (5) in text: \"5\"; 8 entries in div; status counts: Active=5, Pending=2, Inactive=1",
+        "data" : {
+          "entries" : 8,
+          "signals" : 7
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "7 signal(s): summary markup: section.react4j-section (\"Partners 8 Active 5 Pending 2 Need a decision I...\") | integer 8 = the number of entries (8) in text: \"8\" | integer 5 = the number of entries sharing a status (5) in text: \"5\"; 8 entries in table.table.table-sm.table-hover; status counts: Active=5, Pending=2, Inactive=1",
+        "data" : {
+          "entries" : 8,
+          "signals" : 7
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "7 signal(s): summary markup: section.react4j-section (\"Partners 8 Active 5 Pending 2 Need a decision I...\") | integer 8 = the number of entries (8) in text: \"8\" | integer 5 = the number of entries sharing a status (5) in text: \"5\"; 8 entries in div; status counts: Active=5, Pending=2, Inactive=1",
+        "data" : {
+          "entries" : 8,
+          "signals" : 7
+        }
+      }
+    }
+  }, {
+    "id" : "C9",
+    "name" : "at most one filled primary button (exactly one when the view holds a form with a submit button)",
+    "rubricLines" : [ 2 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 10 visible buttons: button.mt-0.btn.btn-primary \"Save\"; rule: the view holds a form with a submit button (1: \"Save\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "0 filled primary button(s) of 8 visible buttons; rule: the view holds no form with a submit button, so at most one filled primary is allowed",
+        "data" : {
+          "count" : 0,
+          "rule" : "at-most-one",
+          "submitButtons" : 0
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 10 visible buttons: button.mt-0.btn.btn-primary \"Save\"; rule: the view holds a form with a submit button (1: \"Save\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "0 filled primary button(s) of 8 visible buttons; rule: the view holds no form with a submit button, so at most one filled primary is allowed",
+        "data" : {
+          "count" : 0,
+          "rule" : "at-most-one",
+          "submitButtons" : 0
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 10 visible buttons: button.mt-0.btn.btn-primary \"Save\"; rule: the view holds a form with a submit button (1: \"Save\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "0 filled primary button(s) of 8 visible buttons; rule: the view holds no form with a submit button, so at most one filled primary is allowed",
+        "data" : {
+          "count" : 0,
+          "rule" : "at-most-one",
+          "submitButtons" : 0
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 10 visible buttons: button.mt-0.btn.btn-primary \"Save\"; rule: the view holds a form with a submit button (1: \"Save\"), so exactly one filled primary is required",
+        "data" : {
+          "count" : 1,
+          "rule" : "exactly-one-with-form",
+          "submitButtons" : 1
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "0 filled primary button(s) of 8 visible buttons; rule: the view holds no form with a submit button, so at most one filled primary is allowed",
+        "data" : {
+          "count" : 0,
+          "rule" : "at-most-one",
+          "submitButtons" : 0
+        }
+      }
+    }
+  }, {
+    "id" : "C9v1",
+    "name" : "exactly one filled primary button (C9 as first worded, kept as a measurement)",
+    "rubricLines" : [ 2 ],
+    "role" : "measurement",
+    "aggregate" : "FAIL",
+    "passedCombinations" : 4,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ "modern-light@400", "modern-dark@400", "tabler-light@400", "tabler-dark@400" ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 10 visible buttons: button.mt-0.btn.btn-primary \"Save\"",
+        "data" : {
+          "count" : 1
+        }
+      },
+      "modern-light@400" : {
+        "result" : "FAIL",
+        "evidence" : "0 filled primary button(s) of 8 visible buttons",
+        "data" : {
+          "count" : 0
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 10 visible buttons: button.mt-0.btn.btn-primary \"Save\"",
+        "data" : {
+          "count" : 1
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "FAIL",
+        "evidence" : "0 filled primary button(s) of 8 visible buttons",
+        "data" : {
+          "count" : 0
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 10 visible buttons: button.mt-0.btn.btn-primary \"Save\"",
+        "data" : {
+          "count" : 1
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "FAIL",
+        "evidence" : "0 filled primary button(s) of 8 visible buttons",
+        "data" : {
+          "count" : 0
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "1 filled primary button(s) of 10 visible buttons: button.mt-0.btn.btn-primary \"Save\"",
+        "data" : {
+          "count" : 1
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "FAIL",
+        "evidence" : "0 filled primary button(s) of 8 visible buttons",
+        "data" : {
+          "count" : 0
+        }
+      }
+    }
+  }, {
+    "id" : "C10",
+    "name" : "the key warning has a bold lead sentence",
+    "rubricLines" : [ 2 ],
+    "role" : "scored",
+    "aggregate" : "N_A",
+    "passedCombinations" : 0,
+    "applicableCombinations" : 0,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "no warning container (alert, role alert, warning section or framed tinted container) whose text matches /recover|forget|forgot|lost|reset|fault|attention|maintenance|alarm/i"
+      },
+      "modern-light@400" : {
+        "result" : "N_A",
+        "evidence" : "no warning container (alert, role alert, warning section or framed tinted container) whose text matches /recover|forget|forgot|lost|reset|fault|attention|maintenance|alarm/i"
+      },
+      "modern-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "no warning container (alert, role alert, warning section or framed tinted container) whose text matches /recover|forget|forgot|lost|reset|fault|attention|maintenance|alarm/i"
+      },
+      "modern-dark@400" : {
+        "result" : "N_A",
+        "evidence" : "no warning container (alert, role alert, warning section or framed tinted container) whose text matches /recover|forget|forgot|lost|reset|fault|attention|maintenance|alarm/i"
+      },
+      "tabler-light@1280" : {
+        "result" : "N_A",
+        "evidence" : "no warning container (alert, role alert, warning section or framed tinted container) whose text matches /recover|forget|forgot|lost|reset|fault|attention|maintenance|alarm/i"
+      },
+      "tabler-light@400" : {
+        "result" : "N_A",
+        "evidence" : "no warning container (alert, role alert, warning section or framed tinted container) whose text matches /recover|forget|forgot|lost|reset|fault|attention|maintenance|alarm/i"
+      },
+      "tabler-dark@1280" : {
+        "result" : "N_A",
+        "evidence" : "no warning container (alert, role alert, warning section or framed tinted container) whose text matches /recover|forget|forgot|lost|reset|fault|attention|maintenance|alarm/i"
+      },
+      "tabler-dark@400" : {
+        "result" : "N_A",
+        "evidence" : "no warning container (alert, role alert, warning section or framed tinted container) whose text matches /recover|forget|forgot|lost|reset|fault|attention|maintenance|alarm/i"
+      }
+    }
+  }, {
+    "id" : "C11",
+    "name" : "headings and nesting are consistent",
+    "rubricLines" : [ 6 ],
+    "role" : "scored",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "3 headings (h1,h2,h2), 7 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 3,
+          "depth" : 1
+        }
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "2 headings (h1,h2), 7 framed containers, deepest nesting 2",
+        "data" : {
+          "headings" : 2,
+          "depth" : 2
+        }
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "3 headings (h1,h2,h2), 7 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 3,
+          "depth" : 1
+        }
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "2 headings (h1,h2), 7 framed containers, deepest nesting 2",
+        "data" : {
+          "headings" : 2,
+          "depth" : 2
+        }
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "3 headings (h1,h2,h2), 7 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 3,
+          "depth" : 1
+        }
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "2 headings (h1,h2), 7 framed containers, deepest nesting 2",
+        "data" : {
+          "headings" : 2,
+          "depth" : 2
+        }
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "3 headings (h1,h2,h2), 7 framed containers, deepest nesting 1",
+        "data" : {
+          "headings" : 3,
+          "depth" : 1
+        }
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "2 headings (h1,h2), 7 framed containers, deepest nesting 2",
+        "data" : {
+          "headings" : 2,
+          "depth" : 2
+        }
+      }
+    }
+  }, {
+    "id" : "C12",
+    "name" : "axe finds no violation",
+    "rubricLines" : [ ],
+    "role" : "pass bar",
+    "aggregate" : "PASS",
+    "passedCombinations" : 8,
+    "applicableCombinations" : 8,
+    "failingCombinations" : [ ],
+    "results" : {
+      "modern-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 38 rules passed"
+      },
+      "modern-light@400" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 34 rules passed"
+      },
+      "modern-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 38 rules passed"
+      },
+      "modern-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 34 rules passed"
+      },
+      "tabler-light@1280" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 37 rules passed"
+      },
+      "tabler-light@400" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 33 rules passed"
+      },
+      "tabler-dark@1280" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 37 rules passed"
+      },
+      "tabler-dark@400" : {
+        "result" : "PASS",
+        "evidence" : "axe 4.7.0: 0 violations, 33 rules passed"
+      }
+    }
+  } ]
+}
