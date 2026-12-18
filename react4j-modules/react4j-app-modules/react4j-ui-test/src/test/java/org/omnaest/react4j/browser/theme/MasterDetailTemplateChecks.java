@@ -237,6 +237,127 @@ abstract class MasterDetailTemplateChecks extends ThemeBrowserSupport
                     "there is no empty state at 400 either");
     }
 
+    // ---- summary first and the key message (plan-372 section 39, K9 fix round 2, R2-F)
+
+    private static final String SUMMARY_SECTION = "main [data-role='summary']";
+    private static final String WARNING_SECTION = "main [data-role='warning']";
+    private static final String TILES_JS        = "() => Array.from(document.querySelectorAll('main [data-role=\"summary\"] .react4j-stat-tile')).map(t => ({"
+                                                  + " label: t.querySelector('.react4j-stat-tile-label')?.textContent.trim(), value: t.querySelector('.react4j-stat-tile-value')?.textContent.trim() }))";
+    /** The position of the three blocks in document order: the summary, the key message (or -1) and the master-detail columns. */
+    private static final String ORDER_JS        = "() => { const pos = s => { const e = document.querySelector(s); return e ? e : null; };"
+                                                  + " const summary = pos(\"main [data-role='summary']\"); const warning = pos(\"main [data-role='warning']\");"
+                                                  + " const list = document.querySelector('" + MASTER_COLUMN + "');"
+                                                  + " const before = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);"
+                                                  + " return { summary: !!summary, warning: !!warning, summaryBeforeList: !!summary && before(summary, list),"
+                                                  + "   summaryBeforeWarning: !!summary && !!warning && before(summary, warning), warningBeforeList: !!warning && before(warning, list),"
+                                                  + "   firstContentIsSummary: document.querySelector('main section') === summary }; }";
+
+    /**
+     * Runs first, on the pristine start (two partners are pending, Cascade Water Ltd and Grundwasser Nord): the page opens with a SUMMARY section of stat tiles
+     * holding the number of partners per status, then, directly after it and before the list, a WARNING section whose title is the one bold sentence of the key
+     * message, with the count and the entries, then the explanation. Red first: the template had neither.
+     */
+    @Test
+    @Order(0)
+    public void testThePageOpensWithASummaryOfCountsPerStatusThenAKeyMessageWithItsBoldLeadNamingTheCountAndThePendingPartnersBeforeTheList()
+    {
+        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        {
+            this.openAt(width, VIEWPORT_HEIGHT);
+            assertEquals(1, this.page.locator(SUMMARY_SECTION)
+                                     .count(),
+                         "one summary section at " + width);
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> tiles = (List<Map<String, Object>>) this.page.evaluate(TILES_JS);
+            assertEquals(List.of("Partners=8", "Active=5", "Pending=2", "Inactive=1"), tiles.stream()
+                                                                                            .map(tile -> tile.get("label") + "=" + tile.get("value"))
+                                                                                            .toList(),
+                         "the summary holds the number of partners in total and per status at " + width);
+
+            assertEquals(1, this.page.locator(WARNING_SECTION)
+                                     .count(),
+                         "two partners are pending: one key message at " + width);
+            String sentence = String.format(MasterDetailTemplate.PENDING_MANY, 2, THIRD + " and " + "Grundwasser Nord");
+            assertEquals(sentence, this.page.locator(WARNING_SECTION + " h2, " + WARNING_SECTION + " p")
+                                            .first()
+                                            .innerText(),
+                         "the first sentence of the key message states the count and the entries at " + width);
+            assertTrue(Integer.parseInt(String.valueOf(this.page.locator(WARNING_SECTION + " h2, " + WARNING_SECTION + " p")
+                                                                .first()
+                                                                .evaluate("e => getComputedStyle(e).fontWeight"))) >= 600,
+                       "the lead sentence is bold at " + width);
+            assertEquals(MasterDetailTemplate.PENDING_ADVICE, this.page.locator(WARNING_SECTION + " p", new Page.LocatorOptions().setHasText(MasterDetailTemplate.PENDING_ADVICE))
+                                                                       .first()
+                                                                       .innerText(),
+                         "the explanation follows the bold sentence");
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> order = (Map<String, Object>) this.page.evaluate(ORDER_JS);
+            assertEquals(Boolean.TRUE, order.get("firstContentIsSummary"), "the summary is the first section of the page at " + width + ": " + order);
+            assertEquals(Boolean.TRUE, order.get("summaryBeforeWarning"), "the key message comes directly after the summary at " + width + ": " + order);
+            assertEquals(Boolean.TRUE, order.get("warningBeforeList"), "the key message comes before the list and the details at " + width + ": " + order);
+        }
+    }
+
+    /**
+     * Runs after the pristine checks and before the deletion: the key message follows the statuses. Setting one pending partner to Active and saving leaves one
+     * pending (the sentence is the singular one, the tile says 1), setting the other leaves none: no key message at all, the Pending tile says 0 and is neutral.
+     * Negative control for the first test: a probe that answered "present" on a page with nothing pending would fail here.
+     */
+    @Test
+    @Order(Integer.MAX_VALUE - 1)
+    public void testTheKeyMessageFollowsTheStatusesAndIsAbsentWhenNoPartnerIsPending()
+    {
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        this.selectPartner(THIRD);
+        this.field("Status")
+            .selectOption("ACTIVE");
+        this.saveAndWaitUntilSettled();
+        assertEquals(1, this.page.locator(WARNING_SECTION)
+                                 .count(),
+                     "one partner is still pending");
+        assertEquals(String.format(MasterDetailTemplate.PENDING_ONE, "Grundwasser Nord"), this.page.locator(WARNING_SECTION + " h2, " + WARNING_SECTION + " p")
+                                                                                                   .first()
+                                                                                                   .innerText(),
+                     "one partner left: the singular sentence names it");
+        assertTrue(this.tileValues()
+                       .contains("Pending=1"),
+                   "the Pending tile follows: " + this.tileValues());
+        assertTrue(this.tileValues()
+                       .contains("Active=6"),
+                   "the Active tile follows: " + this.tileValues());
+
+        this.selectPartner("Grundwasser Nord");
+        this.field("Status")
+            .selectOption("INACTIVE");
+        this.saveAndWaitUntilSettled();
+        assertEquals(0, this.page.locator(WARNING_SECTION)
+                                 .count(),
+                     "nothing is pending: no key message");
+        assertEquals(1, this.page.locator(SUMMARY_SECTION)
+                                 .count(),
+                     "the summary stays");
+        assertTrue(this.tileValues()
+                       .containsAll(List.of("Pending=0", "Inactive=2")),
+                   "the tiles follow: " + this.tileValues());
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<String> tileValues()
+    {
+        return ((List<Map<String, Object>>) this.page.evaluate(TILES_JS)).stream()
+                                                                         .map(tile -> tile.get("label") + "=" + tile.get("value"))
+                                                                         .toList();
+    }
+
+    private void saveAndWaitUntilSettled()
+    {
+        this.page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(MasterDetailTemplate.SAVE_LABEL)
+                                                                        .setExact(true))
+                 .click();
+        this.page.waitForFunction(SETTLED_JS);
+    }
+
     // ---- 1280: both panes side by side
 
     @Test

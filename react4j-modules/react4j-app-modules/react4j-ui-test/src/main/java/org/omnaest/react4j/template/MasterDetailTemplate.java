@@ -22,6 +22,7 @@ import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.master.MasterDetails;
 import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.section.Section;
+import org.omnaest.react4j.component.stattile.StatTile;
 import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.domain.Badge;
 import org.omnaest.react4j.domain.GridContainer.Breakpoint;
@@ -33,7 +34,10 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 
 /**
  * Screen template {@code master-detail}: a list of records with one selected, and the selected record's details and edit form beside it. A {@code WIDE}
- * {@link Page} holding one {@code MasterDetails}: the master pane is a level 1 {@code Section} with a compact table (the name is a link that selects the
+ * {@link Page} that opens, in this order, with a {@code SUMMARY} section of stat tiles (the number of records in total and per status), then, only while
+ * records need attention (here: pending ones), the key message: a {@code WARNING} section (someone must act; use {@code NOTE} when nobody must) whose title is one
+ * bold sentence with the count and the entries, followed by one sentence of explanation; with nothing pending there is no message. Then one
+ * {@code MasterDetails}: the master pane is a level 1 {@code Section} with a compact table (the name is a link that selects the
  * record, the key attributes city, status and email stand inline in their own columns, the selected row is bold and tinted, every row has an action menu with
  * Edit and Delete, and below the md breakpoint the table becomes stacked records that keep every field); the details pane is a level 1 {@code Section} of
  * role {@code DETAIL} titled with the record's name, holding a description list of the attributes and an edit form whose buttons sit in a button row (Cancel,
@@ -61,43 +65,48 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 @Template(name = "master-detail", intent = "Master-detail screen: a list of records with one selected, its details and an edit form beside it, and one pane at a time with a back action on a phone.")
 public class MasterDetailTemplate implements UIComponentFactoryFunction
 {
-    public static final String TITLE               = "Partners";
-    public static final String MASTER_TITLE        = "Partners (%d)";
-    public static final String EMPTY_TITLE         = "Select a partner to see and edit it";
-    public static final String EMPTY_SECTION_TITLE = "Partner";
-    public static final String BACK_TEXT           = "All partners";
-    public static final String SAVE_LABEL          = "Save";
-    public static final String CANCEL_LABEL        = "Cancel";
-    public static final String EDIT_LABEL          = "Edit";
-    public static final String DELETE_LABEL        = "Delete";
-    public static final String ACTIONS_LABEL       = "Actions for ";
-    public static final String DELETED_NOTE_TITLE  = "Partner deleted";
+    public static final String TITLE                = "Partners";
+    public static final String MASTER_TITLE         = "Partners (%d)";
+    public static final String EMPTY_TITLE          = "Select a partner to see and edit it";
+    public static final String EMPTY_SECTION_TITLE  = "Partner";
+    public static final String BACK_TEXT            = "All partners";
+    public static final String SAVE_LABEL           = "Save";
+    public static final String CANCEL_LABEL         = "Cancel";
+    public static final String EDIT_LABEL           = "Edit";
+    public static final String DELETE_LABEL         = "Delete";
+    public static final String ACTIONS_LABEL        = "Actions for ";
+    public static final String DELETED_NOTE_TITLE   = "Partner deleted";
+    public static final String TILE_TOTAL_LABEL     = "Partners";
+    public static final String TILE_PENDING_CAPTION = "Need a decision";
+    /** The key message: one bold sentence with the count and the entries, as the title of a WARNING section; "%d" is the count and the last "%s" the names. */
+    public static final String PENDING_ONE          = "1 partner is pending: %s.";
+    public static final String PENDING_MANY         = "%d partners are pending: %s.";
+    public static final String PENDING_ADVICE       = "Open each one and set its status to Active or Inactive.";
 
-    public static final String NAME_FIELD          = "name";
-    public static final String CITY_FIELD          = "city";
-    public static final String EMAIL_FIELD         = "email";
-    public static final String STATUS_FIELD        = "status";
+    public static final String NAME_FIELD           = "name";
+    public static final String CITY_FIELD           = "city";
+    public static final String EMAIL_FIELD          = "email";
+    public static final String STATUS_FIELD         = "status";
 
-    public static final String NAME_LABEL          = "Name";
-    public static final String CITY_LABEL          = "City";
-    public static final String EMAIL_LABEL         = "Email";
-    public static final String STATUS_LABEL        = "Status";
-    public static final String CONTACT_LABEL       = "Contact person";
-    public static final String NAME_REQUIRED       = "Enter the name of the partner.";
+    public static final String NAME_LABEL           = "Name";
+    public static final String CITY_LABEL           = "City";
+    public static final String EMAIL_LABEL          = "Email";
+    public static final String STATUS_LABEL         = "Status";
+    public static final String CONTACT_LABEL        = "Contact person";
+    public static final String NAME_REQUIRED        = "Enter the name of the partner.";
 
-    public static final int    MASTER_SPAN         = 7;
-    public static final int    DETAILS_SPAN        = 5;
+    public static final int    MASTER_SPAN          = 7;
+    public static final int    DETAILS_SPAN         = 5;
 
     @Override
     public UIComponent<?> apply(UIComponentFactory factory)
     {
         Screen screen = new Screen();
-        return factory.newPage()
-                      .withWidth(Page.Width.WIDE)
-                      .withTitle(TITLE)
-                      .addContent(inner -> inner.newRerenderingContainer()
-                                                .enableStaticNodeRerendering()
-                                                .withContent(screen::masterDetails));
+        // The whole page is built inside one rerendering container: the summary counts and the key message follow the partners' statuses, which a save or a delete
+        // changes, so they are rebuilt from the same server state as the list and the details.
+        return factory.newRerenderingContainer()
+                      .enableStaticNodeRerendering()
+                      .withContent(screen::page);
     }
 
     /**
@@ -191,6 +200,67 @@ public class MasterDetailTemplate implements UIComponentFactoryFunction
                                  this.detailsActive = false;
                              }
                          });
+        }
+
+        private Page page(UIComponentFactory factory)
+        {
+            List<Partner> pending = this.partners.stream()
+                                                 .filter(partner -> partner.status == Status.PENDING)
+                                                 .toList();
+            Page page = factory.newPage()
+                               .withWidth(Page.Width.WIDE)
+                               .withTitle(TITLE)
+                               .addSection(summary -> this.summary(factory, summary, pending.size()));
+            if (!pending.isEmpty())
+            {
+                // The key message comes directly after the summary and opens with one bold sentence: the title of a WARNING section, because someone must act.
+                // With nothing pending there is no message.
+                page.addSection(warning -> warning.withRole(Section.Role.WARNING)
+                                                  .withTitle(this.pendingSentence(pending))
+                                                  .addContent(factory.newParagraph()
+                                                                     .addNonTranslatedText(PENDING_ADVICE)));
+            }
+            return page.addContent(this.masterDetails(factory));
+        }
+
+        // ---- summary first: the number of partners per status
+
+        private void summary(UIComponentFactory factory, Section summary, int pending)
+        {
+            summary.withRole(Section.Role.SUMMARY);
+            summary.addContent(factory.newStatTile()
+                                      .withLabel(TILE_TOTAL_LABEL)
+                                      .withValue(String.valueOf(this.partners.size())));
+            summary.addContent(factory.newStatTile()
+                                      .withLabel(Status.ACTIVE.label)
+                                      .withValue(String.valueOf(this.count(Status.ACTIVE))));
+            // the tone is given where it carries meaning: only the tile that asks for action
+            summary.addContent(factory.newStatTile()
+                                      .withLabel(Status.PENDING.label)
+                                      .withValue(String.valueOf(pending))
+                                      .withCaption(pending > 0 ? TILE_PENDING_CAPTION : null)
+                                      .withIcon(pending > 0 ? StandardIcon.WARNING : StandardIcon.CHECK)
+                                      .withTone(pending > 0 ? StatTile.Tone.WARNING : StatTile.Tone.NEUTRAL));
+            summary.addContent(factory.newStatTile()
+                                      .withLabel(Status.INACTIVE.label)
+                                      .withValue(String.valueOf(this.count(Status.INACTIVE))));
+        }
+
+        private long count(Status status)
+        {
+            return this.partners.stream()
+                                .filter(partner -> partner.status == status)
+                                .count();
+        }
+
+        /** One short sentence with the count and the entries: "2 partners are pending: Cascade Water Ltd and Grundwasser Nord." */
+        private String pendingSentence(List<Partner> pending)
+        {
+            List<String> names = pending.stream()
+                                        .map(partner -> partner.name)
+                                        .toList();
+            String list = names.size() == 1 ? names.get(0) : String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.get(names.size() - 1);
+            return names.size() == 1 ? String.format(PENDING_ONE, list) : String.format(PENDING_MANY, names.size(), list);
         }
 
         private UIComponent<?> masterDetails(UIComponentFactory factory)

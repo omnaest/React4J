@@ -82,10 +82,10 @@ test("below the breakpoint the complete markup is div[role=list] of listitem rec
     mockMatchMedia(false);
     const container = draw({ ...TWO_COLUMNS, rows: [{ type: "ROW", cells: [text("a1"), text("a2")] }, { type: "ROW", cells: [text("b1"), text("b2")] }] });
     const record = (first: string, second: string) =>
-        '<div class="react4j-table-record border-bottom py-2" role="listitem">' +
+        '<div class="react4j-table-record border-bottom py-2 px-2" role="listitem">' +
         '<div class="react4j-table-record-head d-flex align-items-center gap-2"><div class="react4j-table-record-title flex-grow-1 text-break"><span>' + first + "</span></div></div>" +
-        '<dl class="row row-cols-2 gx-2 gy-1 mb-0 mt-1">' +
-        '<div class="col"><dt class="small lh-sm text-body-secondary fw-normal">State</dt><dd class="mb-0 lh-sm text-break"><span>' + second + "</span></dd></div>" +
+        '<dl class="row row-cols-2 gx-2 gy-0 mb-0 mt-1">' +
+        '<div class="col"><dt class="small lh-base text-body-secondary fw-normal">State</dt><dd class="mb-0 lh-base text-break"><span>' + second + "</span></dd></div>" +
         "</dl></div>";
     expect(innerHtml(container)).toBe('<div role="list">' + record("a1", "a2") + record("b1", "b2") + "</div>");
     expect(container.querySelector("table")).toBeNull();

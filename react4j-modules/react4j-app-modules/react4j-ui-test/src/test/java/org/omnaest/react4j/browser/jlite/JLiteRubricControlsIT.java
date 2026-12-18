@@ -118,6 +118,40 @@ public class JLiteRubricControlsIT
                    outcome.evidence());
     }
 
+    /**
+     * Plan-372 section 39 (K9 fix round 2): only the sides that carry a visible border are edges. A box ruled on its top and bottom only has text flush with its left
+     * side and that is not text at the edge of a frame.
+     */
+    @Test
+    void c1PositiveTextFlushLeftInABoxRuledOnlyOnTopAndBottomPassesBecauseTheLeftSideHasNoEdge()
+    {
+        this.load("<div style=\"border-top:1px solid #000;border-bottom:1px solid #000;width:300px;height:120px;padding:16px 0;box-sizing:border-box\"><p>Flush left</p></div>", 1280);
+
+        Outcome outcome = this.script("C1", "JLiteRubric.c1()");
+
+        assertResult(Result.PASS, outcome, "worst:");
+        assertTrue(outcome.evidence()
+                          .matches(".*worst: div (top|bottom) \\d.*"),
+                   "the worst side is one that carries a border, never the left one: " + outcome.evidence());
+    }
+
+    @Test
+    void c1NegativeTextFlushWithTheEdgeOfTheTopOfABoxRuledOnTopAndBottomStillFails()
+    {
+        this.load("<div style=\"border-top:1px solid #000;border-bottom:1px solid #000;width:300px;height:120px;padding:2px 0;box-sizing:border-box\"><p>Tight to the rule</p></div>", 1280);
+
+        assertResult(Result.FAIL, this.script("C1", "JLiteRubric.c1()"), "closer than 8px");
+    }
+
+    @Test
+    void c1NegativeABackgroundThatDiffersMeasuresAllFourSidesSoTextFlushLeftInATintedBoxRuledOnTopAndBottomFails()
+    {
+        this.load("<div style=\"background:#e8eef7;border-top:1px solid #000;border-bottom:1px solid #000;width:300px;height:120px;padding:16px 0;box-sizing:border-box\"><p>Flush left</p></div>",
+                  1280);
+
+        assertResult(Result.FAIL, this.script("C1", "JLiteRubric.c1()"), "left 0px");
+    }
+
     @Test
     void c1NotApplicableWhenNoPanelIsFramedRatherThanPassing()
     {
@@ -484,6 +518,85 @@ public class JLiteRubricControlsIT
                      outcome.evidence());
         assertEquals(2, ((Number) outcome.data()
                                          .get("fields")).intValue(),
+                     outcome.evidence());
+    }
+
+    private static final String ACTION_TOGGLE = "<td><button class=\"btn dropdown-toggle\"><i class=\"fa fa-ellipsis-v\"></i><span class=\"visually-hidden\">Actions for %s</span></button></td>";
+
+    /** Plan-372 section 39 (K9 fix round 2): a column of row menu toggles is the means to act on an entry, not an attribute of it. */
+    @Test
+    void c7PositiveARowActionColumnOfMenuTogglesIsNotCountedAsAColumnOrAField()
+    {
+        this.load("<table><thead><tr><th>Name</th><th>City</th><th>Actions</th></tr></thead><tbody>"
+                  + "<tr><td>A</td><td>B</td>" + ACTION_TOGGLE.formatted("A") + "</tr><tr><td>A2</td><td>B2</td>" + ACTION_TOGGLE.formatted("A2") + "</tr></tbody></table>",
+                  1280);
+
+        Outcome outcome = this.script("C7", "JLiteRubric.c7()");
+
+        assertEquals(Result.MEASURED, outcome.result(), outcome.evidence());
+        assertEquals(2, ((Number) outcome.data()
+                                         .get("columns")).intValue(),
+                     outcome.evidence());
+        assertEquals(2, ((Number) outcome.data()
+                                         .get("fields")).intValue(),
+                     outcome.evidence());
+        assertEquals(1, ((Number) outcome.data()
+                                         .get("actionColumns")).intValue(),
+                     outcome.evidence());
+    }
+
+    @Test
+    void c7PositiveAToggleNamedOnlyByItsAriaLabelIsAlsoARowActionColumn()
+    {
+        this.load("<table><thead><tr><th>Name</th><th>City</th><th>Actions</th></tr></thead><tbody>"
+                  + "<tr><td>A</td><td>B</td><td><button aria-label=\"Actions for A\"></button></td></tr>"
+                  + "<tr><td>A2</td><td>B2</td><td><button aria-label=\"Actions for A2\"></button></td></tr></tbody></table>",
+                  1280);
+
+        Outcome outcome = this.script("C7", "JLiteRubric.c7()");
+
+        assertEquals(2, ((Number) outcome.data()
+                                         .get("columns")).intValue(),
+                     outcome.evidence());
+        assertEquals(2, ((Number) outcome.data()
+                                         .get("fields")).intValue(),
+                     outcome.evidence());
+    }
+
+    @Test
+    void c7NegativeAColumnWhoseButtonsCarryAVisibleTextIsAnAttributeAndIsCounted()
+    {
+        this.load("<table><thead><tr><th>Name</th><th>City</th><th>Details</th></tr></thead><tbody>"
+                  + "<tr><td>A</td><td>B</td><td><button>Show</button></td></tr><tr><td>A2</td><td>B2</td><td><button>Show</button></td></tr></tbody></table>",
+                  1280);
+
+        Outcome outcome = this.script("C7", "JLiteRubric.c7()");
+
+        assertEquals(3, ((Number) outcome.data()
+                                         .get("columns")).intValue(),
+                     outcome.evidence());
+        assertEquals(3, ((Number) outcome.data()
+                                         .get("fields")).intValue(),
+                     outcome.evidence());
+        assertEquals(0, ((Number) outcome.data()
+                                         .get("actionColumns")).intValue(),
+                     outcome.evidence());
+    }
+
+    @Test
+    void c7NegativeAColumnWithAToggleInOnlyOneRowIsNotARowActionColumn()
+    {
+        this.load("<table><thead><tr><th>Name</th><th>Note</th></tr></thead><tbody>"
+                  + "<tr><td>A</td>" + ACTION_TOGGLE.formatted("A") + "</tr><tr><td>A2</td><td>text</td></tr></tbody></table>",
+                  1280);
+
+        Outcome outcome = this.script("C7", "JLiteRubric.c7()");
+
+        assertEquals(2, ((Number) outcome.data()
+                                         .get("columns")).intValue(),
+                     outcome.evidence());
+        assertEquals(0, ((Number) outcome.data()
+                                         .get("actionColumns")).intValue(),
                      outcome.evidence());
     }
 

@@ -296,9 +296,13 @@ li {
  *  - the inline name link of a table row is NOT a .btn here (a table cell is not padded out on a desktop); inside a stacked record (phone) it is the
  *    record's title line and gets the floor.
  * Buttons and menu items are flex boxes only so that their text stays centred in the taller box (an <a> would otherwise sit at the top).
+ * plan-372 section 39 (K9 fix round 2, R2-F): the floor holds for the width as well, because a control with no text of its own (the row menu toggle of a
+ * record, the password visibility toggle, an icon button) is as wide as its icon and measured 34.8px wide in round 1. min-width on the same selectors; a button
+ * with a text is wider than that anyway.
  */
 .btn:not(.react4j-inline-link) {
 	min-height: 44px;
+	min-width: 44px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -308,6 +312,10 @@ li {
 .form-select,
 .input-group-text {
 	min-height: 44px;
+}
+
+.input-group-text {
+	min-width: 44px;
 }
 
 .dropdown-item {

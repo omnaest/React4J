@@ -113,7 +113,8 @@ abstract class TouchTargetChecks extends ThemeBrowserSupport
         String sheet = this.page.request()
                                 .get(this.baseUrl() + custom.group(1))
                                 .text();
-        assertTrue(sheet.contains("min-height: 44px") && sheet.contains("WCAG 2.5.5"), "freshness: the served custom.css lacks the 44px floor, a stale sheet was served");
+        assertTrue(sheet.contains("min-height: 44px") && sheet.contains("min-width: 44px") && sheet.contains("WCAG 2.5.5"),
+                   "freshness: the served custom.css lacks the 44px floor (height and width), a stale sheet was served");
     }
 
     // ---- the floor, every kind
@@ -167,6 +168,54 @@ abstract class TouchTargetChecks extends ThemeBrowserSupport
                        .stream()
                        .anyMatch(violation -> violation.contains("'select'") && violation.contains("43")),
                    "a 43px select must be reported");
+    }
+
+    // ---- icon-only controls: 44 wide as well as 44 high (plan-372 section 39, K9 fix round 2, R2-F)
+
+    /**
+     * Round 1 measured the row-action toggle of a stacked record 34.8px wide while the height guard above passed (it only reads heights). Every control with no text
+     * of its own (a row menu toggle, the password visibility toggle, an icon button) is at least {@value #FLOOR}px wide and high, at 1280 and at 400, on every sheet.
+     * Both a row menu toggle and a password toggle must be on the page, so the probe cannot pass by finding nothing.
+     */
+    @Test
+    public void testEveryIconOnlyControlIsAtLeast44PixelsWideAndHighAtDesktopWidth()
+    {
+        this.checkEverywhere(DESKTOP_WIDTH, this::iconOnlyViolations);
+    }
+
+    @Test
+    public void testEveryIconOnlyControlIsAtLeast44PixelsWideAndHighAtPhoneWidth()
+    {
+        this.checkEverywhere(PHONE_WIDTH, this::iconOnlyViolations);
+    }
+
+    /**
+     * Negative control: the same probe on a page whose minimum widths are switched off names the row menu toggle and the password toggle with their narrow width
+     * (round 1: 34.8px), and a toggle forced to 43px wide is reported.
+     */
+    @Test
+    public void testTheIconOnlyProbeNamesTheRowToggleAndThePasswordToggleOnAPageWhoseMinimumWidthIsSwitchedOffAndReportsA43PixelToggle()
+    {
+        for (int width : new int[] {DESKTOP_WIDTH, PHONE_WIDTH})
+        {
+            this.openAt(width);
+            assertEquals(List.of(), this.iconOnlyViolations(), "the control starts from a page that is fine (" + width + ")");
+            this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(".btn, .input-group-text { min-width: 0 !important; }"));
+            String all = String.join("\n", this.iconOnlyViolations());
+            System.out.println("K9R2 icon-only BEFORE (minimum width switched off) " + this.expectedThemeSheet() + " " + width + ": " + all.replace('\n', ';'));
+            assertTrue(all.contains("'" + ROW_TOGGLE + "'") && all.contains("wide"), "the probe does not name the row menu toggle at " + width + " with the minimum width off:\n" + all);
+
+            this.openAt(width);
+            this.page.addStyleTag(new Page.AddStyleTagOptions().setContent(".btn.dropdown-toggle, button.input-group-text { width: 43px !important; min-width: 43px !important; padding-left: 0 !important;"
+                                                                           + " padding-right: 0 !important; }"));
+            List<String> narrow = this.iconOnlyViolations();
+            for (String kind : new String[] {ROW_TOGGLE, PASSWORD_TOGGLE})
+            {
+                assertTrue(narrow.stream()
+                                 .anyMatch(violation -> violation.contains("'" + kind + "'") && violation.contains("43")),
+                           "a 43px wide '" + kind + "' must be reported at " + width + ": " + narrow);
+            }
+        }
     }
 
     // ---- the clickable target of a checkbox or switch
@@ -241,6 +290,53 @@ abstract class TouchTargetChecks extends ThemeBrowserSupport
         {
             this.report(violations, RECORD_LINK, this.measure(Map.of(RECORD_LINK, "main .react4j-table-record .react4j-inline-link"))
                                                      .get(RECORD_LINK));
+        }
+        return violations;
+    }
+
+    static final String         ROW_TOGGLE      = "row menu toggle (icon only)";
+    static final String         PASSWORD_TOGGLE = "password toggle (icon only)";
+
+    /** Every visible control with no text of its own, with its kind, width and height. */
+    private static final String ICON_ONLY_JS    = """
+            () => {
+              const shown = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+              const round = v => Math.round(v * 100) / 100;
+              return Array.from(document.querySelectorAll('main button, main a.btn, main [role=button], main .input-group-text')).filter(shown)
+                .filter(e => { const copy = e.cloneNode(true); copy.querySelectorAll('.visually-hidden').forEach(hidden => hidden.remove());
+                  return (copy.textContent || '').replace(/\\s+/g, '').length === 0; })
+                .map(e => { const r = e.getBoundingClientRect();
+                  const kind = e.classList.contains('dropdown-toggle') ? '%s' : e.classList.contains('input-group-text') ? '%s' : 'icon button';
+                  return { kind: kind, width: round(r.width), height: round(r.height) }; });
+            }
+            """.formatted(ROW_TOGGLE, PASSWORD_TOGGLE);
+
+    @SuppressWarnings("unchecked")
+    private List<String> iconOnlyViolations()
+    {
+        List<String> violations = new ArrayList<>();
+        List<Map<String, Object>> controls = (List<Map<String, Object>>) this.page.evaluate(ICON_ONLY_JS);
+        for (String required : new String[] {ROW_TOGGLE, PASSWORD_TOGGLE})
+        {
+            if (controls.stream()
+                        .noneMatch(control -> required.equals(control.get("kind"))))
+            {
+                violations.add("'" + required + "': no element of this kind is on the page");
+            }
+        }
+        for (Map<String, Object> control : controls)
+        {
+            double width = ((Number) control.get("width")).doubleValue();
+            double height = ((Number) control.get("height")).doubleValue();
+            System.out.println("K9R2 icon-only " + this.expectedThemeSheet() + " " + this.page.viewportSize().width + " " + this.mode + ": '" + control.get("kind") + "' " + width + " x " + height);
+            if (width < FLOOR - EPSILON)
+            {
+                violations.add("'" + control.get("kind") + "': " + width + "px wide is under " + FLOOR + "px");
+            }
+            if (height < FLOOR - EPSILON)
+            {
+                violations.add("'" + control.get("kind") + "': " + height + "px high is under " + FLOOR + "px");
+            }
         }
         return violations;
     }

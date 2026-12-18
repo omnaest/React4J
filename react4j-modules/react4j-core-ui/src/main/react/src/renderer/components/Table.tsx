@@ -194,19 +194,19 @@ function StackedTable(props: { node: TableNode; breakpoint: string }): JSX.Eleme
             {
                 node.rows.map((row, index) => (
                     <div key={index}
-                         className={"react4j-table-record border-bottom py-2" + (row.selected ? " bg-body-tertiary fw-semibold" : "")}
+                         className={"react4j-table-record border-bottom py-2 px-2" + (row.selected ? " bg-body-tertiary fw-semibold" : "")}
                          role="listitem" aria-current={row.selected ? "true" : undefined}>
                         <SelectedRowContext.Provider value={!!row.selected}>
                             <div className="react4j-table-record-head d-flex align-items-center gap-2">
                                 <div className="react4j-table-record-title flex-grow-1 text-break">{row.cells.length > 0 ? Renderer.render(row.cells[0].content) : null}</div>
                                 {row.actions ? <div className="flex-shrink-0">{Renderer.render(row.actions)}</div> : null}
                             </div>
-                            <dl className="row row-cols-2 gx-2 gy-1 mb-0 mt-1">
+                            <dl className="row row-cols-2 gx-2 gy-0 mb-0 mt-1">
                                 {
                                     row.cells.slice(1).map((cell, offset) => (
                                         <div className="col" key={offset + 1}>
-                                            <dt className="small lh-sm text-body-secondary fw-normal">{I18nRenderer.render(node.columnTitles[offset + 1])}</dt>
-                                            <dd className="mb-0 lh-sm text-break">{Renderer.render(cell.content)}</dd>
+                                            <dt className="small lh-base text-body-secondary fw-normal">{I18nRenderer.render(node.columnTitles[offset + 1])}</dt>
+                                            <dd className="mb-0 lh-base text-break">{Renderer.render(cell.content)}</dd>
                                         </div>
                                     ))
                                 }

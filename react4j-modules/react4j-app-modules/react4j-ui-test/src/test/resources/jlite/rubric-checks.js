@@ -142,13 +142,19 @@
 
   // ---------------------------------------------------------------------------------------------------------------- framed containers
 
-  function bordersVisible(s) {
-    var sides = 0;
-    ['Top', 'Right', 'Bottom', 'Left'].forEach(function (side) {
-      if (parseFloat(s['border' + side + 'Width']) >= 1 && s['border' + side + 'Style'] !== 'none' && s['border' + side + 'Style'] !== 'hidden'
-          && toRgba(s['border' + side + 'Color'])[3] > 0) { sides++; }
+  var ALL_SIDES = ['top', 'right', 'bottom', 'left'];
+
+  /** The sides of a box that carry a visible border (1px or more, a style, a colour that is not transparent) */
+  function borderSides(s) {
+    return ALL_SIDES.filter(function (side) {
+      var name = side.charAt(0).toUpperCase() + side.substring(1);
+      return parseFloat(s['border' + name + 'Width']) >= 1 && s['border' + name + 'Style'] !== 'none' && s['border' + name + 'Style'] !== 'hidden'
+             && toRgba(s['border' + name + 'Color'])[3] > 0;
     });
-    return sides;
+  }
+
+  function bordersVisible(s) {
+    return borderSides(s).length;
   }
 
   function backgroundDiffers(e, s) {
@@ -158,16 +164,27 @@
     return maxChannelDifference(blend(c, parentBackground), parentBackground) >= 3;
   }
 
-  /** A framed container: a visible border (two sides or more) or a background that differs from its parent's painted one, 2000 px2 or more; no button, badge, form control or table part */
-  function framed(e) {
-    if (EXCLUDED_TAGS.indexOf(e.tagName.toUpperCase()) >= 0) { return false; }
-    if (e.matches(EXCLUDED_SELECTOR) || e.closest('svg')) { return false; }
+  /**
+   * The sides of a framed container that have an edge to keep text away from, or null when it is not framed: a visible border on two sides or more, or a background
+   * that differs from its parent's painted one, 2000 px2 or more; no button, badge, form control or table part. A differing background is an edge on all four sides; a
+   * border is an edge only on the sides that carry it (plan-372 section 39, K9 fix round 2: a rule on the top and bottom of a container has no left edge, and text flush
+   * left in it is not text at the edge of a frame).
+   */
+  function frameSides(e) {
+    if (EXCLUDED_TAGS.indexOf(e.tagName.toUpperCase()) >= 0) { return null; }
+    if (e.matches(EXCLUDED_SELECTOR) || e.closest('svg')) { return null; }
     var s = style(e);
-    if (s.display === 'inline' || s.display === 'contents' || s.display === 'none' || s.display.indexOf('table') === 0) { return false; }
+    if (s.display === 'inline' || s.display === 'contents' || s.display === 'none' || s.display.indexOf('table') === 0) { return null; }
     var r = box(e);
-    if (r.width * r.height < MIN_FRAMED_AREA) { return false; }
-    if (!visible(e)) { return false; }
-    return bordersVisible(s) >= 2 || backgroundDiffers(e, s);
+    if (r.width * r.height < MIN_FRAMED_AREA) { return null; }
+    if (!visible(e)) { return null; }
+    if (backgroundDiffers(e, s)) { return ALL_SIDES; }
+    var sides = borderSides(s);
+    return sides.length >= 2 ? sides : null;
+  }
+
+  function framed(e) {
+    return frameSides(e) !== null;
   }
 
   function framedElements(sc) {
@@ -265,7 +282,7 @@
       });
       if (texts === 0) { return; }
       examined++;
-      ['left', 'right', 'top', 'bottom'].forEach(function (side) {
+      frameSides(c).forEach(function (side) {
         var entry = { container: describe(c), side: side, distance: round(min[side]), text: snippet(min[side + 'Text'], 30) };
         if (!worst || entry.distance < worst.distance) { worst = entry; }
         if (min[side] < MIN_PADDING - TOLERANCE) { offenders.push(entry); }
@@ -436,19 +453,53 @@
     return textRuns(item).map(function (r) { return r.parent; }).filter(function (p, i, all) { return all.indexOf(p) === i; });
   }
 
+  /** The text of a cell that a reader sees: its text without the visually hidden parts (a screen reader label is not shown) */
+  function shownText(cell) {
+    var copy = cell.cloneNode(true);
+    Array.prototype.slice.call(copy.querySelectorAll('.visually-hidden, .sr-only')).forEach(function (hidden) { hidden.remove(); });
+    return normalise(copy.textContent);
+  }
+
+  /** A cell that holds a control and nothing a reader sees as text, such as a row menu toggle or a button named only by its aria label */
+  function isActionCell(cell) {
+    return !!cell.querySelector('button, a[role=button], [role=button], .dropdown-toggle') && shownText(cell) === '';
+  }
+
+  /**
+   * The indexes of the row-action columns of a table: every entry's cell in that column is an action cell. Such a column holds the means to act on an entry (a row menu,
+   * a toggle named "Actions for ..."), not an attribute of it, so it is not counted as one (plan-372 section 39, K9 fix round 2).
+   */
+  function actionColumns(collection) {
+    if (collection.kind !== 'table') { return []; }
+    var columns = [];
+    var cells = collection.rows.map(cellsOf);
+    var width = Math.max.apply(null, cells.map(function (row) { return row.length; }));
+    for (var i = 0; i < width; i++) {
+      if (cells.every(function (row) { return row[i] && isActionCell(row[i]); })) { columns.push(i); }
+    }
+    return columns;
+  }
+
   function c7() {
     var sc = scope();
     var collection = firstCollection(sc);
     if (!collection) { return notApplicable('no table or list with two entries or more found'); }
     var viewport = document.documentElement.clientWidth;
-    var headers = collection.kind === 'table' ? Array.prototype.slice.call(collection.el.querySelectorAll('thead th')).filter(visible) : [];
+    var skip = actionColumns(collection);
+    var allHeaders = collection.kind === 'table' ? Array.prototype.slice.call(collection.el.querySelectorAll('thead th')) : [];
+    var headers = allHeaders.filter(function (h, i) { return visible(h) && skip.indexOf(i) < 0; });
     var fields = visibleFields(collection.rows[0]);
+    if (skip.length && collection.rows[0].tagName === 'TR') {
+      var cells = cellsOf(collection.rows[0]);
+      fields = fields.filter(function (f) { return skip.indexOf(cells.indexOf(f)) < 0; });
+    }
     var inViewport = fields.filter(function (f) { var r = box(f); return r.left >= -1 && r.right <= viewport + 1; });
     var titles = (headers.length ? headers.map(function (h) { return h.innerText; }) : columnTitles(collection)).map(function (t) { return snippet(t, 20); });
     return result('MEASURED', collection.kind + ' ' + describe(collection.el) + ': ' + headers.length + ' visible column headers'
                   + (titles.length ? ' (' + (headers.length ? 'headers' : 'titles of the stacked record fields') + ': ' + titles.join(' | ') + ')' : '')
+                  + (skip.length ? '; ' + skip.length + ' row-action column not counted' : '')
                   + '; ' + fields.length + ' visible fields in the first entry, ' + inViewport.length + ' of them inside the ' + viewport + 'px viewport; ' + collection.rows.length + ' entries',
-                  { columns: headers.length, fields: fields.length, fieldsInViewport: inViewport.length, entries: collection.rows.length, kind: collection.kind });
+                  { columns: headers.length, fields: fields.length, fieldsInViewport: inViewport.length, entries: collection.rows.length, kind: collection.kind, actionColumns: skip.length });
   }
 
   // ---------------------------------------------------------------------------------------------------------------- C8

@@ -272,6 +272,211 @@ abstract class TableStackedChecks extends ThemeBrowserSupport
         assertEquals(List.of(), violations);
     }
 
+    // ---- no box overlap within a record (plan-372 section 39, K9 fix round 2, R2-F)
+
+    /** Two painted boxes of one record that intersect by more than this many CSS px on both axes overlap (the rubric check C2 allows 1px). */
+    static final double         OVERLAP_LIMIT = 0.5;
+
+    /**
+     * Per record, every painted box (the title line's text or link, each label's and each value's text lines, the row menu toggle) and each pair of them that
+     * intersect, unless one contains the other. Text boxes are the client rectangles of the text itself, which is what the rubric check C2 measures.
+     */
+    private static final String OVERLAP_JS    = """
+            (limit) => {
+              const rectsOf = el => {
+                const out = [];
+                const controls = Array.from(el.querySelectorAll('button, a.btn')); if (el.matches('button, a.btn')) { controls.push(el); }
+                controls.forEach(b => { const r = b.getBoundingClientRect(); if (r.width > 0 && r.height > 0) { out.push(r); } });
+                const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+                  if (!n.nodeValue.trim() || n.parentElement.closest('button, a.btn')) { continue; }
+                  const range = document.createRange(); range.selectNodeContents(n);
+                  Array.from(range.getClientRects()).forEach(x => { if (x.width > 0 && x.height > 0) { out.push(x); } });
+                }
+                return out; };
+              const contains = (a, b) => a.left <= b.left + 1 && a.top <= b.top + 1 && a.right >= b.right - 1 && a.bottom >= b.bottom - 1;
+              const found = []; let boxes = 0;
+              Array.from(document.querySelectorAll('main [role=list] > [role=listitem]')).forEach((record, index) => {
+                const items = [];
+                const add = (what, el) => { if (el) { rectsOf(el).forEach(r => items.push({ what: what, r: r })); } };
+                add('title', record.querySelector('.react4j-table-record-title'));
+                add('row menu toggle', record.querySelector('.react4j-table-record-head > .flex-shrink-0'));
+                Array.from(record.querySelectorAll('dl > .col')).forEach(f => { add('label "' + f.querySelector('dt').textContent.trim() + '"', f.querySelector('dt'));
+                  add('value of "' + f.querySelector('dt').textContent.trim() + '"', f.querySelector('dd')); });
+                boxes += items.length;
+                for (let i = 0; i < items.length; i++) { for (let j = i + 1; j < items.length; j++) {
+                  const a = items[i].r, b = items[j].r;
+                  const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left); const iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                  if (ix > limit && iy > limit && !contains(a, b) && !contains(b, a)) { found.push({ record: index + 1, a: items[i].what, b: items[j].what, ix: Math.round(ix * 100) / 100, iy: Math.round(iy * 100) / 100 }); }
+                } } });
+              return { found: found, boxes: boxes }; }
+            """;
+
+    private List<String> overlapViolations()
+    {
+        @SuppressWarnings("unchecked")
+        Map<String, Object> result = (Map<String, Object>) this.page.evaluate(OVERLAP_JS, OVERLAP_LIMIT);
+        List<String> violations = new ArrayList<>();
+        int boxes = ((Number) result.get("boxes")).intValue();
+        if (boxes < SectionWalkingSkeletonUI.TABLE_PUMP_COUNT * (2 * FIELD_TITLES.size() + 2))
+        {
+            violations.add("only " + boxes + " boxes were measured, the records are not all on the page");
+        }
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> found = (List<Map<String, Object>>) result.get("found");
+        for (Map<String, Object> overlap : found)
+        {
+            violations.add("record " + overlap.get("record") + ": " + overlap.get("a") + " overlaps " + overlap.get("b") + " by " + overlap.get("ix") + " x " + overlap.get("iy") + "px");
+        }
+        return violations;
+    }
+
+    @Test
+    public void testAtPhoneWidthNoTwoBoxesWithinARecordOverlap()
+    {
+        this.checkEverywhere(PHONE_WIDTH, this::overlapViolations);
+    }
+
+    // ---- the text inset of a record (plan-372 section 39, K9 fix round 2, R2-F; the C1 finding)
+
+    static final double         MIN_INSET = 8.0;
+
+    /** Per record: whether it is the selected one, and the distance of its title text, its first value's text and its row menu toggle from the record's own edges. */
+    private static final String INSET_JS  = """
+            () => {
+              const textLeft = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let left = Infinity;
+                for (let n = w.nextNode(); n; n = w.nextNode()) { if (!n.nodeValue.trim()) { continue; } const r = document.createRange(); r.selectNodeContents(n);
+                  Array.from(r.getClientRects()).forEach(x => { if (x.width > 0) { left = Math.min(left, x.left); } }); }
+                return left; };
+              return Array.from(document.querySelectorAll('main [role=list] > [role=listitem]')).map(record => {
+                const rr = record.getBoundingClientRect(); const toggle = record.querySelector('.react4j-table-record-head > .flex-shrink-0 button');
+                return { selected: record.getAttribute('aria-current') === 'true',
+                  title: textLeft(record.querySelector('.react4j-table-record-title')) - rr.left,
+                  value: textLeft(record.querySelector('dl dd')) - rr.left,
+                  toggle: toggle ? rr.right - toggle.getBoundingClientRect().right : null }; }); }
+            """;
+
+    @SuppressWarnings("unchecked")
+    private List<String> insetViolations()
+    {
+        List<String> violations = new ArrayList<>();
+        List<Map<String, Object>> records = (List<Map<String, Object>>) this.page.evaluate(INSET_JS);
+        if (records.size() != SectionWalkingSkeletonUI.TABLE_PUMP_COUNT)
+        {
+            violations.add("expected " + SectionWalkingSkeletonUI.TABLE_PUMP_COUNT + " records, found " + records.size());
+        }
+        long selected = records.stream()
+                               .filter(record -> Boolean.TRUE.equals(record.get("selected")))
+                               .count();
+        if (selected != 1)
+        {
+            violations.add("expected exactly one selected record, found " + selected);
+        }
+        double firstTitle = records.isEmpty() ? 0
+                : ((Number) records.get(0)
+                                   .get("title")).doubleValue();
+        int index = 0;
+        for (Map<String, Object> record : records)
+        {
+            index++;
+            for (String part : new String[] {"title", "value", "toggle"})
+            {
+                Number inset = (Number) record.get(part);
+                if (inset == null || inset.doubleValue() < MIN_INSET - 0.01)
+                {
+                    violations.add("record " + index + (Boolean.TRUE.equals(record.get("selected")) ? " (selected)" : "") + ": the " + part + " is " + inset + "px from the record's edge, under "
+                                   + MIN_INSET + "px");
+                }
+            }
+            if (Math.abs(((Number) record.get("title")).doubleValue() - firstTitle) > 0.5)
+            {
+                violations.add("record " + index + ": its title text is not aligned with the first record's (" + record.get("title") + " against " + firstTitle + ")");
+            }
+        }
+        return violations;
+    }
+
+    /** At 400 the text of every record, the selected and tinted one included, stands at least 8px inside the record's edge, aligned between records. */
+    @Test
+    public void testAtPhoneWidthTheTextOfEveryRecordStandsAtLeast8PixelsInsideItsEdgeAndAlignedBetweenSelectedAndUnselectedRecords()
+    {
+        this.checkEverywhere(PHONE_WIDTH, this::insetViolations);
+    }
+
+    /** Negative controls: no horizontal padding is reported for every part, and an inset on the selected record alone is reported as misaligned. */
+    @Test
+    public void testTheInsetProbeReportsARecordWithoutHorizontalPaddingAndAnInsetOnTheSelectedRecordOnly()
+    {
+        this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
+        assertEquals(List.of(), this.insetViolations(), "the controls start from a page that is fine");
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main [role=list] > [role=listitem] { padding-left: 0 !important; padding-right: 0 !important; }"));
+        List<String> bare = this.insetViolations();
+        for (String part : new String[] {"title", "value", "toggle"})
+        {
+            assertTrue(bare.stream()
+                           .anyMatch(violation -> violation.contains("the " + part + " is")),
+                       "no padding: the " + part + " is reported: " + bare);
+        }
+
+        this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main [role=list] > [role=listitem]:not([aria-current=true]) { padding-left: 0 !important; padding-right: 0 !important; }"));
+        assertTrue(this.insetViolations()
+                       .stream()
+                       .anyMatch(violation -> violation.contains("not aligned")),
+                   "records that differ in inset are reported as not aligned");
+    }
+
+    /**
+     * The same guard with values that wrap onto several lines: the lines of one value must not overlap either (the rubric check C2 measured 3px between the two
+     * lines of an email address on TABLER at 400, where the 1.25 line of {@code lh-sm} is shorter than the font's content area). The probe says so when the values
+     * did not wrap, so it cannot pass on one-line values.
+     */
+    @Test
+    public void testAtPhoneWidthNoTwoBoxesOverlapWhenTheValuesWrapOntoSeveralLines()
+    {
+        this.checkEverywhere(PHONE_WIDTH, () ->
+        {
+            this.page.evaluate("() => document.querySelectorAll('main [role=list] dl dd').forEach(dd => { dd.textContent = 'office@aqua-systems.example near the north-east loading dock'; })");
+            List<String> violations = new ArrayList<>(this.overlapViolations());
+            Number lines = (Number) this.page.evaluate("() => { const dd = document.querySelector('main [role=list] dl dd'); const r = document.createRange(); r.selectNodeContents(dd);"
+                                                       + " return r.getClientRects().length; }");
+            if (lines.intValue() < 2)
+            {
+                violations.add("the first value did not wrap (" + lines + " line), the probe would prove nothing");
+            }
+            return violations;
+        });
+    }
+
+    /**
+     * Negative control: a value pulled up 3px into its label, and a title line pulled down into the first row of fields, are reported; and a page with no records
+     * measures too few boxes to count as passing.
+     */
+    @Test
+    public void testTheOverlapProbeReportsAValuePulledIntoItsLabelAndATitleLineThatCoversTheFieldsAndAPageWithoutRecords()
+    {
+        this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
+        assertEquals(List.of(), this.overlapViolations(), "the controls start from a page that is fine");
+
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main [role=list] dl dd { margin-top: -8px !important; }"));
+        assertTrue(this.overlapViolations()
+                       .stream()
+                       .anyMatch(violation -> violation.contains("overlaps value of")),
+                   "a value pulled into its label is reported: " + this.overlapViolations());
+
+        this.openAt(PHONE_WIDTH, VIEWPORT_HEIGHT);
+        this.page.addStyleTag(new Page.AddStyleTagOptions().setContent("main [role=list] .react4j-table-record-head { margin-bottom: -30px !important; }"));
+        assertTrue(this.overlapViolations()
+                       .stream()
+                       .anyMatch(violation -> violation.contains("title") && violation.contains("overlaps")),
+                   "a title line over the fields is reported: " + this.overlapViolations());
+
+        this.openAt(DESKTOP_WIDTH, VIEWPORT_HEIGHT);
+        assertFalse(this.overlapViolations()
+                        .isEmpty(),
+                    "a page with a table and no records is reported, so the probe cannot pass by finding nothing");
+    }
+
     private static double average(List<Number> values)
     {
         return values.stream()
