@@ -20,6 +20,8 @@ export interface TableOptions {
     striped?: boolean;
     /** The enum name of the breakpoint below which rows reflow into stacked records (absent: never). */
     stackedBelow?: string;
+    /** The zero-based indexes of the columns whose label and value take the whole width of a stacked record (absent: none; column 0 is the title line already). */
+    stackedFullWidthColumns?: number[];
 }
 
 export interface TableRow {
@@ -178,13 +180,17 @@ function useTableFormShows(breakpoint: string): boolean {
  * A table that reflows (plan-372 K3d, reshaped by K9 fix round 1, plan-372 section 39). ONE DOM at a time: the table at and above the breakpoint, below it
  * `div[role=list]` with one `div[role=listitem]` record per row. A record is built for a phone: its title line is the FIRST column's cell (the entry's name, a
  * link when the cell is one, text-break so a long name wraps) with the row menu at the top right, and the remaining columns follow as `dl.row.row-cols-2`: per field a
- * `div.col` holding the column title (`dt`, small and muted) above the cell (`dd`), two fields per line. No field is dropped (the first column's title is
+ * `div.col` holding the column title (`dt`, small and muted) above the cell (`dd`), two fields per line; a column declared in `options.stackedFullWidthColumns`
+ * (K9 fix round 3: a long value such as an e-mail address wrapped mid-word in a half-width slot) is `col-12`, so it takes a line of its own at the record's whole
+ * content width. No field is dropped (the first column's title is
  * the one title not shown, because the title line IS that field) and no id or handler exists twice. A selected row keeps `fw-semibold` and `aria-current` and
  * gets the tint.
  */
 function StackedTable(props: { node: TableNode; breakpoint: string }): JSX.Element {
     const tableForm = useTableFormShows(props.breakpoint);
     const node = props.node;
+    // a declared column is `col-12` (a Bootstrap utility): inside `row-cols-2` it overrides the half width, so its label and value use the record's whole content width
+    const fullWidth = new Set<number>(node.options?.stackedFullWidthColumns ?? []);
     if (tableForm) {
         const options = { ...node.options!, stackedBelow: undefined };
         return <Table node={{ ...node, options }} />;
@@ -204,7 +210,7 @@ function StackedTable(props: { node: TableNode; breakpoint: string }): JSX.Eleme
                             <dl className="row row-cols-2 gx-2 gy-0 mb-0 mt-1">
                                 {
                                     row.cells.slice(1).map((cell, offset) => (
-                                        <div className="col" key={offset + 1}>
+                                        <div className={"col" + (fullWidth.has(offset + 1) ? " col-12" : "")} key={offset + 1}>
                                             <dt className="small lh-base text-body-secondary fw-normal">{I18nRenderer.render(node.columnTitles[offset + 1])}</dt>
                                             <dd className="mb-0 lh-base text-break">{Renderer.render(cell.content)}</dd>
                                         </div>

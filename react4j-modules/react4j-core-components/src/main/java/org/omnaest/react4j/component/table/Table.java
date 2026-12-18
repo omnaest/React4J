@@ -206,6 +206,25 @@ public interface Table extends UIComponent<Table>
      */
     public Table withStackedBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint breakpoint);
 
+    /**
+     * Declares columns whose label and value take the <b>whole content width</b> of a stacked record (plan-372 K9 fix round 3). A stacked record
+     * ({@link #withStackedBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint) withStackedBelow}) shows the first column as its title line and puts every other column in
+     * one of two half-width slots; a long value such as an e-mail address then wraps in the middle of a word. A declared column gets a line of its own (Bootstrap's
+     * {@code col-12}) and its label and value use the record's full width; every column that is not declared keeps the two-column layout. Declaring no column leaves the
+     * record exactly as it was.
+     * <p>
+     * Columns are counted from zero, in the order of {@link #withColumnTitles(String...)}. Column {@code 0} is the title line, which already has the whole width, so
+     * declaring it changes nothing; an index outside the table, or a negative one, is ignored. Calling the method again replaces the earlier declaration.
+     * <p>
+     * It has no effect on the table form (at and above the breakpoint) and none without {@code withStackedBelow}. Structural difference of the static render: a static
+     * HTML page never shows the stacked form (see {@code withStackedBelow}), so its output is the same with and without a declaration.
+     *
+     * @param columnIndexes
+     *            the zero-based indexes of the columns that are full width in a stacked record; {@code null} or none clears the declaration
+     * @return this
+     */
+    public Table withStackedFullWidthColumns(int... columnIndexes);
+
     public Table fromDataTable(org.omnaest.utils.table.Table table);
 
     /**

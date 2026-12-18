@@ -82,6 +82,8 @@ public class TableRendererImpl implements UIComponentRenderer
                                             .stackedBelow(this.data.getStackedBelow() != null ? this.data.getStackedBelow()
                                                                                                          .name()
                                                     : null)
+                                            .stackedFullWidthColumns(this.data.getStackedFullWidthColumns()
+                                                                              .isEmpty() ? null : this.data.getStackedFullWidthColumns())
                                             .build())
                         .build();
     }

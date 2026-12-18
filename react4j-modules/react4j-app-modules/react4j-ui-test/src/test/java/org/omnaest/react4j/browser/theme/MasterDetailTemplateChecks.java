@@ -453,6 +453,28 @@ abstract class MasterDetailTemplateChecks extends ThemeBrowserSupport
     }
 
     /**
+     * Plan-372 K9 fix round 3: at 400 every stacked record of the list declares its email column full width ({@link MasterDetailTemplate#EMAIL_COLUMN}), so each
+     * email value is one line (it used to wrap in the middle of a word in a half-width slot) and its value box spans the record's whole content width; city and
+     * status, undeclared, stay in two half-width slots. The probe is the one {@code ContentFitChecks} runs on its fixture, and it has its negative controls there.
+     */
+    @Test
+    public void testAt400TheEmailOfEveryStackedRecordIsOneLineAndSpansTheContentWidthOfItsRecord()
+    {
+        this.openListAt(PHONE_WIDTH, PHONE_DETAILS_HEIGHT);
+
+        List<Map<String, Object>> records = StackedRecordProbe.measure(this.page);
+
+        assertEquals(8, records.size(), "the denominator: one record per partner");
+        assertEquals(List.of(), StackedRecordProbe.violations(records, MasterDetailTemplate.EMAIL_LABEL));
+        // the longest address of the sample data is the one that wrapped first: it is measured, not assumed
+        assertTrue(records.stream()
+                          .flatMap(record -> ((List<?>) record.get("fields")).stream())
+                          .map(field -> (Map<?, ?>) field)
+                          .anyMatch(field -> "ufficio@fontana-impianti.example".equals(field.get("text"))),
+                   "the longest address is on the page: " + records);
+    }
+
+    /**
      * Negative control of the back action probe: a back action stretched to the full width of its cell and painted with a background must be reported.
      */
     @Test

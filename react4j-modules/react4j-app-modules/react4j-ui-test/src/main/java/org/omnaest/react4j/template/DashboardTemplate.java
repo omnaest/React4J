@@ -18,11 +18,13 @@ package org.omnaest.react4j.template;
 import java.util.List;
 import java.util.Locale;
 
+import org.omnaest.react4j.component.master.MasterDetails;
 import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.section.Section;
 import org.omnaest.react4j.component.stattile.StatTile;
 import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.domain.Badge;
+import org.omnaest.react4j.domain.GridContainer.Breakpoint;
 import org.omnaest.react4j.domain.Icon.StandardIcon;
 import org.omnaest.react4j.domain.Text;
 import org.omnaest.react4j.domain.UIComponent;
@@ -31,11 +33,15 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 
 /**
  * Screen template {@code dashboard}: an overview that is read top down. A {@code WIDE} {@link Page} "Pump overview" holds, in this order, a SUMMARY section
- * of four {@link StatTile}s (the whole fleet at a glance, one tile in the DANGER tone because it is the one that asks for action), a section with a compact
- * table of the pumps (the name is a link that selects the pump and shows its detail line under the section title, location, status, flow and last service
- * stand inline in their own columns, the status is a badge with its text) and a NOTE section with one short explanation. The pump that needs attention is
- * emphasised (it starts as the selected row, in bold on a tint, and its status badge says why); everything else is muted. There is no filled button on the
- * screen: a dashboard answers a question, and the actions belong to the detail screens it links to.
+ * of four {@link StatTile}s (the whole fleet at a glance, one tile in the DANGER tone because it is the one that asks for action), then, only while pumps need
+ * attention, the key message: a {@code WARNING} section whose title is one bold sentence with the count and the entries (the pump in fault first), then one
+ * {@link MasterDetails}: the master pane is a section with a compact table of the pumps (the name is a link that selects the pump, location, status, flow and
+ * last service stand inline in their own columns, the status is a badge with its text) and the details pane is a section of role {@code DETAIL} titled with the
+ * selected pump's name, holding a description list of its facts; a NOTE section with one short explanation closes the page. The screen opens with the pump the
+ * key message names first selected (the first in fault, else the first that needs attention, else the first), so its details are visible at once beside the list
+ * on a desktop; its row is emphasised (bold on a tint, its status badge says why) and everything else is muted. On a phone one pane shows at a time and the list
+ * is the first one: tapping a name shows that pump's details, and the back action above them returns to the list. There is no filled button on the screen: a
+ * dashboard answers a question, and the actions belong to the detail screens it links to.
  * <p>
  * <b>How to use it.</b> Copy this one file into your application and change the package. Everything it needs is the React4J API: there is no Spring
  * annotation, no injection and no CSS. Serve it by returning it from {@code ReactUI#addNewComponent(...)}, for example
@@ -51,6 +57,8 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
  * meaning (here the attention count), the others stay neutral. Never put the tiles into a card of their own.</li>
  * <li><b>One container for the whole screen.</b> The selection is server state that the table link changes, and an event refreshes only the rerendering container
  * around the control that raised it, so the page is built inside one container (as in {@link CrudListTemplate}).</li>
+ * <li><b>A list with a detail is a {@link MasterDetails}.</b> Never a detail card below a long list: on a phone a tap would show nothing without a long scroll.
+ * The block puts the detail beside the list on a desktop and shows one pane at a time on a phone, with a back action (as in {@link MasterDetailTemplate}).</li>
  * </ul>
  */
 @Template(name = "dashboard", intent = "Overview of a fleet or a system: a summary row of stat tiles first, then a compact table with name links and status badges, and a short note.")
@@ -69,8 +77,14 @@ public class DashboardTemplate implements UIComponentFactoryFunction
     public static final String TILE_ATTENTION_NONE   = "All pumps are fine";
     public static final String TILE_ATTENTION_FORMAT = "%d in fault, %d in maintenance";
 
-    public static final String TABLE_TITLE           = "Pumps";
-    public static final String DETAIL_FORMAT         = "%s in %s: %s. Last service %s.";
+    /** The key message: one bold sentence with the count and the entries (the pump in fault first), as the title of a WARNING section; the last "%s" is the entries. */
+    public static final String ATTENTION_ONE         = "1 pump needs attention: %s.";
+    public static final String ATTENTION_MANY        = "%d pumps need attention: %s.";
+    public static final String ATTENTION_ENTRY       = "%s is in %s";
+    public static final String ATTENTION_ADVICE      = "Select a name to see the pump's details.";
+
+    public static final String TABLE_TITLE           = "Pumps (%d)";
+    public static final String BACK_TEXT             = "All pumps";
     public static final String NAME_LABEL            = "Name";
     public static final String LOCATION_LABEL        = "Location";
     public static final String STATUS_LABEL          = "Status";
@@ -78,7 +92,10 @@ public class DashboardTemplate implements UIComponentFactoryFunction
     public static final String SERVICE_LABEL         = "Last service";
 
     public static final String NOTE_TITLE            = "How to read this page";
-    public static final String NOTE_TEXT             = "Flow is the current throughput in litres per second. A pump in fault or in maintenance needs attention; select a name to see its detail line.";
+    public static final String NOTE_TEXT             = "Flow is the current throughput in litres per second. A pump in fault or in maintenance needs attention; select a name to see its details.";
+
+    public static final int    MASTER_SPAN           = 8;
+    public static final int    DETAILS_SPAN          = 4;
 
     @Override
     public UIComponent<?> apply(UIComponentFactory factory)
@@ -145,27 +162,91 @@ public class DashboardTemplate implements UIComponentFactoryFunction
                                                     new Pump("Pump 6", "Well house", Status.RUNNING, 15.1, "2026-10-19"),
                                                     new Pump("Pump 7", "Basement", Status.STOPPED, 0.0, "2026-06-12"),
                                                     new Pump("Pump 8", "Basement", Status.RUNNING, 6.9, "2026-11-03"));
-        /** The pump the detail line is about. It starts as the most urgent one, the first in fault (else the first that needs attention): the important item. */
-        private Pump             selected = this.pumps.stream()
-                                                      .filter(pump -> pump.status == Status.FAULT)
-                                                      .findFirst()
-                                                      .or(() -> this.pumps.stream()
-                                                                          .filter(pump -> pump.status.needsAttention)
-                                                                          .findFirst())
-                                                      .orElse(this.pumps.get(0));
+        /**
+         * The pump the details are about. It starts as the pump the key message names first: the most urgent one, the first in fault (else the first that
+         * needs attention, else the first pump).
+         */
+        private Pump             selected = this.needingAttention()
+                                                .stream()
+                                                .findFirst()
+                                                .orElse(this.pumps.get(0));
+        /** Whether a phone shows the details (true after a tap on a name) or the list (at first and after "back"); the selection itself survives "back". */
+        private boolean          detailsActive;
+
+        /** The pumps that need attention, the ones in fault first: the entries of the key message, in the order it names them. */
+        private List<Pump> needingAttention()
+        {
+            return this.pumps.stream()
+                             .filter(pump -> pump.status.needsAttention)
+                             .sorted((a, b) -> Boolean.compare(b.status == Status.FAULT, a.status == Status.FAULT))
+                             .toList();
+        }
+
+        private void select(Pump pump)
+        {
+            this.selected = pump;
+            this.detailsActive = true;
+        }
 
         private Page page(UIComponentFactory factory)
         {
-            return factory.newPage()
-                          .withWidth(Page.Width.WIDE)
-                          .withTitle(TITLE)
-                          .withSubtitle(SUBTITLE)
-                          .addSection(section -> this.summary(factory, section))
-                          .addSection(section -> this.pumpTable(factory, section))
-                          .addSection(note -> note.withRole(Section.Role.NOTE)
-                                                  .withTitle(NOTE_TITLE)
+            List<Pump> attention = this.needingAttention();
+            Page page = factory.newPage()
+                               .withWidth(Page.Width.WIDE)
+                               .withTitle(TITLE)
+                               .withSubtitle(SUBTITLE)
+                               .addSection(section -> this.summary(factory, section));
+            if (!attention.isEmpty())
+            {
+                // The key message comes directly after the summary and opens with one bold sentence: the title of a WARNING section, because someone must act.
+                // With nothing to attend to there is no message.
+                page.addSection(warning -> warning.withRole(Section.Role.WARNING)
+                                                  .withTitle(this.attentionSentence(attention))
                                                   .addContent(factory.newParagraph()
-                                                                     .addNonTranslatedText(NOTE_TEXT)));
+                                                                     .addNonTranslatedText(ATTENTION_ADVICE)));
+            }
+            return page.addContent(this.masterDetails(factory))
+                       .addSection(note -> note.withRole(Section.Role.NOTE)
+                                               .withTitle(NOTE_TITLE)
+                                               .addContent(factory.newParagraph()
+                                                                  .addNonTranslatedText(NOTE_TEXT)));
+        }
+
+        /** One short sentence with the count and the entries: "2 pumps need attention: Pump 5 is in fault and Pump 3 is in maintenance." */
+        private String attentionSentence(List<Pump> attention)
+        {
+            List<String> entries = attention.stream()
+                                            .map(pump -> String.format(ATTENTION_ENTRY, pump.name, pump.status.label.toLowerCase(Locale.ROOT)))
+                                            .toList();
+            String list = entries.size() == 1 ? entries.get(0) : String.join(", ", entries.subList(0, entries.size() - 1)) + " and " + entries.get(entries.size() - 1);
+            return entries.size() == 1 ? String.format(ATTENTION_ONE, list) : String.format(ATTENTION_MANY, entries.size(), list);
+        }
+
+        // ---- the list with its detail: one block, beside each other on a desktop and one pane at a time on a phone
+
+        private UIComponent<?> masterDetails(UIComponentFactory factory)
+        {
+            return factory.newMasterDetails()
+                          .withActivePane(this.detailsActive ? MasterDetails.Pane.DETAILS : MasterDetails.Pane.MASTER)
+                          .withBackAction(BACK_TEXT, () -> this.detailsActive = false)
+                          .withMasterContainer((master, uiContext) -> master.withColumnSpan(MASTER_SPAN)
+                                                                            .withContent(this.pumpList(factory)))
+                          .withDetailsContainer((details, uiContext) -> details.withColumnSpan(DETAILS_SPAN)
+                                                                               .withContent(this.detailSection(factory, this.selected)));
+        }
+
+        private Section detailSection(UIComponentFactory factory, Pump pump)
+        {
+            return factory.newSection()
+                          .withRole(Section.Role.DETAIL)
+                          .withTitle(pump.name)
+                          .addContent(factory.newDescriptionList()
+                                             .addItem(LOCATION_LABEL, pump.location)
+                                             .addItem(STATUS_LABEL, factory.newBadge()
+                                                                           .withText(pump.status.label)
+                                                                           .withStyle(pump.status.style))
+                                             .addItem(FLOW_LABEL, String.format(Locale.ROOT, "%.1f l/s", pump.flow))
+                                             .addItem(SERVICE_LABEL, pump.lastService));
         }
 
         // ---- summary first
@@ -213,20 +294,21 @@ public class DashboardTemplate implements UIComponentFactoryFunction
 
         // ---- the task: a compact table with name links, key attributes inline and a status badge
 
-        private void pumpTable(UIComponentFactory factory, Section section)
+        private Section pumpList(UIComponentFactory factory)
         {
-            section.withTitle(TABLE_TITLE)
-                   .withSubtitle(String.format(DETAIL_FORMAT, this.selected.name, this.selected.location, this.selected.status.label, this.selected.lastService));
+            Section section = factory.newSection()
+                                     .withTitle(String.format(TABLE_TITLE, this.pumps.size()));
+            // five columns need the room of a desktop pane: below lg the list is stacked records, which keep every field
             Table table = factory.newTable()
                                  .withColumnTitles(NAME_LABEL, LOCATION_LABEL, STATUS_LABEL, FLOW_LABEL, SERVICE_LABEL)
                                  .withDensity(Table.Density.COMPACT)
                                  .withHover(true)
-                                 .withStackedBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD);
+                                 .withStackedBelow(Breakpoint.LG);
             for (Pump pump : this.pumps)
             {
                 // the pump that needs attention keeps its normal text; the rest of the row is muted, so the eye goes to the name, the badge and the flow
                 table.addRow(row -> row.withSelected(pump == this.selected)
-                                       .addCell(cell -> cell.withLink(pump.name, () -> this.selected = pump))
+                                       .addCell(cell -> cell.withLink(pump.name, () -> this.select(pump)))
                                        .addCellContent(inner -> this.muted(inner.newText(), pump.location))
                                        .addCellContent(inner -> inner.newBadge()
                                                                      .withText(pump.status.label)
@@ -235,7 +317,7 @@ public class DashboardTemplate implements UIComponentFactoryFunction
                                                                      .addNonTranslatedText(String.format(Locale.ROOT, "%.1f l/s", pump.flow)))
                                        .addCellContent(inner -> this.muted(inner.newText(), pump.lastService)));
             }
-            section.addContent(table);
+            return section.addContent(table);
         }
 
         private Text muted(Text text, String content)

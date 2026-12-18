@@ -1,7 +1,7 @@
 import React from "react";
 import { render } from "@testing-library/react";
 import { Renderer, Node } from "../Renderer";
-import { lookOf, SECTION_ROLES } from "./Section";
+import { lastSummaryItemClass, lookOf, SECTION_ROLES } from "./Section";
 
 // Explicit factory mock, same reason as in Page.test.tsx (axios ESM build is not transformable).
 jest.mock("../../backend/Backend", () => ({
@@ -221,10 +221,10 @@ test("a summary section at level 1 has no surface and no body padding and flows 
 test("a summary section at level 2 and 3 keeps its boundary and flows its children as tiles", () => {
     const two = html(renderNode(roleNode("SUMMARY", 2, { title: null, headingId: null })));
     expect(two).toBe("<section class=\"react4j-section bg-body-tertiary rounded\" data-level=\"2\" data-role=\"summary\"><div class=\"react4j-section-body p-3\">"
-        + "<div class=\"react4j-section-content row row-cols-2 row-cols-md-4 g-3\"><div class=\"col react4j-section-item\"><span>x</span></div></div></div></section>");
+        + "<div class=\"react4j-section-content row row-cols-2 row-cols-md-4 g-3\"><div class=\"col react4j-section-item col-12\"><span>x</span></div></div></div></section>");
     const three = html(renderNode(roleNode("SUMMARY", 3, { title: null, headingId: null })));
     expect(three).toBe("<div class=\"react4j-section border-start border-2 ps-3\" data-level=\"3\" data-role=\"summary\" role=\"group\"><div class=\"react4j-section-body\">"
-        + "<div class=\"react4j-section-content row row-cols-2 row-cols-md-4 g-3\"><div class=\"col react4j-section-item\"><span>x</span></div></div></div></div>");
+        + "<div class=\"react4j-section-content row row-cols-2 row-cols-md-4 g-3\"><div class=\"col react4j-section-item col-12\"><span>x</span></div></div></div></div>");
 });
 
 test("a detail section is the level look marked as a detail", () => {
@@ -299,4 +299,34 @@ test("a nested section renders through the same dispatch inside its parent's con
         content: [sectionNode({ level: 2, headingId: "inner", title: { DEFAULT: "Inner" } })] }));
     expect(container.querySelectorAll("section").length).toBe(2);
     expect(container.querySelector(".react4j-section-item > section")?.getAttribute("data-level")).toBe("2");
+});
+
+function summaryClasses(count: number, role: string = "SUMMARY"): string[] {
+    const content = Array.from({ length: count }, (_, index) => textNode("t" + index));
+    const container = renderNode(sectionNode({ level: 1, role, title: null, subtitle: null, actions: null, headingId: null, content }));
+    return Array.from(container.querySelectorAll(".react4j-section-content > div")).map(item => (item.getAttribute("class") ?? ""));
+}
+
+test("K9 fix round 3: an odd number of summary tiles makes the LAST tile col-12 (no tile alone in a half-width slot on a phone), an even number changes nothing", () => {
+    expect(summaryClasses(1)).toEqual(["col react4j-section-item col-12"]);
+    expect(summaryClasses(2)).toEqual(["col react4j-section-item", "col react4j-section-item"]);
+    expect(summaryClasses(3)).toEqual(["col react4j-section-item", "col react4j-section-item", "col react4j-section-item col-12"]);
+    expect(summaryClasses(4)).toEqual(Array(4).fill("col react4j-section-item"));
+    expect(summaryClasses(5).filter(item => item.includes("col-12"))).toHaveLength(1);
+    expect(summaryClasses(5)[4]).toBe("col react4j-section-item col-12");
+    expect(summaryClasses(0)).toEqual([]);
+});
+
+test("K9 fix round 3: only the SUMMARY role flows tiles, so no other role gets the full-width last item", () => {
+    for (const role of ["GROUP", "DETAIL", "ASIDE", "WARNING", "NOTE"]) {
+        expect(summaryClasses(3, role).filter(item => item.includes("col-12"))).toEqual([]);
+    }
+});
+
+test("K9 fix round 3: lastSummaryItemClass is the one rule", () => {
+    expect(lastSummaryItemClass("SUMMARY", 3, 2)).toBe(" col-12");
+    expect(lastSummaryItemClass("SUMMARY", 3, 1)).toBe("");
+    expect(lastSummaryItemClass("SUMMARY", 4, 3)).toBe("");
+    expect(lastSummaryItemClass("NOTE", 3, 2)).toBe("");
+    expect(lastSummaryItemClass(null, 1, 0)).toBe("");
 });

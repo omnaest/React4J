@@ -92,6 +92,10 @@ public class MasterDetailTemplate implements UIComponentFactoryFunction
     public static final String CITY_LABEL           = "City";
     public static final String EMAIL_LABEL          = "Email";
     public static final String STATUS_LABEL         = "Status";
+
+    /** The zero-based index of the email column in the list table (Name, City, Status, Email); it is declared full width in a stacked record. */
+    public static final int    EMAIL_COLUMN         = 3;
+
     public static final String CONTACT_LABEL        = "Contact person";
     public static final String NAME_REQUIRED        = "Enter the name of the partner.";
 
@@ -290,7 +294,9 @@ public class MasterDetailTemplate implements UIComponentFactoryFunction
                                  .withColumnTitles(NAME_LABEL, CITY_LABEL, STATUS_LABEL, EMAIL_LABEL)
                                  .withDensity(Table.Density.COMPACT)
                                  .withHover(true)
-                                 .withStackedBelow(Breakpoint.MD);
+                                 .withStackedBelow(Breakpoint.MD)
+                                 // the email column (index 3) takes the whole width of a stacked record: a half-width slot wrapped an address in the middle of a word
+                                 .withStackedFullWidthColumns(EMAIL_COLUMN);
             for (Partner partner : this.partners)
             {
                 table.addRow(row -> row.withSelected(selected != null && selected.id == partner.id)

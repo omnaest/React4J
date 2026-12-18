@@ -156,10 +156,10 @@ public class DescriptionListRenderingTest
                                                                                     .addText("active"))
                                                           .addItem("Fax", (String) null));
 
-        assertTrue(html.contains("<dl class=\"react4j-description-list row mb-0\">"
-                                 + "<dt class=\"col-sm-4 text-body-secondary fw-normal\">Name</dt><dd class=\"col-sm-8 mb-2\">Pumpwerk GmbH</dd>"
-                                 + "<dt class=\"col-sm-4 text-body-secondary fw-normal\">Status</dt><dd class=\"col-sm-8 mb-2\"><span>active</span></dd>"
-                                 + "<dt class=\"col-sm-4 text-body-secondary fw-normal\">Fax</dt><dd class=\"col-sm-8 mb-2\"></dd></dl>"),
+        assertTrue(html.contains("<dl class=\"react4j-description-list row gx-0 mb-0\">"
+                                 + "<dt class=\"col-sm-4 pe-sm-3 text-break text-body-secondary fw-normal\">Name</dt><dd class=\"col-sm-8 mb-2 text-break\">Pumpwerk GmbH</dd>"
+                                 + "<dt class=\"col-sm-4 pe-sm-3 text-break text-body-secondary fw-normal\">Status</dt><dd class=\"col-sm-8 mb-2 text-break\"><span>active</span></dd>"
+                                 + "<dt class=\"col-sm-4 pe-sm-3 text-break text-body-secondary fw-normal\">Fax</dt><dd class=\"col-sm-8 mb-2 text-break\"></dd></dl>"),
                    html);
     }
 
@@ -168,7 +168,7 @@ public class DescriptionListRenderingTest
     {
         String html = this.renderStatic(factory -> factory.newDescriptionList());
 
-        assertTrue(html.contains("<dl class=\"react4j-description-list row mb-0\"></dl>"), html);
+        assertTrue(html.contains("<dl class=\"react4j-description-list row gx-0 mb-0\"></dl>"), html);
     }
 
     @Test
@@ -185,13 +185,13 @@ public class DescriptionListRenderingTest
     @Test
     public void testANullOrBlankTermThrowsNamingTheMethodForBothOverloads()
     {
-        for (String term : new String[] { null, "", "   " })
+        for (String term : new String[] {null, "", "   "})
         {
             assertThrows(IllegalArgumentException.class, () -> this.serviceWith(factory -> factory.newDescriptionList()
                                                                                                   .addItem(term, "x")));
             IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> this.serviceWith(factory -> factory.newDescriptionList()
-                                                                                                                                      .addItem(term,
-                                                                                                                                               factory.newText())));
+                                                                                                                                       .addItem(term,
+                                                                                                                                                factory.newText())));
             assertTrue(exception.getMessage()
                                 .contains("DescriptionList.addItem"),
                        exception.getMessage());

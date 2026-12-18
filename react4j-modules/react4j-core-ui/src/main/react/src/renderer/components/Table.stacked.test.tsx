@@ -200,3 +200,44 @@ test("a selected row keeps fw-semibold and aria-current and gets the tint, and n
     expect(container.querySelectorAll("[aria-selected]")).toHaveLength(0);
     expect(container.querySelectorAll("[aria-current]")).toHaveLength(1);
 });
+
+// K9 fix round 3: Table#withStackedFullWidthColumns. A declared column is col-12, so its label and value use the record's whole content width; the others keep row-cols-2.
+const FOUR_COLUMNS = (stackedFullWidthColumns?: number[]) => ({
+    columnTitles: [{ DEFAULT: "Name" }, { DEFAULT: "City" }, { DEFAULT: "Status" }, { DEFAULT: "Email" }],
+    options: { ...OPTIONS, ...(stackedFullWidthColumns ? { stackedFullWidthColumns } : {}) },
+    rows: [{ type: "ROW", cells: [text("Cascade"), text("Bonn"), text("active"), text("contact@cascade-water.example")] }]
+});
+const fieldClasses = (container: HTMLElement): string[] => Array.from(container.querySelectorAll("dl > div")).map(field => field.getAttribute("class") ?? "");
+
+test("a declared column is col-12 and every undeclared field keeps the half-width slot", () => {
+    mockMatchMedia(false);
+    expect(fieldClasses(draw(FOUR_COLUMNS([3])))).toEqual(["col", "col", "col col-12"]);
+});
+
+test("nothing declared, or an empty declaration, renders exactly as before", () => {
+    mockMatchMedia(false);
+    const before = innerHtml(draw(FOUR_COLUMNS()));
+    expect(fieldClasses(draw(FOUR_COLUMNS()))).toEqual(["col", "col", "col"]);
+    expect(innerHtml(draw(FOUR_COLUMNS([])))).toBe(before);
+});
+
+test("several declared columns are each col-12, the title line (column 0) and an index outside the table are ignored", () => {
+    mockMatchMedia(false);
+    expect(fieldClasses(draw(FOUR_COLUMNS([1, 3])))).toEqual(["col col-12", "col", "col col-12"]);
+    expect(fieldClasses(draw(FOUR_COLUMNS([0, 7, -1])))).toEqual(["col", "col", "col"]);
+});
+
+test("a declared column keeps its title above its value and the value of the column stays present", () => {
+    mockMatchMedia(false);
+    const field = draw(FOUR_COLUMNS([3])).querySelectorAll("dl > div")[2];
+    expect(field.querySelector("dt")?.textContent).toBe("Email");
+    expect(field.querySelector("dd")?.textContent).toBe("contact@cascade-water.example");
+});
+
+test("at and above the breakpoint the table form is unchanged by a declaration", () => {
+    mockMatchMedia(true);
+    const withDeclaration = innerHtml(draw(FOUR_COLUMNS([3])));
+    const without = innerHtml(draw(FOUR_COLUMNS()));
+    expect(withDeclaration).toBe(without);
+    expect(withDeclaration).toContain("<table");
+});

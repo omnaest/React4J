@@ -113,6 +113,17 @@ const LOOKS: Record<SectionRole, SectionLook[]> = SECTION_ROLES.reduce((looks, r
     return looks;
 }, {} as Record<SectionRole, SectionLook[]>);
 
+/**
+ * The extra class of one item of a section's content. A SUMMARY strip is a grid of two tiles per line on a phone (`row-cols-2`), so an odd number of tiles leaves
+ * the last one alone in a half-width slot: that one gets `col-12` (K9 fix round 3), which a phone shows as a full-width tile, and which the wider grid
+ * (`row-cols-md-4`, defined after it in every Bootstrap sheet) overrides again, so the desktop layout and every even count are exactly as they were. The static
+ * renderer (`SectionRenderer`, section.html) applies the same rule.
+ */
+export function lastSummaryItemClass(role: string | null | undefined, count: number, index: number): string
+{
+    return role === "SUMMARY" && count % 2 === 1 && index === count - 1 ? " col-12" : "";
+}
+
 export function lookOf(level: number, role?: string | null): SectionLook
 {
     const known = SECTION_ROLES.find(candidate => candidate === role) || "GROUP";
@@ -160,7 +171,7 @@ export class Section extends React.Component<Props, {}>
                         </header>
                     )}
                     <div className={look.contentClasses}>
-                        {content.map((child, index) => <div className={look.itemClasses} key={index}>{Renderer.render(child)}</div>)}
+                        {content.map((child, index) => <div className={look.itemClasses + lastSummaryItemClass(this.props.node.role, content.length, index)} key={index}>{Renderer.render(child)}</div>)}
                     </div>
                 </div>
             </Root>

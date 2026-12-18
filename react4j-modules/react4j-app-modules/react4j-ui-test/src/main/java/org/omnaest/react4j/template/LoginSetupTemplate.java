@@ -27,8 +27,8 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
 /**
  * Screen template {@code login-setup}: the FIRST screen of an application that guards something behind a master password, shown once, before the
  * password exists. A narrow, centred {@link Page} with a title and a neutral sentence of explanation, a {@code Section.Role.WARNING} section that states the
- * irreversible consequence (a bold lead sentence, then the explanation) BEFORE the form, a form with the master password, a confirmation of it, a
- * help text on the first field and the acknowledgement, and one primary button, the form in a level-1 {@code Section} of its own (the card that bounds an auth
+ * irreversible consequence (a bold lead sentence, then why it cannot be undone and what to do) BEFORE the form, a form with the master password, a confirmation of it, a
+ * hint on each of the two fields and the acknowledgement, and one primary button, the form in a level-1 {@code Section} of its own (the card that bounds an auth
  * screen). Both password inputs carry a
  * show/hide toggle ({@code withVisibilityToggle()}) and the buttons sit in a button row ({@code withButtonRow()}: full width on a phone, right-aligned from the
  * medium breakpoint). It is the starting point for the secure-vault case, where an input and a button glued to the
@@ -41,9 +41,10 @@ import org.omnaest.react4j.domain.support.UIComponentFactoryFunction;
  * <p>
  * <b>How to adapt it.</b>
  * <ul>
- * <li>Texts: change the constants {@link #TITLE}, {@link #SUBTITLE}, the labels and {@link #HELP_TEXT}. Keep one label per input: it is the input's
- * accessible name.</li>
- * <li><b>The warning.</b> {@link #WARNING_LEAD} (one bold sentence) and {@link #WARNING_TEXT} state the consequence that cannot be undone, in a
+ * <li>Texts: change the constants {@link #TITLE}, {@link #SUBTITLE}, the labels, {@link #HELP_TEXT} and {@link #CONFIRMATION_HELP_TEXT}. Keep one label per input:
+ * it is the input's accessible name; put a hint on every field whose expected input is not obvious, a confirmation field included.</li>
+ * <li><b>The warning.</b> {@link #WARNING_LEAD} (one bold sentence) and {@link #WARNING_TEXT} state the consequence that cannot be undone, then WHY it cannot
+ * (the vault is encrypted with this password alone: no reset, no recovery key) and what to do, in a
  * {@code Section.Role.WARNING} section that comes before the form. Keep the consequence out of the subtitle, the help text and the checkbox label alone: a
  * reader who stops after the title must still meet it before the control that commits it.</li>
  * <li>Behaviour: the click handler of the button is where the vault is created. It receives the form data, in which the fields are named
@@ -66,10 +67,11 @@ public class LoginSetupTemplate implements UIComponentFactoryFunction
     public static final String TITLE                  = "Set up your vault";
     public static final String SUBTITLE               = "Choose a master password to protect your vault.";
     public static final String WARNING_LEAD           = "A forgotten master password cannot be recovered.";
-    public static final String WARNING_TEXT           = "Without it nobody, including you, can open your vault. Store it somewhere safe before you continue.";
+    public static final String WARNING_TEXT           = "Your vault is encrypted with this password alone: there is no reset and no recovery key. Write it down and keep it somewhere safe before you continue.";
     public static final String PASSWORD_LABEL         = "Master password";
     public static final String HELP_TEXT              = "Use at least 12 characters. Nobody, including you, can reset it later.";
     public static final String CONFIRMATION_LABEL     = "Confirm password";
+    public static final String CONFIRMATION_HELP_TEXT = "Type it again, exactly as above.";
     public static final String SUBMIT_LABEL           = "Create vault";
     public static final String ACKNOWLEDGEMENT_LABEL  = "I understand the master password cannot be recovered";
     public static final String ACKNOWLEDGEMENT_NEEDED = "Tick the box to confirm that you understand.";
@@ -104,6 +106,7 @@ public class LoginSetupTemplate implements UIComponentFactoryFunction
                                          .withVisibilityToggle());
         form.addInputField(input -> input.attachToField(document.getField(CONFIRMATION_FIELD))
                                          .withLabel(CONFIRMATION_LABEL)
+                                         .withDescription(CONFIRMATION_HELP_TEXT)
                                          .withType(Form.InputFormElement.InputType.PASSWORD)
                                          .withVisibilityToggle());
         Document.Field acknowledged = document.getField(ACKNOWLEDGED_FIELD);

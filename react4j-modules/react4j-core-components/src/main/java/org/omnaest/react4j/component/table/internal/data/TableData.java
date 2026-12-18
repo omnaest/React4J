@@ -17,16 +17,16 @@ import lombok.Singular;
 public class TableData
 {
     @Default
-    private List<I18nText>                                      columnTitles = Collections.emptyList();
+    private List<I18nText>                                      columnTitles            = Collections.emptyList();
 
     @Singular("addRow")
     private List<RowImpl>                                       rows;
 
     @Default
-    private boolean                                             responsive   = true;
+    private boolean                                             responsive              = true;
 
     @Default
-    private String                                              size         = "";
+    private String                                              size                    = "";
 
     private Table.Density                                       density;
 
@@ -35,4 +35,8 @@ public class TableData
     private boolean                                             striped;
 
     private org.omnaest.react4j.domain.GridContainer.Breakpoint stackedBelow;
+
+    /** The distinct, ascending, non-negative column indexes that are full width in a stacked record (plan-372 K9 fix round 3). */
+    @Default
+    private List<Integer>                                       stackedFullWidthColumns = Collections.emptyList();
 }

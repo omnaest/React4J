@@ -62,31 +62,39 @@ public class TableNode extends AbstractNode
     {
         @JsonProperty
         @Default
-        private String  size       = "";
+        private String        size       = "";
 
         @JsonProperty
         @Default
-        private boolean responsive = true;
+        private boolean       responsive = true;
 
         /** The enum name of a density other than the default; absent for the default. */
         @JsonProperty
         @JsonInclude(JsonInclude.Include.NON_NULL)
-        private String  density;
+        private String        density;
 
         /** 	rue for hover rows; absent otherwise. */
         @JsonProperty
         @JsonInclude(JsonInclude.Include.NON_NULL)
-        private Boolean hover;
+        private Boolean       hover;
 
         /** 	rue for striped rows; absent otherwise. */
         @JsonProperty
         @JsonInclude(JsonInclude.Include.NON_NULL)
-        private Boolean striped;
+        private Boolean       striped;
 
         /** The enum name of the breakpoint below which the rows reflow into stacked records (plan-372 K3d); absent for a table that never asked. */
         @JsonProperty
         @JsonInclude(JsonInclude.Include.NON_NULL)
-        private String  stackedBelow;
+        private String        stackedBelow;
+
+        /**
+         * The zero-based indexes of the columns that are full width in a stacked record (plan-372 K9 fix round 3); absent when none is declared. A structural
+         * difference of the static render, like {@link #stackedBelow}: it only acts in the stacked form.
+         */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private List<Integer> stackedFullWidthColumns;
     }
 
     public static class RowNode extends AbstractNode

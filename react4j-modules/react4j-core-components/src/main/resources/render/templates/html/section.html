@@ -15,6 +15,6 @@
 </#if>
 		</header>
 </#if>
-		<div class="${contentClasses}"><#list content as block><div class="${itemClasses}">${block}</div></#list></div>
+		<div class="${contentClasses}"><#list content as block><div class="${itemClasses}<#if block?is_last>${lastItemExtraClasses}</#if>">${block}</div></#list></div>
 	</div>
 </${element}>

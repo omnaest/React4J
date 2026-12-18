@@ -486,10 +486,59 @@ public class SectionRenderingTest
                                    + "<div class=\"col react4j-section-item\"><span>x</span></div>"),
                    output);
         assertTrue(output.contains("<div class=\"react4j-section border-start border-2 ps-3\" data-level=\"3\" data-role=\"summary\" role=\"group\"><div class=\"react4j-section-body\">"
-                                   + tiles + "<div class=\"col react4j-section-item\"><span>x</span></div>"),
+                                   + tiles + "<div class=\"col react4j-section-item col-12\"><span>x</span></div>"),
                    output);
     }
 
+    /**
+     * plan-372 K9 fix round 3: an odd number of summary tiles leaves the last one alone in a half-width slot on a phone, so the last item is {@code col-12}; the same
+     * rule as {@code lastSummaryItemClass} in Section.tsx. An even count, and every other role, render exactly as before.
+     */
+    @Test
+    public void testAnOddNumberOfSummaryTilesMakesTheLastOneFullWidthAndAnEvenNumberChangesNothing()
+    {
+        String three = this.renderStatic(f -> this.summaryOf(f, 3));
+        String four = this.renderStatic(f -> this.summaryOf(f, 4));
+        String one = this.renderStatic(f -> this.summaryOf(f, 1));
+        String five = this.renderStatic(f -> this.summaryOf(f, 5));
+
+        assertTrue(three.contains("<div class=\"col react4j-section-item\"><span>t0</span></div><div class=\"col react4j-section-item\"><span>t1</span></div>"
+                                  + "<div class=\"col react4j-section-item col-12\"><span>t2</span></div>"),
+                   three);
+        assertEquals(1, three.split("col-12", -1).length - 1, three);
+        assertEquals(0, four.split("col-12", -1).length - 1, four);
+        assertTrue(one.contains("<div class=\"col react4j-section-item col-12\"><span>t0</span></div>"), one);
+        assertTrue(five.contains("<div class=\"col react4j-section-item col-12\"><span>t4</span></div>"), five);
+        assertEquals(1, five.split("col-12", -1).length - 1, five);
+    }
+
+    @Test
+    public void testOnlyTheSummaryRoleGetsTheFullWidthLastItem()
+    {
+        for (org.omnaest.react4j.component.section.Section.Role role : org.omnaest.react4j.component.section.Section.Role.values())
+        {
+            String output = this.renderStatic(f -> this.summaryOf(f, 3, role));
+
+            assertEquals(role == org.omnaest.react4j.component.section.Section.Role.SUMMARY, output.contains("col-12"), role + ": " + output);
+        }
+    }
+
+    private org.omnaest.react4j.component.section.Section summaryOf(org.omnaest.react4j.domain.UIComponentFactory f, int tiles)
+    {
+        return this.summaryOf(f, tiles, org.omnaest.react4j.component.section.Section.Role.SUMMARY);
+    }
+
+    private org.omnaest.react4j.component.section.Section summaryOf(org.omnaest.react4j.domain.UIComponentFactory f, int tiles, org.omnaest.react4j.component.section.Section.Role role)
+    {
+        org.omnaest.react4j.component.section.Section section = f.newSection()
+                                                                 .withRole(role);
+        for (int index = 0; index < tiles; index++)
+        {
+            section.addContent(f.newText()
+                                .addText("t" + index));
+        }
+        return section;
+    }
     @Test
     public void testADetailSectionIsTheLevelLookMarkedAsADetail()
     {

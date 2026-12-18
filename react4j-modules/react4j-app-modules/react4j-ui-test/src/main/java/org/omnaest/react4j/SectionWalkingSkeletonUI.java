@@ -22,6 +22,7 @@ import org.omnaest.react4j.component.form.Form;
 import org.omnaest.react4j.component.page.Page;
 import org.omnaest.react4j.component.section.Section;
 import org.omnaest.react4j.component.stattile.StatTile;
+import org.omnaest.react4j.component.table.Table;
 import org.omnaest.react4j.domain.Badge;
 import org.omnaest.react4j.domain.Button;
 import org.omnaest.react4j.domain.GridContainer;
@@ -172,6 +173,29 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
     public static final String                 KEYED_SECOND_LABEL             = "Second record name";
     public static final String                 KEYED_SECOND_VALUE             = "Second record";
 
+    /**
+     * Together with {@link #PROFILE}: serve {@link #contentFitFixture} (plan-372 K9 fix round 3): the blocks whose content must fit inside their container at every
+     * width. A SUMMARY strip of three tiles (an odd count: no tile may sit alone in a half-width slot on a phone), a level 1 section holding a
+     * {@code DescriptionList} with a very long unbroken term and a long unbroken value that holds a level 2 panel and a level 3 group with a description list each,
+     * and a level 1 section with a table stacked below md whose email column is declared full width in a stacked record.
+     */
+    public static final String                 CONTENT_FIT_PROFILE            = "contentFitFixture";
+    public static final String                 CONTENT_FIT_PAGE_TITLE         = "Partner overview";
+    public static final java.util.List<String> CONTENT_FIT_TILE_LABELS        = java.util.List.of("Partners", "Active", "Pending");
+    public static final String                 CONTENT_FIT_DETAILS_TITLE      = "Partner details";
+    public static final String                 CONTENT_FIT_SERVICE_TITLE      = "Service";
+    public static final String                 CONTENT_FIT_CONTACT_TITLE      = "Contact";
+    /** A term that is one unbroken word (no hyphen, no space: a browser breaks after a hyphen), longer than the term column of a description list at 1280px (about 370px) */
+    public static final String                 CONTENT_FIT_LONG_TERM          = "Wartungsintervallbezeichnungsnummerlangtextzusatzkennzeichnung";
+    /** A value that is one unbroken word, longer than the width of a phone */
+    public static final String                 CONTENT_FIT_LONG_VALUE         = "AnnualReport2026CascadeWaterSolutionsInternationalAccountsPortalIdentifier";
+    public static final String                 CONTENT_FIT_TABLE_TITLE        = "Partners";
+    public static final java.util.List<String> CONTENT_FIT_TABLE_TITLES       = java.util.List.of("Name", "City", "Status", "Email");
+    /** The zero-based index of the email column, the one declared full width in a stacked record */
+    public static final int                    CONTENT_FIT_EMAIL_COLUMN       = 3;
+    public static final java.util.List<String> CONTENT_FIT_EMAILS             = java.util.List.of("hello@cascade-water.example", "kontakt@grundwasser-nord.example",
+                                                                                                  "ufficio@fontana-impianti.example");
+
     public static final int                    CLAMP_DEPTH                    = 5;
     public static final String                 ROLES_PAGE_TITLE               = "Operations";
     public static final java.util.List<String> ROLES_TILE_LABELS              = java.util.List.of("Online", "Alerts", "Flow", "Uptime");
@@ -275,6 +299,10 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
         else if (this.environment.acceptsProfiles(Profiles.of(SHARED_CONTEXT_PROFILE)))
         {
             reactUI.addNewComponent(this::sharedContextFixture);
+        }
+        else if (this.environment.acceptsProfiles(Profiles.of(CONTENT_FIT_PROFILE)))
+        {
+            reactUI.addNewComponent(this::contentFitFixture);
         }
         else
         {
@@ -655,6 +683,74 @@ public class SectionWalkingSkeletonUI implements ReactUIProvider
                       .addContent(this.recordCard(factory, "Cycle B", null, "betaCycle", SHARED_SECOND_LABEL, SHARED_SECOND_VALUE))
                       .addContent(this.recordCard(factory, "Record one", "record-1", "recordName", KEYED_FIRST_LABEL, KEYED_FIRST_VALUE))
                       .addContent(this.recordCard(factory, "Record two", "record-2", "recordName", KEYED_SECOND_LABEL, KEYED_SECOND_VALUE));
+    }
+
+    /**
+     * Content that must fit inside its container (plan-372 K9 fix round 3, {@code ContentFitChecks}): a SUMMARY strip of three stat tiles, then the level 1 section
+     * "Partner details" holding a description list (a very long unbroken term, a long unbroken value, ordinary items) and, nested, the level 2 panel "Service" and the
+     * level 3 group "Contact", each holding a description list of the same kind, and the level 1 section "Partners" with a COMPACT table stacked below md whose
+     * email column (index {@value #CONTENT_FIT_EMAIL_COLUMN}) is declared full width in a stacked record.
+     */
+    private Page contentFitFixture(UIComponentFactory factory)
+    {
+        return factory.newPage()
+                      .withWidth(Page.Width.WIDE)
+                      .withTitle(CONTENT_FIT_PAGE_TITLE)
+                      .addSection(summary -> summary.withRole(Section.Role.SUMMARY)
+                                                    .addContent(factory.newStatTile()
+                                                                       .withLabel(CONTENT_FIT_TILE_LABELS.get(0))
+                                                                       .withValue("8"))
+                                                    .addContent(factory.newStatTile()
+                                                                       .withLabel(CONTENT_FIT_TILE_LABELS.get(1))
+                                                                       .withValue("5"))
+                                                    .addContent(factory.newStatTile()
+                                                                       .withLabel(CONTENT_FIT_TILE_LABELS.get(2))
+                                                                       .withValue("2")))
+                      .addSection(details -> details.withTitle(CONTENT_FIT_DETAILS_TITLE)
+                                                    .addContent(this.fitList(factory))
+                                                    .addSection(service -> service.withTitle(CONTENT_FIT_SERVICE_TITLE)
+                                                                                  .addContent(this.fitList(factory))
+                                                                                  .addSection(contact -> contact.withTitle(CONTENT_FIT_CONTACT_TITLE)
+                                                                                                                .addContent(this.fitList(factory)))))
+                      .addSection(partners -> partners.withTitle(CONTENT_FIT_TABLE_TITLE)
+                                                      .addContent(this.fitTable(factory)));
+    }
+
+    private UIComponent<?> fitList(UIComponentFactory factory)
+    {
+        return factory.newDescriptionList()
+                      .addItem("Name", "Cascade Water Ltd")
+                      .addItem(CONTENT_FIT_LONG_TERM, "yes")
+                      .addItem("Portal", CONTENT_FIT_LONG_VALUE)
+                      .addItem("Email", CONTENT_FIT_EMAILS.get(0))
+                      .addItem("Phone", "+49 30 1234567");
+    }
+
+    private UIComponent<?> fitTable(UIComponentFactory factory)
+    {
+        Table table = factory.newTable()
+                             .withColumnTitles(CONTENT_FIT_TABLE_TITLES)
+                             .withDensity(Table.Density.COMPACT)
+                             .withStackedBelow(GridContainer.Breakpoint.MD)
+                             .withStackedFullWidthColumns(CONTENT_FIT_EMAIL_COLUMN);
+        String[] names = {"Cascade Water Ltd", "Grundwasser Nord", "Fontana Impianti"};
+        String[] cities = {"Bristol", "Kiel", "Turin"};
+        for (int index = 0; index < names.length; index++)
+        {
+            String name = names[index];
+            String city = cities[index];
+            String email = CONTENT_FIT_EMAILS.get(index);
+            table.addRow(row -> row.addCellContent(inner -> inner.newText()
+                                                                 .addNonTranslatedText(name))
+                                   .addCellContent(inner -> inner.newText()
+                                                                 .addNonTranslatedText(city))
+                                   .addCellContent(inner -> inner.newBadge()
+                                                                 .withText("Active")
+                                                                 .withStyle(Badge.Style.SUCCESS))
+                                   .addCellContent(inner -> inner.newText()
+                                                                 .addNonTranslatedText(email)));
+        }
+        return table;
     }
 
     private UIComponent<?> recordCard(UIComponentFactory factory, String title, String contextKey, String fieldName, String label, String initialValue)

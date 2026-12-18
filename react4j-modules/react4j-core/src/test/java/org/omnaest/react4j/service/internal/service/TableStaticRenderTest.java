@@ -95,6 +95,21 @@ public class TableStaticRenderTest
     }
 
     /**
+     * plan-372 K9 fix round 3: a column that is full width in a stacked record only acts in the stacked form, which a static page never draws (it has no media
+     * queries), so the static output is the same with and without a declaration, alone and together with withStackedBelow.
+     */
+    @Test
+    public void testStackedFullWidthColumnsDoNotChangeTheStaticOutput() throws Exception
+    {
+        String expected = this.render(this.tableWith(table -> table));
+
+        assertEquals(expected, this.render(this.tableWith(table -> table.withStackedFullWidthColumns(0))));
+        assertEquals(expected, this.render(this.tableWith(table -> table.withStackedFullWidthColumns(0, 3, 5))));
+        assertEquals(expected,
+                     this.render(this.tableWith(table -> table.withStackedBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)
+                                                              .withStackedFullWidthColumns(0))));
+    }
+    /**
      * Table.tsx lines 32-34: a table with a size (and the default responsiveness) is wrapped in {@code div.table-responsive-<size>}.
      */
     @Test

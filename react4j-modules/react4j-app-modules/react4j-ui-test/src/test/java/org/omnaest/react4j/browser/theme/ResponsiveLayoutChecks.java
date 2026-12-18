@@ -113,7 +113,7 @@ abstract class ResponsiveLayoutChecks extends ThemeBrowserSupport
         String script = this.page.request()
                                  .get(this.baseUrl() + bundle.group(1))
                                  .text();
-        for (String token : List.of("react4j-description-list row mb-0", "col-sm-4 text-body-secondary fw-normal", "d-none", "col-"))
+        for (String token : List.of("react4j-description-list row gx-0 mb-0", "col-sm-4 pe-sm-3 text-break text-body-secondary fw-normal", "d-none", "col-"))
         {
             assertTrue(script.contains(token), "freshness: the served bundle " + bundle.group(1) + " lacks '" + token + "', a stale bundle was served");
         }
@@ -266,7 +266,7 @@ abstract class ResponsiveLayoutChecks extends ThemeBrowserSupport
         List<Map<String, Object>> descriptions = (List<Map<String, Object>>) measured.get("descriptions");
         List<String> violations = new ArrayList<>();
         if (terms.size() != SectionWalkingSkeletonUI.DESCRIPTION_TERMS.size() || descriptions.size() != terms.size()
-                || number(measured, "childCount") != 2.0 * terms.size())
+            || number(measured, "childCount") != 2.0 * terms.size())
         {
             violations.add(name + ": the list holds " + terms.size() + " terms and " + descriptions.size() + " descriptions in " + measured.get("childCount") + " children");
             return violations;
@@ -325,10 +325,12 @@ abstract class ResponsiveLayoutChecks extends ThemeBrowserSupport
         assertEquals(SectionWalkingSkeletonUI.DESCRIPTION_TERMS.size(), descriptions.size());
         assertEquals(1, descriptions.stream()
                                     .filter(description -> number(description, "badges") == 1)
-                                    .count(), "exactly one description holds the badge");
+                                    .count(),
+                     "exactly one description holds the badge");
         assertEquals(1, this.page.locator("main section h2")
                                  .filter(new Locator.FilterOptions().setHasText(SectionWalkingSkeletonUI.DESCRIPTION_LIST_SECTION_TITLE))
-                                 .count(), "the list sits in the section titled Partner");
+                                 .count(),
+                     "the list sits in the section titled Partner");
     }
 
     @SuppressWarnings("unchecked")
@@ -404,9 +406,11 @@ abstract class ResponsiveLayoutChecks extends ThemeBrowserSupport
         List<String> violations = this.cellWidthViolations("control", DESKTOP_WIDTH);
 
         assertTrue(violations.stream()
-                             .anyMatch(violation -> violation.contains("px wide at " + DESKTOP_WIDTH)), "the widths are reported: " + violations);
+                             .anyMatch(violation -> violation.contains("px wide at " + DESKTOP_WIDTH)),
+                   "the widths are reported: " + violations);
         assertTrue(violations.stream()
-                             .anyMatch(violation -> violation.contains("not side by side") || violation.contains("not on one line")), "the stacking is reported: " + violations);
+                             .anyMatch(violation -> violation.contains("not side by side") || violation.contains("not on one line")),
+                   "the stacking is reported: " + violations);
     }
 
     @Test
@@ -418,7 +422,8 @@ abstract class ResponsiveLayoutChecks extends ThemeBrowserSupport
         List<String> violations = this.cellWidthViolations("control", PHONE_WIDTH);
 
         assertTrue(violations.stream()
-                             .anyMatch(violation -> violation.contains("not stacked")), "the missing stack is reported: " + violations);
+                             .anyMatch(violation -> violation.contains("not stacked")),
+                   "the missing stack is reported: " + violations);
     }
 
     @Test
@@ -467,7 +472,8 @@ abstract class ResponsiveLayoutChecks extends ThemeBrowserSupport
         List<String> violations = this.termContrastViolations("control", DESKTOP_WIDTH);
 
         assertTrue(violations.stream()
-                             .anyMatch(violation -> violation.contains("under " + MIN_TERM_CONTRAST)), "the terms are reported: " + violations);
+                             .anyMatch(violation -> violation.contains("under " + MIN_TERM_CONTRAST)),
+                   "the terms are reported: " + violations);
     }
 
     // ---- screenshots

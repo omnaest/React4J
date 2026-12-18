@@ -114,6 +114,19 @@ public class TableImpl extends AbstractUIComponentWithSubComponents<Table> imple
     }
 
     @Override
+    public Table withStackedFullWidthColumns(int... columnIndexes)
+    {
+        this.data.stackedFullWidthColumns(columnIndexes == null ? Collections.emptyList()
+                : Arrays.stream(columnIndexes)
+                        .filter(index -> index >= 0)
+                        .distinct()
+                        .sorted()
+                        .boxed()
+                        .collect(Collectors.toList()));
+        return this;
+    }
+
+    @Override
     public Table withColumnTitles(String... titles)
     {
         return this.withColumnTitles(Arrays.asList(titles));

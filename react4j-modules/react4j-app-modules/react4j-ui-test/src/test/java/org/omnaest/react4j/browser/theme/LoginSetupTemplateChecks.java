@@ -190,6 +190,93 @@ abstract class LoginSetupTemplateChecks extends ThemeBrowserSupport
     }
 
     /**
+     * Plan-372 K9 fix round 3: the confirmation field carries a hint too ({@link LoginSetupTemplate#CONFIRMATION_HELP_TEXT}): visible, in the row of the
+     * confirmation and not of the first input, its accessible description, and on one line at 1280px.
+     */
+    @Test
+    public void testTheConfirmationFieldHasAVisibleOneLineHintThatIsItsAccessibleDescription()
+    {
+        this.openAt(DESKTOP_WIDTH);
+
+        Locator input = this.page.getByLabel(LoginSetupTemplate.CONFIRMATION_LABEL, new Page.GetByLabelOptions().setExact(true));
+        assertEquals(List.of(), this.describedByViolations(input, LoginSetupTemplate.CONFIRMATION_HELP_TEXT));
+        Locator row = this.page.locator(".react4j-page-content fieldset > div", new Page.LocatorOptions().setHasText(LoginSetupTemplate.CONFIRMATION_HELP_TEXT));
+        assertEquals(1, row.count(), "exactly one form row carries the confirmation hint");
+        Locator hint = row.getByText(LoginSetupTemplate.CONFIRMATION_HELP_TEXT, new Locator.GetByTextOptions().setExact(true));
+        assertTrue(hint.isVisible(), "the confirmation hint is visible");
+        assertEquals(1, row.getByLabel(LoginSetupTemplate.CONFIRMATION_LABEL, new Locator.GetByLabelOptions().setExact(true))
+                           .count(),
+                     "the row of the confirmation hint holds the confirmation input");
+        assertEquals(0, row.getByLabel(LoginSetupTemplate.PASSWORD_LABEL, new Locator.GetByLabelOptions().setExact(true))
+                           .count(),
+                     "the row of the confirmation hint does not hold the first input");
+        double lines = ((Number) hint.evaluate("el => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)")).doubleValue();
+        assertTrue(lines < 1.5, "the hint fits on one line at 1280px, it is " + lines + " lines high");
+    }
+
+    /**
+     * Plan-372 K9 fix round 3: the warning gives the reason the password cannot be recovered (the vault is encrypted with it alone, no reset, no recovery key)
+     * and then what to do, after its bold lead sentence. All nine judge votes of the round 2 trial went to the screen that gave the reason.
+     */
+    @Test
+    public void testTheWarningGivesTheReasonAfterItsLeadAndThenWhatToDo()
+    {
+        this.openAt(DESKTOP_WIDTH);
+
+        String warning = this.page.locator("main [data-role='warning']")
+                                  .innerText();
+
+        assertEquals(List.of(), warningCopyViolations(warning));
+        assertTrue(warning.startsWith(LoginSetupTemplate.WARNING_LEAD), "the lead sentence opens the warning: " + warning);
+    }
+
+    /**
+     * Negative control for {@link #testTheWarningGivesTheReasonAfterItsLeadAndThenWhatToDo()} and the pure function it uses: the copy the template had before
+     * (a consequence, no reason) and a copy that gives the action before the reason are reported, a copy in the right order is not.
+     */
+    @Test
+    public void testTheWarningCopyCheckReportsACopyWithoutAReasonAndACopyInTheWrongOrder()
+    {
+        String old = LoginSetupTemplate.WARNING_LEAD + " Without it nobody, including you, can open your vault. Store it somewhere safe before you continue.";
+        String wrongOrder = LoginSetupTemplate.WARNING_LEAD + " Write it down and keep it somewhere safe. Your vault is encrypted with this password alone: there is no reset and no recovery key.";
+        String right = LoginSetupTemplate.WARNING_LEAD
+                       + " Your vault is encrypted with this password alone: there is no reset and no recovery key. Write it down and keep it somewhere safe before you continue.";
+
+        assertFalse(warningCopyViolations(old)
+                                              .isEmpty(),
+                    "a consequence without its reason is reported");
+        assertFalse(warningCopyViolations(wrongOrder)
+                                                     .isEmpty(),
+                    "an action before the reason is reported");
+        assertEquals(List.of(), warningCopyViolations(right));
+    }
+
+    /**
+     * The reason ("encrypted with this password alone", "no reset", "no recovery key") must be there and come before what to do ("Write it down").
+     */
+    static List<String> warningCopyViolations(String warning)
+    {
+        List<String> violations = new java.util.ArrayList<>();
+        int reason = warning.indexOf("encrypted with this password alone");
+        int noReset = warning.indexOf("no reset");
+        int noKey = warning.indexOf("no recovery key");
+        int action = warning.indexOf("Write it down");
+        if (reason < 0 || noReset < 0 || noKey < 0)
+        {
+            violations.add("the warning does not say why the password cannot be recovered (encrypted with it alone, no reset, no recovery key): " + warning);
+        }
+        if (action < 0)
+        {
+            violations.add("the warning does not say what to do (write it down): " + warning);
+        }
+        if (reason >= 0 && action >= 0 && action < reason)
+        {
+            violations.add("the warning gives what to do before the reason: " + warning);
+        }
+        return violations;
+    }
+
+    /**
      * Plan-372 R3-Y, defect f2886dcc: every aria-describedby token inside the page's main landmark resolves to an element that has text, so the submit
      * button does not promise a description that is never made. The client used to write {@code null_description} into the button's aria-describedby and
      * emit an empty element for it. Written against the jar that still has the defect, so it is red until R3-X; {@code ShowcaseAccessibilityIT} holds the

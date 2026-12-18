@@ -32,7 +32,6 @@ import org.omnaest.utils.MapperUtils;
 import org.omnaest.utils.functional.Provider;
 import org.omnaest.utils.template.TemplateUtils;
 import org.omnaest.utils.template.TemplateUtils.PreparableTemplateProcessor;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,18 +57,18 @@ public class SectionRenderer implements UIComponentRenderer
     /**
      * The id of every section, and so the segment of its location that marks it.
      */
-    public static final String  SEGMENT         = "section";
+    public static final String   SEGMENT         = "section";
 
-    private static final String ACTIONS_SEGMENT = "actions";
-    private static final String CONTENT_SEGMENT = "content";
-    private static final String HEADING_PREFIX  = "react4j-section-heading-";
+    private static final String  ACTIONS_SEGMENT = "actions";
+    private static final String  CONTENT_SEGMENT = "content";
+    private static final String  HEADING_PREFIX  = "react4j-section-heading-";
 
     /**
      * The segment {@code ChildLocationSupport#indexedChildLocation} gives a child: {@code component} and its index
      */
-    private static final Pattern INDEXED_CHILD  = Pattern.compile("component(\\d+)");
+    private static final Pattern INDEXED_CHILD   = Pattern.compile("component(\\d+)");
 
-    private static final Logger  LOG            = LoggerFactory.getLogger(SectionRenderer.class);
+    private static final Logger  LOG             = LoggerFactory.getLogger(SectionRenderer.class);
 
     /**
      * What a section looks like: the ONE total mapping from (level, role) to markup of the static renderer ({@code Section.tsx} holds the same table, and both
@@ -199,6 +198,21 @@ public class SectionRenderer implements UIComponentRenderer
                 case NOTE -> base.callout("alert-info", dataRole);
             };
         }
+        /**
+         * The classes only the LAST item of the content adds (plan-372 K9 fix round 3, the same rule as {@code lastSummaryItemClass} in {@code Section.tsx}). A summary
+         * strip shows two tiles per line on a phone, so an odd number of tiles leaves the last one alone in a half-width slot: it gets {@code col-12}, a full-width
+         * tile on a phone, which the wider grid ({@code row-cols-md-4}, defined after it in Bootstrap's sheet) overrides again, so desktop and every even count are
+         * unchanged. Empty for every other role and for an even count.
+         *
+         * @param itemCount
+         *            the number of content items of the section
+         * @return the classes to append to the item classes of the last item, with a leading space, or the empty string
+         */
+        String lastItemExtraClasses(int itemCount)
+        {
+            return "summary".equals(this.dataRole) && itemCount % 2 == 1 ? " col-12" : "";
+        }
+
         /**
          * The tiles flow in a grid. At level 1 there is no outer surface and no body padding: the tiles are the surfaces and must line up with the sections around.
          */
@@ -393,6 +407,7 @@ public class SectionRenderer implements UIComponentRenderer
                                                                     .add("contentGap", look.contentGap)
                                                                     .add("contentClasses", look.contentClasses)
                                                                     .add("itemClasses", look.itemClasses)
+                                                                    .add("lastItemExtraClasses", look.lastItemExtraClasses(content.size()))
                                                                     .add("headingElement", look.headingElement)
                                                                     .add("headingClasses", look.headingClasses)
                                                                     .add("hasHeader", hasHeader)

@@ -131,6 +131,10 @@ final class RendererFieldParityClassification
                              + "the viewport width through window.matchMedia in the client, and a static HTML page has no media queries and no script, so the static render "
                              + "always writes the table form. Pinned by TableStaticRenderTest#testStackedBelowDoesNotChangeTheStaticOutput",
                    "TableNode.OptionsNode#stackedBelow");
+        structural(declared, "documented structural difference of the static render, not a missing field (plan-372 K9 fix round 3): Table#withStackedFullWidthColumns javadoc. The column is "
+                             + "full width only inside a stacked record, a form the static render never draws (see TableNode.OptionsNode#stackedBelow: a static HTML page has no media "
+                             + "queries and no script, so it always writes the table form). Pinned by TableStaticRenderTest#testStackedFullWidthColumnsDoNotChangeTheStaticOutput",
+                   "TableNode.OptionsNode#stackedFullWidthColumns");
         structural(declared, "documented structural difference of the static render, not a missing field: ScrollbarContainer#scrollToBottomOnUpdate javadoc. "
                              + "Scrolling is client side script and a static render is a single snapshot without script",
                    "ScrollbarContainerNode#scrollToBottomOnUpdate");

@@ -27,8 +27,8 @@ function html(node: Record<string, unknown>): string
     return container.innerHTML.replace(/ data-location="[^"]*"/g, "");
 }
 
-const DT = '<dt class="col-sm-4 text-body-secondary fw-normal">';
-const DD = '<dd class="col-sm-8 mb-2">';
+const DT = '<dt class="col-sm-4 pe-sm-3 text-break text-body-secondary fw-normal">';
+const DD = '<dd class="col-sm-8 mb-2 text-break">';
 
 test("a description list renders the contracted markup, one dt and one dd per item in order", () => {
     expect(
@@ -39,7 +39,7 @@ test("a description list renders the contracted markup, one dt and one dd per it
             ]
         })
     ).toBe(
-        '<dl class="react4j-description-list row mb-0">' +
+        '<dl class="react4j-description-list row gx-0 mb-0">' +
             DT + "Name</dt>" + DD + "Pumpwerk GmbH</dd>" +
             DT + "Status</dt>" + DD + "<span>active</span></dd>" +
             "</dl>"
@@ -47,9 +47,9 @@ test("a description list renders the contracted markup, one dt and one dd per it
 });
 
 test("an item without a description still renders its empty dd, and a list without items renders an empty dl", () => {
-    expect(html({ items: [{ term: { DEFAULT: "Fax" } }] })).toBe('<dl class="react4j-description-list row mb-0">' + DT + "Fax</dt>" + DD + "</dd></dl>");
-    expect(html({ items: [] })).toBe('<dl class="react4j-description-list row mb-0"></dl>');
-    expect(html({})).toBe('<dl class="react4j-description-list row mb-0"></dl>');
+    expect(html({ items: [{ term: { DEFAULT: "Fax" } }] })).toBe('<dl class="react4j-description-list row gx-0 mb-0">' + DT + "Fax</dt>" + DD + "</dd></dl>");
+    expect(html({ items: [] })).toBe('<dl class="react4j-description-list row gx-0 mb-0"></dl>');
+    expect(html({})).toBe('<dl class="react4j-description-list row gx-0 mb-0"></dl>');
 });
 
 test("a component description wins over a text and texts are escaped", () => {
@@ -63,5 +63,5 @@ test("a component description wins over a text and texts are escaped", () => {
                 }
             ]
         })
-    ).toBe('<dl class="react4j-description-list row mb-0">' + DT + "&lt;b&gt;T&lt;/b&gt;</dt>" + DD + "<span>component</span></dd></dl>");
+    ).toBe('<dl class="react4j-description-list row gx-0 mb-0">' + DT + "&lt;b&gt;T&lt;/b&gt;</dt>" + DD + "<span>component</span></dd></dl>");
 });

@@ -143,6 +143,46 @@ public class TableImplTest
     }
 
     @Test
+    public void testStackedFullWidthColumnsAreTheDistinctAscendingNonNegativeIndexesAndAbsentWhenNoneIsDeclared() throws Exception
+    {
+        OptionsNode declared = this.render((TableImpl) new TableImpl(this.newContext()).withStackedFullWidthColumns(3, 1, 3, -2, 0))
+                                   .getOptions();
+        OptionsNode never = this.render(new TableImpl(this.newContext())).getOptions();
+        OptionsNode empty = this.render((TableImpl) new TableImpl(this.newContext()).withStackedFullWidthColumns())
+                                .getOptions();
+        OptionsNode cleared = this.render((TableImpl) new TableImpl(this.newContext()).withStackedFullWidthColumns(2)
+                                                                                      .withStackedFullWidthColumns((int[]) null))
+                                  .getOptions();
+        OptionsNode replaced = this.render((TableImpl) new TableImpl(this.newContext()).withStackedFullWidthColumns(2)
+                                                                                       .withStackedFullWidthColumns(4))
+                                   .getOptions();
+
+        assertEquals(java.util.List.of(0, 1, 3), declared.getStackedFullWidthColumns());
+        assertEquals("{\"size\":\"\",\"responsive\":true,\"stackedFullWidthColumns\":[0,1,3]}", this.mapper.writeValueAsString(declared));
+        assertNull(never.getStackedFullWidthColumns());
+        assertFalse(this.mapper.writeValueAsString(never)
+                               .contains("stackedFullWidthColumns"));
+        assertNull(empty.getStackedFullWidthColumns());
+        assertNull(cleared.getStackedFullWidthColumns());
+        assertEquals(java.util.List.of(4), replaced.getStackedFullWidthColumns());
+    }
+
+    @Test
+    public void testStackedFullWidthColumnsSurviveTemplating()
+    {
+        TableImpl table = (TableImpl) new TableImpl(this.newContext()).withStackedBelow(org.omnaest.react4j.domain.GridContainer.Breakpoint.MD)
+                                                                      .withStackedFullWidthColumns(3);
+
+        TableNode node = this.render((TableImpl) table.asTemplateProvider()
+                                                      .get());
+
+        assertEquals(java.util.List.of(3), node.getOptions()
+                                               .getStackedFullWidthColumns());
+        assertEquals("MD", node.getOptions()
+                               .getStackedBelow());
+    }
+
+    @Test
     public void testEveryDensityMapsToAClassTotally()
     {
         for (Density density : Density.values())
