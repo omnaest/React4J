@@ -553,3 +553,19 @@ re-adding the first cell in exactly one `POST /ui/event` each and no reload, tha
 at 400/800/1100/1300/1500 px with its content in the DOM and its typed value kept, and that the served `main.*.js` holds the `"pos:"` / `"id:"` literals of `Row.tsx` (bundle freshness). Run:
 `mvn -o verify "-DexcludedGroups=" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dit.test=CellIdentityBrowserIT"`; add `-Dreact4j.browser.headed=true` to watch it in a visible Chromium (this IT only reads
 that property; the module has no general headed switch). Measured lines are printed as `CELL-IDENTITY-MEASURE`.
+## Volatile UI state fixture and browser ITs (plan-409 slice S3)
+
+`VolatileStateFixtureScreen` (test sources, package `browser`) is the fixture of the browser proof that volatile UI state is scoped per page attachment (`VolatileUIState`, "Volatile UI state per page attachment" in
+`react4j-core/CLAUDE.md`): a `Modal` "Volatile dialog" held by the volatile value `dialogOpen` (read inside a `RerenderingContainer` content function, opened by "Open dialog", closed only by its own close), the navigational
+field `selectedItem` ("selected:item A", set by "Select item B"; the framework never touches it), two buttons that make a round trip without closing the dialog ("Ping" outside the modal, "Round trip" inside it, both count up
+"round-trips:N") and a `StreamingText` so the page opens its push stream. **It has no profile and is not a bean:** the push-enabled ITs (`ServerPushBrowserIT`, `PushRefetchKeepsPageDataBrowserIT`) each own a nested application with
+`@EnableReactUIServerPush`, because `MockApplication` does not enable push and the profile-gated providers serve it, and a `@Component` in the `browser` package would be scanned by every sibling IT's application. The ITs
+register it with `createDefaultRoot(ui -> ui.addNewComponent(new VolatileStateFixtureScreen(volatileUIState)))`; `VolatileStateBrowserSupport` holds the browser, the helpers and the request recorder.
+
+- **`VolatileUIStateBrowserIT`** (4 tests): the served bundle is the fresh one (names `X-React4J-View`, not `PushViewHeader`); AC16 a reload closes the dialog and keeps the navigational value (and the page still opens the dialog
+  afterwards, so "closed" is not a blank page); AC17 two pages of one browser context: a dialog opened in A is closed in B on load, stays open in A through A's round trip, and is still closed in B after B's own round trip; AC19
+  every `GET ui`, `POST ui/event` and `GET ui/push?view=` of one page load names the same id (grammar `[A-Za-z0-9_-]{1,128}`) and a reload names another.
+- **`VolatileUIStateReconnectBrowserIT`** (1 test, own application with `react4j.push.max-age=2s`, `heartbeat-interval=1s`): AC18 the server completes the stream at its max age, the EventSource reconnects with the same url, the
+  test waits on the observed second `GET ui/push` request (never a sleep), then a round trip: the dialog is still open and every request, the mount, both streams and all three events, carries one page id. A separate application
+  because a two second stream lifetime would let a reconnect fall into the middle of the reload tests.
+- **`ServerPushBrowserIT.aPageWithoutAPushNodeOpensNoStreamAndSendsItsPageIdOnEveryUIRequest`** replaced `...SendsNoViewHeader`, which pinned plan-363's "a page without a push node sends no header" (superseded by plan-409).

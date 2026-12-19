@@ -3,7 +3,7 @@ import { UIContextAccessor } from "../renderer/data/DataContextManager";
 import { Node, NodeContextAccessor } from "../renderer/Renderer";
 import { ElementMap } from "../utils/Utils";
 import { InFlightTracker } from "./InFlightTracker";
-import { PushViewHeader } from "../push/PushViewHeader";
+import { PageId } from "../attachment/PageId";
 
 export class BackendUri {
     public static LOCALE_CONTEXT: string | null = document.documentElement.lang && document.documentElement.lang !== "%LOCALE%" ? document.documentElement.lang : null;
@@ -67,13 +67,22 @@ export interface UploadReceipt {
 
 export class Backend {
     public static getUI() {
-        return Axios.get(BackendUri.URI_UI);
+        // Without a page id the request is the one it always was: the relative URI and no request config.
+        const requestConfig = Backend.pageRequestConfig();
+        return requestConfig
+            ? Axios.get(BackendUri.URI_UI, requestConfig)
+            : Axios.get(BackendUri.URI_UI);
     }
 
     public static getUISubNode(target: Target): Promise<Node> {
-        return Axios.post(BackendUri.URI_UI, {
+        const requestConfig = Backend.pageRequestConfig();
+        const subNodeBody = {
             target: target
-        }).then((response: AxiosResponse<TargetNode>) => response?.data?.node);
+        };
+        const subNodeRequest = requestConfig
+            ? Axios.post(BackendUri.URI_UI, subNodeBody, requestConfig)
+            : Axios.post(BackendUri.URI_UI, subNodeBody);
+        return subNodeRequest.then((response: AxiosResponse<TargetNode>) => response?.data?.node);
     }
 
     /**
@@ -86,9 +95,9 @@ export class Backend {
      * reset to tree mode and unfiltered, having discarded a view the user switched on and a filter the agent had
      * just applied.
      *
-     * While the page's push client is active the request carries the page's view id as `X-React4J-View` (plan-363 C2), so a
-     * handler can push to exactly this page. Without an active push client the request is the one it always was, with no
-     * request config at all.
+     * The request carries the page id as `X-React4J-View` (plan-409 C2), like every UI request, so a handler can push to exactly
+     * this page and the server can tell this page from another. Where the page has no id (no crypto) the request is the one it
+     * always was, with no request config at all.
      */
     public static sendEvent(target: Target, contextId: string, uiContextAccessor?: UIContextAccessor, nodeContextAccessor?: NodeContextAccessor) {
         InFlightTracker.increment();
@@ -105,9 +114,9 @@ export class Backend {
                 internalData: uiContext.internalData
             }))
         };
-        const pushViewConfig = PushViewHeader.requestConfig();
-        const request = pushViewConfig
-            ? Axios.post(BackendUri.URI_UI_HANDLER, body, pushViewConfig)
+        const requestConfig = Backend.pageRequestConfig();
+        const request = requestConfig
+            ? Axios.post(BackendUri.URI_UI_HANDLER, body, requestConfig)
             : Axios.post(BackendUri.URI_UI_HANDLER, body);
         return request.then((response: AxiosResponse<ResponseBody>) => {
             const responseBody = response?.data;
@@ -139,16 +148,35 @@ export class Backend {
         });
     }
 
+    /** The headers of the page id alone, for the requests that build their own header set (the uploads). Empty where the page has no id. */
+    private static pageIdHeaders(): { [name: string]: string } {
+        return PageId.requestConfig()?.headers || {};
+    }
+
+    /**
+     * The request config every UI request carries (plan-409): the page id header (`X-React4J-View`). Undefined when the page has no
+     * id (no crypto): the request is then the one it always was, with no config argument at all.
+     */
+    private static pageRequestConfig(): { headers: { [name: string]: string } } | undefined {
+        const headers = Backend.pageIdHeaders();
+        return Object.keys(headers).length > 0 ? { headers } : undefined;
+    }
+
     /**
      * Tracked like every other round trip. It was not, which meant a table fetching its next page produced no
      * feedback anywhere - the one case a page-level indicator is unambiguously for, and the one it was missing.
      */
     public static fetchData(target: Target, pageIndex: number): Promise<DataPage> {
         InFlightTracker.increment();
-        return Axios.post(BackendUri.URI_UI_DATA_SOURCE, {
+        const requestConfig = Backend.pageRequestConfig();
+        const dataBody = {
             target: target,
             pageIndex: pageIndex
-        }).then((response: AxiosResponse<DataPage>) => {
+        };
+        const dataRequest = requestConfig
+            ? Axios.post(BackendUri.URI_UI_DATA_SOURCE, dataBody, requestConfig)
+            : Axios.post(BackendUri.URI_UI_DATA_SOURCE, dataBody);
+        return dataRequest.then((response: AxiosResponse<DataPage>) => {
             return response?.data;
         }).finally(() => {
             // CRITICAL: decrement in finally so a failed round-trip still settles the counter.
@@ -163,6 +191,7 @@ export class Backend {
         InFlightTracker.increment();
         return Axios.post(BackendUri.resolve(uploadUrl), formData, {
             headers: {
+                ...Backend.pageIdHeaders(),
                 "Content-Type": "multipart/form-data"
             }
         }).then((response: AxiosResponse<UploadReceipt>) => {
@@ -199,6 +228,7 @@ export class Backend {
         InFlightTracker.increment();
         return Axios.post(BackendUri.resolve(uploadUrl), file, {
             headers: {
+                ...Backend.pageIdHeaders(),
                 "X-Upload-Id": uploadId,
                 "X-Filename": encodeURIComponent(file.name),
                 "Content-Type": contentType

@@ -105,11 +105,11 @@ containing a space, one containing a literal `+`.
 
 The browser half of `react4j-core`'s server push (wire and server: "Server push" in `react4j-core/CLAUDE.md`). `src/push/PushClient.ts`
 is a page-level singleton that stays dormant until a push component mounts: `StreamingText.tsx` (`STREAMINGTEXT`) and
-`PushRerenderingContainer.tsx` (`PUSHRERENDERINGCONTAINER`) call `PushClient.activate()` in `componentDidMount`, which mints the page's view
-id once (`crypto.randomUUID`, or 128 bits of `crypto.getRandomValues` where `randomUUID` is missing, i.e. outside a secure context) and opens
-ONE `EventSource` on `BackendUri.URI_UI + "/push?view=<id>"`. Only then does `Backend.sendEvent` add `X-React4J-View: <id>` (read from
-`src/push/PushViewHeader.ts`, a leaf module so that `Backend.ts` does not import the push client); a page without a push node sends
-`POST ui/event` exactly as before, with no request config at all.
+`PushRerenderingContainer.tsx` (`PUSHRERENDERINGCONTAINER`) call `PushClient.activate()` in `componentDidMount`, which takes the page's view id
+from `PageId` (minted once per page, push or not: "Page id on every UI request" below) and opens
+ONE `EventSource` on `BackendUri.URI_UI + "/push?view=<id>"`; that view IS the page id, which every UI request carries as `X-React4J-View` (plan-409;
+`PushViewHeader` is retired). A page without a push node opens no stream, but its requests carry the header all the same (plan-363's "no header
+without a push node" property is superseded).
 
 - **Text** is page-local state in `PushClient`, keyed by name, not component state and not the redux store (the parity jest renders without a
   `Provider`), so it survives a re-mount of the component and of its ancestors. `StreamingText` shows the pushed text of its name, or the node's
@@ -353,3 +353,26 @@ defect here by its property before diagnosing it.
 | A fixed-position overlay stays anchored to its trigger: an overlay positioned with `position: fixed` (popper's `strategy: "fixed"`, used so that an overflow container does not clip it) is measured ONCE, when it mounts, and is not re-measured when the layout settles or the page scrolls, so it can sit hundreds of pixels from the control it belongs to while staying inside the viewport, which every visibility and clipping probe accepts | plan-372 K2 (kanban bcd233e2): the row action menu of a lower table row sat far from its toggle at 1280 wide (toggle at y 469, menu at y 732); measured red by `TableChecks`, fixed in `Dropdown.tsx` by the `react4jSettle` popper modifier (re-measures two frames after opening) plus `computeStyles: { adaptive: false }` | `TableChecks#menuDetachedFromToggle` (the open menu must sit beside its own toggle, not just be visible and unclipped, with a negative control), and the existing `OverlayProbes` for visibility and edges. **Not yet covered:** the other fixed-position overlay, the `NavigationBar` dropdown (`NavigationBar.tsx` gives its popper `strategy: "fixed"`), and `OverlayProbes` itself still asks only "visible and unclipped"; follow-up card 51bad6b3 | first occurrence; the guard covers the row menu only (card 51bad6b3 for the rest) |
 | A block's content fits inside its container at every supported width: nothing a block paints is wider than the box that holds it, and no two boxes of one block overlap. A Bootstrap `.row` carries a negative margin of half its gutter, so a `row` inside a padded container pushes its first and last column past it unless `gx-0` is set; a long unbroken term or value needs `text-break` | plan-372 K9-R2 T2: `DescriptionList` in a `Section` (`dt.col-sm-4` `scrollWidth` 346 in a `clientWidth` of 334 at 400; fixed in K9 fix round 3 with `gx-0`, `pe-sm-3`, `text-break` in `DescriptionList.tsx` and `description_list.html`) | `ContentFitChecks` (`ContentFit{Modern,ModernDark,Tabler,TablerDark,Stock}IT`, fixture profile `contentFitFixture`, negative controls per probe); the same class guards the stacked-record column and the last-tile rule | first occurrence |
 | A server-driven child list keeps each child's identity across a re-render in which siblings are added or removed | NodeStudioPoC plan-421 S1 (`Row.tsx` matched cells by position; removing the navigation cell remounted the table, scrollTop 1500 -> 0) | plan-422: opt-in `GridContainer.Cell.withIdentity` (React key in `Row.tsx` + Location segment `cell-<identity>`), `Row.test.tsx`, `CellIdentityEventSeamEndToEndTest` (react4j-core), `CellIdentityBrowserIT` (react4j-ui-test); other child lists (grid rows, Stack, Section/Page content, Composite) still match by position | first occurrence; fixed for grid cells (opt-in); class-level fix proposed, unscheduled |
+
+## Page id on every UI request (plan-409)
+
+Every browser page (one document load in one tab) has ONE id, and every UI request of that page carries it as `X-React4J-View: <id>`, so the server
+(`PageAttachment`, "Volatile UI state per page attachment" in `react4j-core/CLAUDE.md`) can tell two pages apart and tell a reload (a new id) from a
+reconnect (the same id).
+
+- **Where it lives:** `src/attachment/PageId.ts`, a leaf module (it imports nothing). `PageId.get()` mints on first need (`crypto.randomUUID`, or 128 bits of
+  `crypto.getRandomValues` outside a secure context, both matching the server's `[A-Za-z0-9_-]{1,128}`) and keeps it in MODULE MEMORY: the same value for the
+  life of the JS context, a new one after a reload. Never `sessionStorage` or `localStorage` (a duplicated tab copies sessionStorage and a reload keeps it).
+  With no usable `crypto` there is no id: `get()` answers null, **no header is sent at all** and nothing throws, which is the request the client always sent.
+- **Which requests carry it:** all six of `Backend`: `getUI` (the mount fetch), `getUISubNode` (push and interval re-fetches),
+  `sendEvent`, `fetchData`, `uploadFile`, `uploadFileRaw`. `Backend.pageRequestConfig()` builds the config for the first four; the uploads merge the header into
+  their own headers (`Content-Type`, `X-Upload-Id`, `X-Filename`). Without an id the requests keep their old shape (no config argument).
+- **The push stream uses the same id:** `PushClient.activate()` takes `PageId.get()` and opens `ui/push?view=<id>`, so the server's `ServerPush.currentView()` still
+  resolves the page's stream and the id survives every reconnect (native and the 5 s re-open). `PushViewHeader` is gone. **This supersedes plan-363's
+  "a page without a push node sends no header":** such a page now sends the header on every request.
+- **Tests set a fixed id** with `PageId.configureForTests({ generator: () => "page-test-1" })` (and `PageId.resetForTests()`); `PushClient.configureForTests({ viewIdGenerator })`
+  still works and forwards to it, and `PushClient.resetForTests()` resets `PageId` too. jsdom has no `crypto`, so a jest that does not configure a generator
+  sends no page header. Pinned by `attachment/PageId.test.ts`, `backend/Backend.pageId.test.ts` (each function's real request config, merged with the
+  upload headers, and the no-crypto case) and `push/ServerPush.test.tsx` (stream url equals the header, kept across the re-open, a page with no push node).
+- **The header is added per call in `Backend`, not by an axios interceptor:** the jest tests mock axios by factory (`{get, post}`, no interceptors), where an
+  interceptor would be invisible.

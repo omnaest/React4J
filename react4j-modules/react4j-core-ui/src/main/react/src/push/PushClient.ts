@@ -1,12 +1,13 @@
 import { BackendUri } from "../backend/Backend";
-import { PushViewHeader } from "./PushViewHeader";
+import { PageId, PageIdGenerator, randomPageIdGenerator } from "../attachment/PageId";
 
 /**
  * The page's server push client (plan-363 S2; the server half is "Server push" in react4j-core/CLAUDE.md).
  *
  * One per page, and dormant until the first push component (StreamingText, PushRerenderingContainer) mounts and calls
- * activate(): only then is a view id minted and ONE stream `GET ui/push?view=<id>` opened. A page without a push node
- * therefore opens no stream and sends no view header (plan-363 C4).
+ * activate(): only then is ONE stream `GET ui/push?view=<id>` opened, with the page's id (PageId, plan-409: the view id is the id
+ * of the page, which every UI request carries as `X-React4J-View` whether or not a push node exists). A page without a push node
+ * therefore opens no stream.
  *
  * Frames are dispatched by kind and by a page-local name chosen by the app:
  * - `appendText` / `setText` change the page-local text of that name, which lives HERE, not in a component, so it survives
@@ -40,7 +41,7 @@ export interface PushStream {
 export type PushStreamFactory = (url: string, listener: PushStreamListener) => PushStream | null;
 
 /** Mints an unguessable view id matching [A-Za-z0-9_-]{1,128}, or answers null when no secure random source exists. */
-export type ViewIdGenerator = () => string | null;
+export type ViewIdGenerator = PageIdGenerator;
 
 export type TextListener = () => void;
 
@@ -96,26 +97,11 @@ export const eventSourceStreamFactory: PushStreamFactory = (url: string, listene
     };
 };
 
-/**
- * crypto.randomUUID (122 random bits) where available; it exists only in a secure context, so on plain http to a host other
- * than localhost fall back to 128 bits from crypto.getRandomValues, which every browser offers in any context.
- */
-export const randomViewIdGenerator: ViewIdGenerator = () => {
-    const cryptoApi: Crypto | undefined = typeof crypto !== "undefined" ? crypto : undefined;
-    if (cryptoApi && typeof cryptoApi.randomUUID === "function") {
-        return cryptoApi.randomUUID();
-    }
-    if (cryptoApi && typeof cryptoApi.getRandomValues === "function") {
-        const bytes = new Uint8Array(16);
-        cryptoApi.getRandomValues(bytes);
-        return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-    }
-    return null;
-};
+/** The page id source (plan-409: the push view id IS the page id, so the source lives in PageId); kept under its old name for the tests. */
+export const randomViewIdGenerator: ViewIdGenerator = randomPageIdGenerator;
 
 export class PushClient {
     private static streamFactory: PushStreamFactory = eventSourceStreamFactory;
-    private static viewIdGenerator: ViewIdGenerator = randomViewIdGenerator;
 
     private static activationAttempted = false;
     private static viewId: string | null = null;
@@ -137,7 +123,7 @@ export class PushClient {
             return;
         }
         PushClient.activationAttempted = true;
-        const viewId = PushClient.viewIdGenerator();
+        const viewId = PageId.get();
         if (!viewId) {
             console.warn("React4J server push: no secure random source to mint a view id, so this page receives no pushes");
             return;
@@ -182,7 +168,7 @@ export class PushClient {
             PushClient.streamFactory = configuration.streamFactory;
         }
         if (configuration.viewIdGenerator) {
-            PushClient.viewIdGenerator = configuration.viewIdGenerator;
+            PageId.configureForTests({ generator: configuration.viewIdGenerator });
         }
     }
 
@@ -193,7 +179,6 @@ export class PushClient {
             clearTimeout(PushClient.reconnectTimer);
         }
         PushClient.streamFactory = eventSourceStreamFactory;
-        PushClient.viewIdGenerator = randomViewIdGenerator;
         PushClient.activationAttempted = false;
         PushClient.viewId = null;
         PushClient.stream = null;
@@ -205,7 +190,7 @@ export class PushClient {
         PushClient.textListeners = new Map<string, Set<TextListener>>();
         PushClient.containers = new Map<number, RegisteredContainer>();
         PushClient.nextContainerKey = 1;
-        PushViewHeader.setViewId(null);
+        PageId.resetForTests();
     }
 
     private static openStream(): void {
@@ -218,9 +203,6 @@ export class PushClient {
             onPushFrame: (data: string) => isCurrent() && PushClient.handlePushFrame(data),
             onClosed: () => isCurrent() && PushClient.handleClosed()
         });
-        if (PushClient.stream && !PushViewHeader.getViewId()) {
-            PushViewHeader.setViewId(viewId);
-        }
     }
 
     private static handleOpenFrame(): void {

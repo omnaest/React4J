@@ -42,7 +42,7 @@ package org.omnaest.react4j.domain.provider;
  *
  * <b>Volatile or navigational?</b> Ask what the user expects after a reload. State that is only a <i>mode of this view</i> (a dialog, a menu, a
  * banner) is volatile. State that is <i>where the user is</i> (the selected item, the open view) is navigational: keep it in the application as
- * before, or in the URL ({@link RequestLocation}, {@link Navigator}); this API does not touch it. <b>Draft input that carries real work</b> (a
+ * before, or in the URL ({@code RequestLocation}, {@code Navigator}); this API does not touch it. <b>Draft input that carries real work</b> (a
  * half-written text, a filled form) is neither: it is durable, kept by the application so that a reload or a second tab cannot lose it. Volatile
  * state may vanish at any time without harm: the framework keeps a bounded number of pages and forgets the least recently used one beyond that
  * ({@code react4j.attachment.max-pages}, default 1000).

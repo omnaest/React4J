@@ -20,12 +20,14 @@ import Axios from "axios";
 import App from "./App";
 import { BackendUri } from "./backend/Backend";
 import { InFlightTracker } from "./backend/InFlightTracker";
+import { PageId } from "./attachment/PageId";
 
 const mockedGet = Axios.get as jest.MockedFunction<typeof Axios.get>;
 
 beforeEach(() => {
     // CRA sets resetMocks:true, so the stub must be re-armed per test (cra-jest-resetmocks-wipes-mock-factory-implementations).
     InFlightTracker.resetForTests();
+    PageId.configureForTests({ generator: () => "page-test-1" });
 });
 
 test("on mount App fetches the UI from the backend and renders the returned root node inside its root element", async () => {
@@ -44,5 +46,6 @@ test("on mount App fetches the UI from the backend and renders the returned root
 
     // The UI was requested once, from the UI endpoint.
     expect(mockedGet).toHaveBeenCalledTimes(1);
-    expect(mockedGet).toHaveBeenCalledWith(BackendUri.URI_UI);
+    // plan-409: before it this was `toHaveBeenCalledWith(BackendUri.URI_UI)`, the request with no config; the mount fetch now carries the page id.
+    expect(mockedGet).toHaveBeenCalledWith(BackendUri.URI_UI, { headers: { "X-React4J-View": "page-test-1" } });
 });

@@ -113,17 +113,23 @@ function subNodePostTargets(): string[] {
     return mockedPost.mock.calls.filter((call) => call[0] === "ui").map((call) => (call[1] as any).target.join("."));
 }
 
-describe("AE0(c): a page without a push node is exactly as before", () => {
-    test("rendering a tree with no push node never invokes the stream factory, and sendEvent sends no request config", async () => {
+describe("AE0(c): a page without a push node opens no stream, but its requests carry the page id (plan-409 AC15, supersedes plan-363 C4)", () => {
+    test("rendering a tree with no push node never invokes the stream factory, and sendEvent, getUISubNode and getUI carry the page id header", async () => {
         renderPage(composite(["page"], [textNode(["page", "t"], "plain text")]));
 
         await Backend.sendEvent(["page", "button"], "ctx1");
+        await Backend.getUISubNode(["page", "t"]);
+        Backend.getUI();
 
         expect(streamFactory).not.toHaveBeenCalled();
+        const pageHeader = { headers: { "X-React4J-View": VIEW_ID } };
         const call = eventPostCalls()[0];
         expect(call).toBeDefined();
-        // the request as it always was: url and body only, so no X-React4J-View header can be on it
-        expect(call.length).toBe(2);
+        // before plan-409 this was `call.length` 2: url and body only, no header on a page without a push node
+        expect(call.length).toBe(3);
+        expect(call[2]).toEqual(pageHeader);
+        expect(mockedPost.mock.calls.filter((c) => c[0] === "ui")[0][2]).toEqual(pageHeader);
+        expect((Axios.get as jest.Mock).mock.calls[0]).toEqual(["ui", pageHeader]);
     });
 });
 
@@ -143,6 +149,27 @@ describe("with a push node mounted", () => {
         expect(streams[0].url).toBe("ui/push?view=" + VIEW_ID);
         const config = eventPostCalls()[0][2] as any;
         expect(config.headers["X-React4J-View"]).toBe(VIEW_ID);
+    });
+
+    test("AC15: the view in the stream url equals the page id every request carries, and the same stream url is re-opened after the transport gave up", async () => {
+        jest.useFakeTimers();
+        renderPage(composite(["page"], [streamingText("reply", "")]));
+
+        act(() => streams[0].listener.onClosed());
+        act(() => {
+            jest.advanceTimersByTime(PUSH_RECONNECT_DELAY_MS);
+        });
+        await Backend.sendEvent(["page", "button"], "ctx1");
+        await Backend.getUISubNode(["page", "transcript"]);
+        Backend.getUI();
+
+        expect(streams.length).toBe(2);
+        expect(streams[0].url).toBe("ui/push?view=" + VIEW_ID);
+        expect(streams[1].url).toBe(streams[0].url);
+        const pageHeader = { headers: { "X-React4J-View": VIEW_ID } };
+        expect(eventPostCalls()[0][2]).toEqual(pageHeader);
+        expect(mockedPost.mock.calls.filter((call) => call[0] === "ui")[0][2]).toEqual(pageHeader);
+        expect((Axios.get as jest.Mock).mock.calls[0][1]).toEqual(pageHeader);
     });
 });
 

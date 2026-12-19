@@ -3,7 +3,6 @@ package org.omnaest.react4j.browser;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -280,8 +279,12 @@ public class ServerPushBrowserIT
                        .ifPresent(view -> view.appendText("reply", "[mark " + clicks.incrementAndGet() + "]"));
     }
 
+    /**
+     * plan-409 supersedes plan-363's "a page without a push node sends no header": the header is now the page id of every UI request, whether or not a
+     * push node mounts. Such a page still opens no stream, and its mount {@code GET ui} and its event carry one and the same id.
+     */
     @Test
-    public void aPageWithoutAPushNodeOpensNoStreamAndSendsNoViewHeader()
+    public void aPageWithoutAPushNodeOpensNoStreamAndSendsItsPageIdOnEveryUIRequest()
     {
         this.reactUIService.createDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newComposite()
                                                                                                    .addNewComponent(childFactory -> childFactory.newText()
@@ -293,12 +296,19 @@ public class ServerPushBrowserIT
                                                                                                                                                 }))));
         Page page = this.context.newPage();
         List<Request> pushStreamRequests = recordPushStreamRequests(page);
+        List<Request> uiRequests = new CopyOnWriteArrayList<>();
         List<Request> eventRequests = new CopyOnWriteArrayList<>();
         page.onRequest(request ->
         {
             if (request.url()
+                       .endsWith("/ui"))
+            {
+                uiRequests.add(request);
+            }
+            if (request.url()
                        .endsWith("/ui/event"))
             {
+                uiRequests.add(request);
                 eventRequests.add(request);
             }
         });
@@ -315,10 +325,16 @@ public class ServerPushBrowserIT
 
         assertEquals(List.of(), pushStreamRequests, "a page without a push node must never request the push stream");
         assertEquals(1, eventRequests.size());
-        assertNull(eventRequests.get(0)
-                                .headers()
-                                .get("x-react4j-view"),
-                   "a page without a push node must send its events without the view header");
+        List<String> viewHeaders = uiRequests.stream()
+                                             .map(request -> request.headerValue("x-react4j-view"))
+                                             .toList();
+        assertTrue(uiRequests.size() >= 2, "the mount GET ui and the event were recorded: " + viewHeaders);
+        assertFalse(viewHeaders.contains(null), "every UI request of a page without a push node carries the page id, the mount GET ui included: " + viewHeaders);
+        assertEquals(1, viewHeaders.stream()
+                                   .distinct()
+                                   .count(),
+                     "every UI request of one page load carries the same page id: " + viewHeaders);
+        assertTrue(Pattern.matches("[A-Za-z0-9_-]{1,128}", viewHeaders.get(0)), "the page id has the view id grammar: " + viewHeaders.get(0));
     }
 
     /**
