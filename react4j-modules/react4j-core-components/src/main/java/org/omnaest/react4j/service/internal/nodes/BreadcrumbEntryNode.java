@@ -19,6 +19,7 @@ import org.omnaest.react4j.domain.i18n.I18nTextValue;
 import org.omnaest.react4j.domain.raw.Handler;
 import org.omnaest.react4j.domain.raw.Node;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
@@ -43,6 +44,42 @@ public class BreadcrumbEntryNode extends AbstractNode implements Node
 
     @JsonProperty
     private Handler       onClick;
+
+    /**
+     * The accessible name of the entry's anchor (plan-422 S3); ABSENT when the entry has none. Written on the anchor only: an active entry renders no anchor.
+     */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private I18nTextValue ariaLabel;
+
+    /**
+     * The tooltip of the entry's anchor, rendered as its {@code title} attribute (plan-422 S3); ABSENT when the entry has none. Written on the anchor only.
+     */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private I18nTextValue tooltip;
+
+    public I18nTextValue getAriaLabel()
+    {
+        return this.ariaLabel;
+    }
+
+    public BreadcrumbEntryNode setAriaLabel(I18nTextValue ariaLabel)
+    {
+        this.ariaLabel = ariaLabel;
+        return this;
+    }
+
+    public I18nTextValue getTooltip()
+    {
+        return this.tooltip;
+    }
+
+    public BreadcrumbEntryNode setTooltip(I18nTextValue tooltip)
+    {
+        this.tooltip = tooltip;
+        return this;
+    }
 
     @Override
     public String getType()

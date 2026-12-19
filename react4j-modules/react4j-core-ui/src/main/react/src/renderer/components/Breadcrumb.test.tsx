@@ -187,3 +187,79 @@ test("H5: an onClick-only entry (no link, no linkedId) is announced as a button 
     expect(control).toHaveAttribute("href", "#");
     expect(control).toHaveAttribute("tabindex", "0");
 });
+
+// AC3.2 (plan-422 S3): aria label and tooltip sit on the anchor of an entry only.
+test("an entry without aria label and tooltip renders exactly the markup it always did", () => {
+    const node = createNode([
+        { text: { DEFAULT: "Home" }, link: "/home", linkedId: undefined as unknown as string, active: false },
+        { text: { DEFAULT: "Current" }, link: undefined as unknown as string, linkedId: undefined as unknown as string, active: true }
+    ]);
+
+    const { container } = render(<Breadcrumb node={node} />);
+
+    expect(container.innerHTML).toBe(
+        '<nav aria-label="breadcrumb"><ol class="breadcrumb">' +
+        '<li class="breadcrumb-item"><a href="/home">Home</a></li>' +
+        '<li class="breadcrumb-item active" aria-current="page">Current</li></ol></nav>'
+    );
+});
+
+test("an entry's aria label names its link and its tooltip is the title of that anchor", () => {
+    const node = createNode([
+        {
+            text: { DEFAULT: "Customers" },
+            link: "/customers",
+            linkedId: undefined as unknown as string,
+            active: false,
+            ariaLabel: { DEFAULT: "Customers, back to the list" },
+            tooltip: { DEFAULT: "Show all customers" }
+        }
+    ]);
+
+    render(<Breadcrumb node={node} />);
+
+    const link = screen.getByRole("link", { name: "Customers, back to the list" });
+    expect(link.tagName).toBe("A");
+    expect(link).toHaveAttribute("title", "Show all customers");
+    expect(link).toHaveAttribute("href", "/customers");
+    expect(screen.getByText("Customers")).toBe(link);
+});
+
+test("aria label and tooltip also reach an anchor that has no href but a click handler", () => {
+    const node = createNode([
+        {
+            text: { DEFAULT: "Root" },
+            link: undefined as unknown as string,
+            linkedId: undefined as unknown as string,
+            active: false,
+            onClick: { type: "SERVER", target: ["root", "entry0"] } as never,
+            ariaLabel: { DEFAULT: "Root, up" },
+            tooltip: { DEFAULT: "Up" }
+        }
+    ]);
+
+    render(<Breadcrumb node={node} />);
+
+    const link = screen.getByLabelText("Root, up");
+    expect(link).toHaveAttribute("title", "Up");
+});
+
+test("an active entry carries neither aria label nor tooltip, as it has no anchor", () => {
+    const node = createNode([
+        {
+            text: { DEFAULT: "Current" },
+            link: undefined as unknown as string,
+            linkedId: undefined as unknown as string,
+            active: true,
+            ariaLabel: { DEFAULT: "Current, you are here" },
+            tooltip: { DEFAULT: "Here" }
+        }
+    ]);
+
+    const { container } = render(<Breadcrumb node={node} />);
+
+    expect(container.querySelector("a")).toBeNull();
+    expect(container.querySelector("[aria-label='Current, you are here']")).toBeNull();
+    expect(container.querySelector("[title]")).toBeNull();
+    expect(container.innerHTML).not.toContain("you are here");
+});

@@ -185,6 +185,49 @@ public interface GridContainer extends UIComponent<GridContainer>
         public Cell withHiddenFrom(Breakpoint breakpoint);
 
         /**
+         * Hides the cell at EVERY width, while its content stays mounted: the client adds Bootstrap's {@code d-none} and the content is not removed from the
+         * page, so the state it holds on the client (a typed value, a scroll position, an open panel) survives while the cell is not shown, and is still
+         * there when it is shown again. Removing the cell instead would throw that state away. A typical use is a stateful pane that only some screens show.
+         * <p>
+         * Precedence: {@code hidden} wins over {@link #withHiddenBelow(Breakpoint)}, which would otherwise show the cell from its breakpoint upwards (the
+         * client then does not add the {@code d-<bp>-block} class). {@link #withHiddenFrom(Breakpoint)} is redundant next to it: the node still carries it, the
+         * client does not add its {@code d-<bp>-none} class. So a cell is never shown by combining the options.
+         * <p>
+         * The cell is not reachable by keyboard or assistive technology while hidden. Interactive renderer only, like the other visibility options: the
+         * static HTML render writes no cell wrapper (see {@link #withColumnSpan(int)}), so there is nothing to hide, a structural difference and not a
+         * missing field.
+         *
+         * @param hidden
+         *            {@code true} to hide the cell at every width, {@code false} to show it as before (the default; the node then carries no {@code hidden} field)
+         * @return this
+         */
+        public Cell withHidden(boolean hidden);
+
+        /**
+         * Names the cell for the time of a re-render: the identity under which the cell is recognised again when the cells of its row are added, removed or
+         * reordered between two renders. Use it on every cell of a row whose cells change that way and whose cells hold state on the client (a table's scroll
+         * position, a typed value): without it the client matches the cells by their POSITION in the row, so removing a cell in front of a stateful
+         * sibling would let the sibling take over the removed cell's position and be rebuilt from scratch, losing its state.
+         * <p>
+         * An identified cell is recognised by its identity on both layers: the client uses it as the React key of the cell, and the server uses it for the
+         * cell's location (so that the targets of the content, which events carry, do not shift when a sibling is removed either). A cell without identity
+         * keeps the positional behaviour and the exact output it always had; it is opt-in.
+         * <p>
+         * The identity must match {@code [A-Za-z0-9_-]{1,64}} and must be unique within its row; the latter is checked when the grid is rendered. Do not
+         * reuse one identity for different content: the cell is then taken to be the same cell.
+         * <p>
+         * Interactive renderer only: the static HTML render writes no cell wrapper (see {@link #withColumnSpan(int)}) and has no re-render, a structural
+         * difference and not a missing field.
+         *
+         * @param identity
+         *            the identity, or {@code null} to remove it (the cell is then identified by its position again)
+         * @return this
+         * @throws IllegalArgumentException
+         *             naming this method, for a blank identity or one that does not match {@code [A-Za-z0-9_-]{1,64}}
+         */
+        public Cell withIdentity(String identity);
+
+        /**
          * Places the cell on the vertical axis of its row, for the cells of one row that are not equally high. The typical use is {@link VerticalAlignment#BASELINE}
          * on every cell of a row that holds controls of different heights (a badge next to a button, a label next to an input), so that their texts sit on one
          * line instead of one control hanging from the top. {@link VerticalAlignment#CENTER} centres a short cell against a tall one.

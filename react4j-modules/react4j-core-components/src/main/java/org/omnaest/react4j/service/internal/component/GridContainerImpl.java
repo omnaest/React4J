@@ -17,14 +17,17 @@ package org.omnaest.react4j.service.internal.component;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -163,6 +166,9 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
                                                                                                                                      .setHiddenBelow(cell.getHiddenBelowName())
                                                                                                                                      .setHiddenFrom(cell.getHiddenFromName())
                                                                                                                                      .setVerticalAlignment(cell.getVerticalAlignmentName())
+                                                                                                                                     .setIdentity(cell.getIdentity()
+                                                                                                                                                      .orElse(null))
+                                                                                                                                     .setHidden(cell.isHidden() ? Boolean.TRUE : null)
                                                                                                                                      .setContent(Optional.ofNullable(cell)
                                                                                                                                                          .map(CellImpl::getContent)
                                                                                                                                                          .map(component -> renderingProcessor.process(component,
@@ -175,9 +181,15 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
 
             private Location createCellLocation(Location location, BiElement<RowImpl, Integer> rowAndIndex, BiElement<CellImpl, Integer> cellAndIndex)
             {
+                rowAndIndex.getFirst()
+                           .requireUniqueIdentities();
+                String cellSegment = cellAndIndex.getFirst()
+                                                 .getIdentity()
+                                                 .map(identity -> "cell-" + identity)
+                                                 .orElseGet(() -> "cell" + cellAndIndex.getSecond());
                 return Optional.ofNullable(location)
                                .map(iLocation -> iLocation.and("row" + rowAndIndex.getSecond())
-                                                          .and("cell" + cellAndIndex.getSecond()))
+                                                          .and(cellSegment))
                                .orElse(null);
             }
 
@@ -283,6 +295,25 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
             return this.cells;
         }
 
+        /**
+         * @throws IllegalStateException
+         *             naming {@code GridContainer.Cell.withIdentity}, when two cells of this row carry the same identity
+         */
+        public void requireUniqueIdentities()
+        {
+            Set<String> identities = new HashSet<>();
+            this.cells.stream()
+                      .map(CellImpl::getIdentity)
+                      .flatMap(Optional::stream)
+                      .filter(identity -> !identities.add(identity))
+                      .findFirst()
+                      .ifPresent(duplicate ->
+                      {
+                          throw new IllegalStateException("GridContainer.Cell.withIdentity: the identity '" + duplicate
+                                                          + "' is used by more than one cell of the same row, an identity must be unique within its row");
+                      });
+        }
+
         @Override
         public Row withContent(UIComponent<?> component)
         {
@@ -330,16 +361,20 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
 
     private static class CellImpl extends AbstractUIContentHolder<Cell> implements Cell
     {
-        private static final int         MIN_SPAN = 1;
-        private static final int         MAX_SPAN = 12;
+        private static final int         MIN_SPAN         = 1;
+        private static final int         MAX_SPAN         = 12;
 
-        private UIComponentProvider<?>   content  = UIComponentProvider.empty();
+        private UIComponentProvider<?>   content          = UIComponentProvider.empty();
         private UIComponent<?>           layoutWrapper;
         private Integer                  columnSpan;
-        private Map<Breakpoint, Integer> spans    = new EnumMap<>(Breakpoint.class);
+        private Map<Breakpoint, Integer> spans            = new EnumMap<>(Breakpoint.class);
         private Breakpoint               hiddenBelow;
         private Breakpoint               hiddenFrom;
         private VerticalAlignment        verticalAlignment;
+        private boolean                  hidden;
+        private String                   identity;
+
+        private static final Pattern     IDENTITY_PATTERN = Pattern.compile("[A-Za-z0-9_-]{1,64}");
 
         public CellImpl(UIComponentFactory uiComponentFactory)
         {
@@ -418,6 +453,36 @@ public class GridContainerImpl extends AbstractUIComponentWithSubComponents<Grid
         public String getHiddenFromName()
         {
             return this.hiddenFrom == null ? null : this.hiddenFrom.name();
+        }
+
+        @Override
+        public Cell withHidden(boolean hidden)
+        {
+            this.hidden = hidden;
+            return this;
+        }
+
+        public boolean isHidden()
+        {
+            return this.hidden;
+        }
+
+        @Override
+        public Cell withIdentity(String identity)
+        {
+            if (identity != null && !IDENTITY_PATTERN.matcher(identity)
+                                                     .matches())
+            {
+                throw new IllegalArgumentException("GridContainer.Cell.withIdentity: the identity must match [A-Za-z0-9_-]{1,64} (not blank) but was '" + identity
+                                                   + "'");
+            }
+            this.identity = identity;
+            return this;
+        }
+
+        public Optional<String> getIdentity()
+        {
+            return Optional.ofNullable(this.identity);
         }
 
         @Override

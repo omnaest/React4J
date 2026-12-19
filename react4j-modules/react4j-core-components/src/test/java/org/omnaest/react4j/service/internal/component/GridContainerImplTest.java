@@ -400,4 +400,175 @@ public class GridContainerImplTest
                                 .size());
         assertEquals("my-grid", gridNode.getLocator());
     }
+
+    // ---- plan-422 S1 / S2: cell identity and hidden ------------------------------------------------------------------------------------------------
+
+    private static final com.fasterxml.jackson.databind.json.JsonMapper JSON = com.fasterxml.jackson.databind.json.JsonMapper.builder()
+                                                                                                                             .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
+                                                                                                                             .build();
+
+    private GridContainerImpl identifiedGrid(String... identities)
+    {
+        GridContainerImpl grid = new GridContainerImpl(this.newContext());
+        grid.addRow(row ->
+        {
+            for (String identity : identities)
+            {
+                row.addCell(cell -> cell.withIdentity(identity)
+                                        .withContent(mock(UIComponent.class)));
+            }
+        });
+        return grid;
+    }
+
+    private List<List<String>> renderedCellLocations(GridContainerImpl grid)
+    {
+        RenderingProcessor processor = mock(RenderingProcessor.class);
+        grid.asRenderer()
+            .render(processor, Location.of("root"), Optional.empty());
+        org.mockito.ArgumentCaptor<Location> captor = org.mockito.ArgumentCaptor.forClass(Location.class);
+        org.mockito.Mockito.verify(processor, org.mockito.Mockito.atLeast(0))
+                           .process(org.mockito.ArgumentMatchers.any(UIComponent.class), captor.capture());
+        return captor.getAllValues()
+                     .stream()
+                     .map(Location::get)
+                     .collect(java.util.stream.Collectors.toList());
+    }
+
+    private List<List<String>> subComponentLocations(GridContainerImpl grid)
+    {
+        return grid.asRenderer()
+                   .getSubComponents(Location.of("root"))
+                   .map(parentLocationAndComponent -> parentLocationAndComponent.getParentLocation()
+                                                                                .get())
+                   .collect(java.util.stream.Collectors.toList());
+    }
+
+    /** AC1.2: the identity is on the node, and a cell without one has no {@code identity} key in the JSON (the default JSON pin is unchanged). */
+    @Test
+    public void testIdentityIsOnTheNodeAndAbsentFromTheJsonWhenUnset()
+    {
+        assertEquals("nav-1", this.renderOneCell(c -> c.withIdentity("nav-1")).getIdentity());
+        assertEquals(null, this.renderOneCell(c -> c.withIdentity("nav-1")
+                                                    .withIdentity(null))
+                               .getIdentity());
+        com.fasterxml.jackson.databind.JsonNode unset = JSON.valueToTree(this.renderOneCell(c -> c.withColumnSpan(4)));
+        org.junit.jupiter.api.Assertions.assertFalse(unset.has("identity"), unset.toString());
+        com.fasterxml.jackson.databind.JsonNode unsetAgain = JSON.valueToTree(this.renderOneCell(c -> c.withIdentity("a")
+                                                                                                       .withIdentity(null)));
+        org.junit.jupiter.api.Assertions.assertFalse(unsetAgain.has("identity"), unsetAgain.toString());
+        assertEquals("nav-1", JSON.valueToTree(this.renderOneCell(c -> c.withIdentity("nav-1")))
+                                  .get("identity")
+                                  .asText());
+    }
+
+    /** AC1.2: an identified cell's Location segment is derived from the identity in render AND getSubComponents; an unidentified cell keeps {@code cell<M>}. */
+    @Test
+    public void testAnIdentifiedCellsLocationSegmentIsDerivedFromItsIdentityInRenderAndInGetSubComponents()
+    {
+        GridContainerImpl grid = new GridContainerImpl(this.newContext());
+        grid.addRow(row -> row.addCell(cell -> cell.withIdentity("a")
+                                                   .withContent(mock(UIComponent.class)))
+                              .addCell(cell -> cell.withContent(mock(UIComponent.class)))
+                              .addCell(cell -> cell.withIdentity("c_3-X")
+                                                   .withContent(mock(UIComponent.class))));
+        List<List<String>> expected = List.of(List.of("root", "row0", "cell-a"), List.of("root", "row0", "cell1"), List.of("root", "row0", "cell-c_3-X"));
+
+        assertEquals(expected, this.renderedCellLocations(grid));
+        assertEquals(expected, this.subComponentLocations(grid));
+    }
+
+    /** AC1.2, the point of O2: removing the first cell leaves the kept cell's Location (and so its Targets) where it was; positionally it would shift. */
+    @Test
+    public void testTheKeptCellsLocationDoesNotShiftWhenASiblingInFrontOfItIsRemoved()
+    {
+        List<String> before = this.renderedCellLocations(this.identifiedGrid("first", "second"))
+                                  .get(1);
+        List<String> after = this.renderedCellLocations(this.identifiedGrid("second"))
+                                 .get(0);
+        assertEquals(List.of("root", "row0", "cell-second"), before);
+        assertEquals(before, after);
+        assertEquals(this.subComponentLocations(this.identifiedGrid("first", "second"))
+                         .get(1),
+                     this.subComponentLocations(this.identifiedGrid("second"))
+                         .get(0));
+    }
+
+    @Test
+    public void testAnInvalidIdentityThrowsNamingTheMethod()
+    {
+        GridContainerImpl grid = new GridContainerImpl(this.newContext());
+        grid.addRow(row -> row.addCell(cell ->
+        {
+            for (String invalid : new String[] {"", "   ", "a b", "a/b", "a.b", "ä", "a".repeat(65)})
+            {
+                IllegalArgumentException e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> cell.withIdentity(invalid),
+                                                                                           "'" + invalid + "'");
+                assertTrue(e.getMessage()
+                            .contains("GridContainer.Cell.withIdentity"),
+                           e.getMessage());
+            }
+            cell.withIdentity("a".repeat(64));
+            cell.withIdentity("Z_9-a");
+        }));
+    }
+
+    @Test
+    public void testTwoCellsWithTheSameIdentityInOneRowThrowAtRenderNamingTheMethodButNotAcrossRows()
+    {
+        GridContainerImpl duplicate = this.identifiedGrid("x", "y", "x");
+        IllegalStateException e = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                                                                                () -> duplicate.asRenderer()
+                                                                                               .render(mock(RenderingProcessor.class), Location.of("root"),
+                                                                                                       Optional.empty()));
+        assertTrue(e.getMessage()
+                    .contains("withIdentity"),
+                   e.getMessage());
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> duplicate.asRenderer()
+                                                                                                  .getSubComponents(Location.of("root"))
+                                                                                                  .count());
+
+        GridContainerImpl twoRows = new GridContainerImpl(this.newContext());
+        twoRows.addRow(row -> row.addCell(cell -> cell.withIdentity("x")
+                                                      .withContent(mock(UIComponent.class))));
+        twoRows.addRow(row -> row.addCell(cell -> cell.withIdentity("x")
+                                                      .withContent(mock(UIComponent.class))));
+        assertEquals(List.of(List.of("root", "row0", "cell-x"), List.of("root", "row1", "cell-x")), this.renderedCellLocations(twoRows));
+    }
+
+    @Test
+    public void testIdentityAndHiddenSurviveTemplating()
+    {
+        GridContainerImpl grid = new GridContainerImpl(this.newContext());
+        grid.addRow(row -> row.addCell(cell -> cell.withIdentity("keep")
+                                                   .withHidden(true)
+                                                   .withContent(mock(UIComponent.class))));
+        GridContainerImpl templated = (GridContainerImpl) grid.asTemplateProvider()
+                                                              .get();
+
+        CellNode cell = ((GridContainerNode) templated.asRenderer()
+                                                      .render(mock(RenderingProcessor.class), Location.of("root"), Optional.empty())).getRows()
+                                                                                                                                     .get(0)
+                                                                                                                                     .getCells()
+                                                                                                                                     .get(0);
+        assertEquals("keep", cell.getIdentity());
+        assertEquals(Boolean.TRUE, cell.getHidden());
+        assertEquals(List.of(List.of("root", "row0", "cell-keep")), this.subComponentLocations(templated));
+    }
+
+    /** AC2.2: hidden is absent unless true, false unsets, the JSON carries it only for true. */
+    @Test
+    public void testHiddenIsAbsentUnlessTrueAndFalseUnsetsIt()
+    {
+        assertEquals(null, this.renderOneCell(c -> c.withColumnSpan(4)).getHidden());
+        assertEquals(Boolean.TRUE, this.renderOneCell(c -> c.withHidden(true)).getHidden());
+        assertEquals(null, this.renderOneCell(c -> c.withHidden(true)
+                                                    .withHidden(false))
+                               .getHidden());
+        org.junit.jupiter.api.Assertions.assertFalse(JSON.valueToTree(this.renderOneCell(c -> c.withHidden(false)))
+                                                         .has("hidden"));
+        assertEquals(true, JSON.valueToTree(this.renderOneCell(c -> c.withHidden(true)))
+                               .get("hidden")
+                               .asBoolean());
+    }
 }

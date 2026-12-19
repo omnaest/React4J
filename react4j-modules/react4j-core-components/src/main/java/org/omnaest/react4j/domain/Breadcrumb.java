@@ -74,6 +74,35 @@ public interface Breadcrumb extends UIComponent<Breadcrumb>
         public BreadcrumbEntry withActiveState(boolean active);
 
         /**
+         * The accessible name of the entry's link ({@code aria-label} of its anchor), for an entry whose visible text alone does not say where it leads (a
+         * truncated name, an icon, "..."). Translated like the entry's text.
+         * <p>
+         * <b>Accessibility:</b> the label should CONTAIN the visible text of the entry (WCAG 2.5.3, label in name): a speech-control user says the words they see.
+         * Write "Customers, back to the list", not a text that omits "Customers".
+         * <p>
+         * <b>Written on the anchor only, on both renderers</b> (the interactive client and the static HTML render). An {@link #withActiveState(boolean) active}
+         * entry renders no anchor, so it carries neither this label nor the {@link #withTooltip(String) tooltip}: its name is its text, and the current page
+         * is announced through {@code aria-current}.
+         *
+         * @param ariaLabel
+         *            the label, or {@code null} to remove it (the anchor is then named by its text, as before)
+         * @return this
+         */
+        public BreadcrumbEntry withAriaLabel(String ariaLabel);
+
+        /**
+         * A tooltip for the entry's link, rendered as the {@code title} attribute of its anchor (shown by the browser on hover). Translated like the entry's
+         * text. A tooltip is a hover aid and not an accessible name: use {@link #withAriaLabel(String)} for that.
+         * <p>
+         * Written on the anchor only, on both renderers; an {@link #withActiveState(boolean) active} entry renders no anchor and carries no tooltip.
+         *
+         * @param tooltip
+         *            the tooltip, or {@code null} to remove it
+         * @return this
+         */
+        public BreadcrumbEntry withTooltip(String tooltip);
+
+        /**
          * Registers a server-side click handler for this entry, invoked on a {@code POST /ui/event} round
          * trip when the entry's rendered anchor is clicked - mirroring
          * {@link Pagination.PaginationItem#onClick(EventHandler)} exactly.

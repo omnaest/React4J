@@ -103,6 +103,44 @@ public class GridContainerNode extends AbstractNode
         @JsonInclude(JsonInclude.Include.NON_NULL)
         private String               verticalAlignment;
 
+        /**
+         * The cell's identity across re-renders (plan-422 S1); ABSENT when the cell has none and is identified by its position. The client uses it as the
+         * React key of the cell. STRUCTURAL for the static render, which writes no cell wrapper.
+         */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private String               identity;
+
+        /**
+         * {@code true} when the cell is hidden at every width (plan-422 S2); ABSENT otherwise (written only for {@code true}). STRUCTURAL for the static
+         * render, which writes no cell wrapper.
+         */
+        @JsonProperty
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private Boolean              hidden;
+
+        public String getIdentity()
+        {
+            return this.identity;
+        }
+
+        public CellNode setIdentity(String identity)
+        {
+            this.identity = identity;
+            return this;
+        }
+
+        public Boolean getHidden()
+        {
+            return this.hidden;
+        }
+
+        public CellNode setHidden(Boolean hidden)
+        {
+            this.hidden = hidden;
+            return this;
+        }
+
         public String getVerticalAlignment()
         {
             return this.verticalAlignment;

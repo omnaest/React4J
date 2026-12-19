@@ -182,4 +182,47 @@ public class BreadcrumbStaticRenderTest
         assertTrue(html.contains("<nav aria-label=\"breadcrumb\" id=\"ancestor-trail\">"),
                    () -> "expected the withLinkLocator value rendered as the <nav>'s id attribute, in: " + html);
     }
+
+    /** plan-422 S3, AC3.1: an entry without aria label and tooltip renders byte-for-byte as before (pinned from HEAD cda5f59 before the change). */
+    @Test
+    public void testAnEntryWithoutAriaLabelAndTooltipRendersByteIdentically() throws Exception
+    {
+        ReactUIServiceImpl uiService = this.newUiService();
+
+        uiService.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newBreadcrumb()
+                                                                                              .addEntry(entry -> entry.withText("Home")
+                                                                                                                      .withLink("/home"))
+                                                                                              .addEntry(entry -> entry.withText("Current")
+                                                                                                                      .withActiveState(true))));
+
+        String html = uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML);
+
+        assertTrue(html.contains("<nav aria-label=\"breadcrumb\"><ol class=\"breadcrumb\"><li class=\"breadcrumb-item\"><a href=\"/home\">Home</a></li>"
+                                 + "<li class=\"breadcrumb-item active\">Current</li></ol></nav>"),
+                   () -> "unset output changed: " + html);
+    }
+
+    /** plan-422 S3, AC3.1: aria label and tooltip are written on the anchor (escaped); an active entry has no anchor and carries neither. */
+    @Test
+    public void testAriaLabelAndTooltipAreWrittenOnTheAnchorEscapedAndNotOnTheActiveEntry() throws Exception
+    {
+        ReactUIServiceImpl uiService = this.newUiService();
+
+        uiService.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newBreadcrumb()
+                                                                                              .addEntry(entry -> entry.withText("Home")
+                                                                                                                      .withLink("/home")
+                                                                                                                      .withAriaLabel("Home \"start\" <b>&")
+                                                                                                                      .withTooltip("Go \"home\""))
+                                                                                              .addEntry(entry -> entry.withText("Current")
+                                                                                                                      .withActiveState(true)
+                                                                                                                      .withAriaLabel("Ignored")
+                                                                                                                      .withTooltip("Ignored too"))));
+
+        String html = uiService.renderDefaultNodeHierarchyAsStatic(NodeRenderType.HTML);
+
+        assertTrue(html.contains("<a href=\"/home\" aria-label=\"Home &quot;start&quot; &lt;b&gt;&amp;\" title=\"Go &quot;home&quot;\">Home</a>"),
+                   () -> "expected the escaped attributes on the anchor in: " + html);
+        assertTrue(html.contains("<li class=\"breadcrumb-item active\">Current</li>"), () -> "the active entry must carry neither attribute in: " + html);
+        assertFalse(html.contains("Ignored"), () -> "the active entry's label and tooltip must not be written in: " + html);
+    }
 }

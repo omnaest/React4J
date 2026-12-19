@@ -99,7 +99,7 @@ final class RendererFieldParityClassification
         // BOTH: one case each in RendererFieldParityCases. Breadcrumb (container and entry), NavigationBar (entry) and every property of Card, then the
         // plan-320 S13 fields outside them.
         both(declared, "BreadcrumbNode#locator", "BreadcrumbEntryNode#text", "BreadcrumbEntryNode#link", "BreadcrumbEntryNode#linkedId",
-             "BreadcrumbEntryNode#active");
+             "BreadcrumbEntryNode#active", "BreadcrumbEntryNode#ariaLabel", "BreadcrumbEntryNode#tooltip");
         both(declared, "NavigationBarNode.Entry#text", "NavigationBarNode.Entry#link", "NavigationBarNode.Entry#linkedId", "NavigationBarNode.Entry#active",
              "NavigationBarNode.Entry#disabled", "NavigationBarNode.Entry#dropdownEntries");
         both(declared, "CardNode#featuredTitle", "CardNode#title", "CardNode#subTitle", "CardNode#locator", "CardNode#header", "CardNode#content",
@@ -128,6 +128,14 @@ final class RendererFieldParityClassification
                              + "a cell is no breakpoint span, so honouring them would add wrappers around every cell of every grid. Pinned by "
                              + "GridContainerStaticRenderTest#testBreakpointSpansAndHiddenBelowDoNotChangeTheStaticOutput and GridContainerStaticRenderTest#testHiddenFromDoesNotChangeTheStaticOutput",
                    "GridContainerNode.CellNode#spans", "GridContainerNode.CellNode#hiddenBelow", "GridContainerNode.CellNode#hiddenFrom");
+        structural(declared, "documented structural difference of the static render, not a missing field (plan-422 S1): GridContainer.Cell#withIdentity javadoc. The identity is the "
+                             + "React key of the cell's column wrapper (and the server's Location segment, which no static output carries); the static render writes no wrapper and "
+                             + "has no re-render, so nothing can be keyed. Pinned by GridContainerStaticRenderTest#testIdentityAndHiddenDoNotChangeTheStaticOutput",
+                   "GridContainerNode.CellNode#identity");
+        structural(declared, "documented structural difference of the static render, not a missing field (plan-422 S2): GridContainer.Cell#withHidden javadoc. It is the d-none "
+                             + "class of the cell's column wrapper, which the static render never writes, and a cell is not hidden by default, so honouring it would add wrappers around "
+                             + "every cell of every grid. Pinned by GridContainerStaticRenderTest#testIdentityAndHiddenDoNotChangeTheStaticOutput",
+                   "GridContainerNode.CellNode#hidden");
         structural(declared, "documented structural difference of the static render, not a missing field (plan-410 L1): GridContainer.Cell#withVerticalAlignment javadoc. It is the "
                              + "align-self class of the cell's column wrapper, which the static render never writes, and a cell does not ask for one by default, so honouring it would "
                              + "add wrappers around every cell of every grid. Pinned by GridContainerStaticRenderTest#testVerticalAlignmentDoesNotChangeTheStaticOutput",

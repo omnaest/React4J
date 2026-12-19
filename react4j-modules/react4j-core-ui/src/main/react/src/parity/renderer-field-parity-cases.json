@@ -218,6 +218,124 @@
       }
     },
     {
+      "key" : "BreadcrumbEntryNode#ariaLabel",
+      "classification" : "BOTH",
+      "selector" : "a[aria-label=\"zqcrumbaria\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
+                    },
+                    "link" : "zqcrumblink",
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null,
+                    "ariaLabel" : {
+                      "DEFAULT" : "zqcrumbaria",
+                      "en-US" : "zqcrumbaria"
+                    }
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
+                    },
+                    "link" : "zqcrumblink",
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      }
+    },
+    {
       "key" : "BreadcrumbEntryNode#link",
       "classification" : "BOTH",
       "selector" : "a[href=\"zqcrumblink\"]",
@@ -530,6 +648,124 @@
                     "type" : "BREADCRUMB_ENTRY",
                     "text" : {
                       "DEFAULT" : ""
+                    },
+                    "link" : "zqcrumblink",
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      }
+    },
+    {
+      "key" : "BreadcrumbEntryNode#tooltip",
+      "classification" : "BOTH",
+      "selector" : "a[title=\"zqcrumbtip\"]",
+      "text" : null,
+      "with" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
+                    },
+                    "link" : "zqcrumblink",
+                    "linkedId" : null,
+                    "active" : false,
+                    "onClick" : null,
+                    "tooltip" : {
+                      "DEFAULT" : "zqcrumbtip",
+                      "en-US" : "zqcrumbtip"
+                    }
+                  }
+                ],
+                "locator" : null
+              }
+            ]
+          },
+          "labels" : {
+            "skipLink" : {
+              "DEFAULT" : "Skip to main content",
+              "en" : "Skip to main content"
+            },
+            "toggleNavigation" : {
+              "DEFAULT" : "Toggle navigation",
+              "en" : "Toggle navigation"
+            },
+            "busy" : {
+              "DEFAULT" : "Working",
+              "en" : "Working"
+            }
+          }
+        }
+      },
+      "without" : {
+        "root" : {
+          "target" : null,
+          "uiContextIds" : [ ],
+          "uiContextData" : null,
+          "type" : "HOMEPAGE",
+          "navigation" : null,
+          "body" : {
+            "target" : null,
+            "uiContextIds" : [ ],
+            "uiContextData" : null,
+            "type" : "COMPOSITE",
+            "elements" : [
+              {
+                "target" : null,
+                "uiContextIds" : [ ],
+                "uiContextData" : null,
+                "type" : "BREADCRUMB",
+                "entries" : [
+                  {
+                    "target" : null,
+                    "uiContextIds" : [ ],
+                    "uiContextData" : null,
+                    "type" : "BREADCRUMB_ENTRY",
+                    "text" : {
+                      "DEFAULT" : "zqentry",
+                      "en-US" : "zqentry"
                     },
                     "link" : "zqcrumblink",
                     "linkedId" : null,

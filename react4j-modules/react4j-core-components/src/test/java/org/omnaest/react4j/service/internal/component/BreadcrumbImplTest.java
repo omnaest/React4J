@@ -304,4 +304,83 @@ public class BreadcrumbImplTest
         assertTrue(((BreadcrumbEntryNode) node).isActive());
         assertNotNull(((BreadcrumbEntryNode) node).getOnClick());
     }
+
+    // ---- plan-422 S3: aria label and tooltip --------------------------------------------------------------------------------------------------------
+
+    private ComponentContext newTextResolvingContext()
+    {
+        ComponentContext context = mock(ComponentContext.class);
+        LocalizedTextResolverService resolver = mock(LocalizedTextResolverService.class);
+        when(resolver.apply(any(org.omnaest.react4j.domain.i18n.I18nText.class),
+                            any(Location.class))).thenAnswer(invocation -> new org.omnaest.react4j.domain.i18n.I18nTextValue(java.util.Map.of(LocalizedTextResolverService.DEFAULT_LOCALE_KEY,
+                                                                                                                                              ((org.omnaest.react4j.domain.i18n.I18nText) invocation.getArgument(0)).getDefaultText())));
+        when(context.getTextResolver()).thenReturn(resolver);
+        return context;
+    }
+
+    private BreadcrumbEntryNode renderEntry(BreadcrumbEntryImpl entry)
+    {
+        Location location = mock(Location.class);
+        when(location.get()).thenReturn(Arrays.asList("root", entry.getId()));
+        return (BreadcrumbEntryNode) entry.asRenderer()
+                                          .render(mock(RenderingProcessor.class), location, Optional.empty());
+    }
+
+    private static final com.fasterxml.jackson.databind.json.JsonMapper JSON = com.fasterxml.jackson.databind.json.JsonMapper.builder()
+                                                                                                                             .disable(com.fasterxml.jackson.databind.MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS)
+                                                                                                                             .build();
+
+    private static String defaultText(org.omnaest.react4j.domain.i18n.I18nTextValue value)
+    {
+        return value.getLocaleToText()
+                    .get(LocalizedTextResolverService.DEFAULT_LOCALE_KEY);
+    }
+
+    /** AC3.1: the node carries the translated aria label and tooltip, and neither key is in the JSON unless set; {@code null} unsets. */
+    @Test
+    public void testAriaLabelAndTooltipAreOnTheNodeTranslatedAndAbsentWhenUnset()
+    {
+        ComponentContext context = this.newTextResolvingContext();
+        BreadcrumbEntryImpl unset = new BreadcrumbEntryImpl(context, 0);
+        unset.withText("Customers");
+        BreadcrumbEntryNode unsetNode = this.renderEntry(unset);
+        assertNull(unsetNode.getAriaLabel());
+        assertNull(unsetNode.getTooltip());
+        com.fasterxml.jackson.databind.JsonNode unsetJson = JSON.valueToTree(unsetNode);
+        assertFalse(unsetJson.has("ariaLabel"), unsetJson.toString());
+        assertFalse(unsetJson.has("tooltip"), unsetJson.toString());
+
+        BreadcrumbEntryImpl set = new BreadcrumbEntryImpl(context, 1);
+        set.withText("Customers")
+           .withAriaLabel("Customers, back to the list")
+           .withTooltip("Show all customers");
+        BreadcrumbEntryNode setNode = this.renderEntry(set);
+        assertEquals("Customers, back to the list", defaultText(setNode.getAriaLabel()));
+        assertEquals("Show all customers", defaultText(setNode.getTooltip()));
+        com.fasterxml.jackson.databind.JsonNode setJson = JSON.valueToTree(setNode);
+        assertTrue(setJson.has("ariaLabel"), setJson.toString());
+        assertTrue(setJson.has("tooltip"), setJson.toString());
+
+        set.withAriaLabel(null)
+           .withTooltip(null);
+        BreadcrumbEntryNode unsetAgain = this.renderEntry(set);
+        assertNull(unsetAgain.getAriaLabel());
+        assertNull(unsetAgain.getTooltip());
+    }
+
+    @Test
+    public void testAriaLabelAndTooltipSurviveTemplating()
+    {
+        ComponentContext context = this.newTextResolvingContext();
+        BreadcrumbEntryImpl entry = new BreadcrumbEntryImpl(context, 2);
+        entry.withText("Level Two")
+             .withAriaLabel("Level Two, up one level")
+             .withTooltip("Tip");
+
+        BreadcrumbEntryNode node = this.renderEntry((BreadcrumbEntryImpl) entry.asTemplateProvider()
+                                                                               .get());
+
+        assertEquals("Level Two, up one level", defaultText(node.getAriaLabel()));
+        assertEquals("Tip", defaultText(node.getTooltip()));
+    }
 }

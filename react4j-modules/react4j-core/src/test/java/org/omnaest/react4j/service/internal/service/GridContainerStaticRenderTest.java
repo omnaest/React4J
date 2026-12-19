@@ -187,4 +187,27 @@ public class GridContainerStaticRenderTest
             assertEquals(this.render(plain), this.render(aligned), "static output with " + alignment);
         }
     }
+
+    /**
+     * Plan-422 S1/S2: {@code withIdentity} and {@code withHidden} are structural like the other cell options (the parity classification says so): the static
+     * grid has no cell wrapper for a React key or a {@code d-none} class to sit on, and its output carries no location, so it equals that of a plain cell.
+     */
+    @Test
+    public void testIdentityAndHiddenDoNotChangeTheStaticOutput() throws Exception
+    {
+        ReactUIServiceImpl decorated = this.newUiService();
+        decorated.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newGridContainer()
+                                                                                              .withLinkLocator("loc")
+                                                                                              .addRow(row -> row.addCell(cell -> cell.withIdentity("a")
+                                                                                                                                     .withHidden(true)
+                                                                                                                                     .withContent(factory.newText()
+                                                                                                                                                         .addText("A"))))));
+        ReactUIServiceImpl plain = this.newUiService();
+        plain.getOrCreateDefaultRoot(reactUI -> reactUI.addNewComponent(factory -> factory.newGridContainer()
+                                                                                          .withLinkLocator("loc")
+                                                                                          .addRow(row -> row.addCellContent(factory.newText()
+                                                                                                                                   .addText("A")))));
+
+        assertEquals(this.render(plain), this.render(decorated));
+    }
 }

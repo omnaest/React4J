@@ -110,7 +110,11 @@ public class BreadcrumbImpl extends AbstractUIComponentWithSubComponents<Breadcr
                                                             .map(linkedId -> "#" + linkedId))
                                           .map(resolvedHref -> " href=\"" + resolvedHref + "\"")
                                           .orElse("");
-                    String body = entryNode.isActive() ? text : "<a" + href + ">" + text + "</a>";
+                    // the aria label and the tooltip belong to the anchor, so an active entry (no anchor) carries neither; the rendered text is HTML-escaped
+                    String ariaLabelAttribute = entryNode.getAriaLabel() != null ? " aria-label=\"" + nodeRenderingProcessor.render(entryNode.getAriaLabel()) + "\""
+                            : "";
+                    String titleAttribute = entryNode.getTooltip() != null ? " title=\"" + nodeRenderingProcessor.render(entryNode.getTooltip()) + "\"" : "";
+                    String body = entryNode.isActive() ? text : "<a" + href + ariaLabelAttribute + titleAttribute + ">" + text + "</a>";
                     return "<li class=\"breadcrumb-item" + (entryNode.isActive() ? " active" : "") + "\">" + body + "</li>";
                 });
             }

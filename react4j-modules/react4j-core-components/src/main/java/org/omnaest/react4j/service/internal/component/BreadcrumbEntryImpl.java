@@ -50,6 +50,8 @@ public class BreadcrumbEntryImpl extends AbstractUIComponent<BreadcrumbEntry> im
     private String       linkedId;
     private boolean      active;
     private EventHandler eventHandler;
+    private I18nText     ariaLabel;
+    private I18nText     tooltip;
 
     public BreadcrumbEntryImpl(ComponentContext context, int index)
     {
@@ -58,7 +60,7 @@ public class BreadcrumbEntryImpl extends AbstractUIComponent<BreadcrumbEntry> im
         this.withId("breadcrumbentry-" + index);
     }
 
-    public BreadcrumbEntryImpl(ComponentContext context, int index, I18nText text, String link, String linkedId, boolean active, EventHandler eventHandler)
+    public BreadcrumbEntryImpl(ComponentContext context, int index, I18nText text, String link, String linkedId, boolean active, EventHandler eventHandler, I18nText ariaLabel, I18nText tooltip)
     {
         super(context);
         this.index = index;
@@ -68,6 +70,8 @@ public class BreadcrumbEntryImpl extends AbstractUIComponent<BreadcrumbEntry> im
         this.linkedId = linkedId;
         this.active = active;
         this.eventHandler = eventHandler;
+        this.ariaLabel = ariaLabel;
+        this.tooltip = tooltip;
     }
 
     @Override
@@ -105,6 +109,20 @@ public class BreadcrumbEntryImpl extends AbstractUIComponent<BreadcrumbEntry> im
     }
 
     @Override
+    public BreadcrumbEntry withAriaLabel(String ariaLabel)
+    {
+        this.ariaLabel = ariaLabel != null ? this.toI18nText(ariaLabel) : null;
+        return this;
+    }
+
+    @Override
+    public BreadcrumbEntry withTooltip(String tooltip)
+    {
+        this.tooltip = tooltip != null ? this.toI18nText(tooltip) : null;
+        return this;
+    }
+
+    @Override
     public BreadcrumbEntry onClick(EventHandler eventHandler)
     {
         this.eventHandler = eventHandler;
@@ -129,6 +147,16 @@ public class BreadcrumbEntryImpl extends AbstractUIComponent<BreadcrumbEntry> im
                                                                     .setLink(BreadcrumbEntryImpl.this.link)
                                                                     .setLinkedId(BreadcrumbEntryImpl.this.linkedId)
                                                                     .setActive(BreadcrumbEntryImpl.this.active);
+                if (BreadcrumbEntryImpl.this.ariaLabel != null)
+                {
+                    node.setAriaLabel(BreadcrumbEntryImpl.this.getTextResolver()
+                                                              .apply(BreadcrumbEntryImpl.this.ariaLabel, location));
+                }
+                if (BreadcrumbEntryImpl.this.tooltip != null)
+                {
+                    node.setTooltip(BreadcrumbEntryImpl.this.getTextResolver()
+                                                            .apply(BreadcrumbEntryImpl.this.tooltip, location));
+                }
                 if (BreadcrumbEntryImpl.this.eventHandler != null)
                 {
                     node.setOnClick(BreadcrumbEntryImpl.this.emitOnClickHandler(renderingProcessor, Target.from(location)));
@@ -162,7 +190,8 @@ public class BreadcrumbEntryImpl extends AbstractUIComponent<BreadcrumbEntry> im
     @Override
     public UIComponentProvider<BreadcrumbEntry> asTemplateProvider()
     {
-        return () -> new BreadcrumbEntryImpl(this.context, this.index, this.text, this.link, this.linkedId, this.active, this.eventHandler);
+        return () -> new BreadcrumbEntryImpl(this.context, this.index, this.text, this.link, this.linkedId, this.active, this.eventHandler, this.ariaLabel,
+                                             this.tooltip);
     }
 
     /**

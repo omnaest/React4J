@@ -12,8 +12,27 @@ export interface BreadcrumbEntryNode {
     linkedId: string;
     active: boolean;
     onClick?: Handler;
+    /** The accessible name of the anchor (plan-422 S3); absent when the entry has none. Never on an active entry, which has no anchor. */
+    ariaLabel?: I18nTextValue | null;
+    /** The `title` of the anchor (plan-422 S3); absent when the entry has none. Never on an active entry. */
+    tooltip?: I18nTextValue | null;
 }
 
+/**
+ * The props of an entry's anchor besides its click handler. `aria-label` is added only when the entry carries one, so an entry without it renders the markup it
+ * always did. An active entry renders no anchor, so react-bootstrap drops these props for it. The tooltip is NOT here: react-bootstrap's Item passes its own
+ * `title` prop to the anchor after `linkProps`, so a `title` in `linkProps` would be overwritten by undefined.
+ */
+function linkProps(entry: BreadcrumbEntryNode, onClick: React.MouseEventHandler | undefined): Record<string, unknown>
+{
+    const props: Record<string, unknown> = { onClick: onClick };
+    const ariaLabel = entry.ariaLabel ? I18nRenderer.render(entry.ariaLabel) : null;
+    if (ariaLabel)
+    {
+        props["aria-label"] = ariaLabel;
+    }
+    return props;
+}
 export interface BreadcrumbNode extends Node {
     entries: BreadcrumbEntryNode[];
     locator?: string;
@@ -40,8 +59,9 @@ export class Breadcrumb extends React.Component<Props, {}> {
                         ? HandlerFactory.onClick(entry.onClick as Handler, renderingSupport?.uiContextAccessor, renderingSupport?.nodeContextAccessor)
                         : undefined;
                     // Neither href nor onClick: render a bare <a> - the default Anchor would rewrite the missing href to "#".
+                    const tooltip = entry.tooltip ? I18nRenderer.render(entry.tooltip) : undefined;
                     return (
-                        <BSBreadcrumb.Item key={index} active={entry.active} href={href} linkAs={href || onClick ? undefined : "a"} linkProps={{ onClick: onClick }}>
+                        <BSBreadcrumb.Item key={index} active={entry.active} href={href} title={tooltip || undefined} linkAs={href || onClick ? undefined : "a"} linkProps={linkProps(entry, onClick)}>
                             {I18nRenderer.render(entry.text)}
                         </BSBreadcrumb.Item>
                     );

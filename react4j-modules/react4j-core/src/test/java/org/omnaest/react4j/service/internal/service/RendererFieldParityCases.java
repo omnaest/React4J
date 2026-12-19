@@ -133,6 +133,22 @@ final class RendererFieldParityCases
                            factory -> factory.newBreadcrumb()
                                              .addEntry(entry -> entry.withText("zqentry"))));
 
+        cases.add(selector("BreadcrumbEntryNode#ariaLabel", "a[aria-label=\"zqcrumbaria\"]", //
+                           factory -> factory.newBreadcrumb()
+                                             .addEntry(entry -> entry.withText("zqentry")
+                                                                     .withLink("zqcrumblink")
+                                                                     .withAriaLabel("zqcrumbaria")),
+                           factory -> factory.newBreadcrumb()
+                                             .addEntry(entry -> entry.withText("zqentry")
+                                                                     .withLink("zqcrumblink"))));
+        cases.add(selector("BreadcrumbEntryNode#tooltip", "a[title=\"zqcrumbtip\"]", //
+                           factory -> factory.newBreadcrumb()
+                                             .addEntry(entry -> entry.withText("zqentry")
+                                                                     .withLink("zqcrumblink")
+                                                                     .withTooltip("zqcrumbtip")),
+                           factory -> factory.newBreadcrumb()
+                                             .addEntry(entry -> entry.withText("zqentry")
+                                                                     .withLink("zqcrumblink"))));
         // --- NavigationBar: the entry
         cases.add(text("NavigationBarNode.Entry#text", "zqnavtext", //
                        factory -> factory.newNavigationBar()

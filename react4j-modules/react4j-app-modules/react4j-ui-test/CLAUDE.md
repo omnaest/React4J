@@ -543,3 +543,13 @@ at 1280x800 (and, for the menu in a card, 400x900) an opened scrolling menu lies
 (`OverlayProbes`, also after scrolling to its end), the last item scrolled to is inside the viewport and reachable and its click runs the handler; the control menu without the option is not inside the viewport and does not scroll
 (so the probe can fail); the `h1` with the visual level is an `h1` with class `h4` whose computed font size and weight equal the plain `h4`'s and whose size differs from the plain `h1`'s (1280 and 400); the served bundle and `custom.css`
 hold the new hook (freshness). `MenuAndHeadingFixtureLintTest` is the structure-lint dogfood (clean, denominator `DROPDOWN`). Avoid "Menus and headings" and "Heading looks" as titles elsewhere.
+
+## Cell identity, hidden cell and breadcrumb fixture (plan-422, kanban 764f2d5a)
+
+`org.omnaest.react4j.browser.cellidentity.CellIdentityBrowserIT` (tag `browser`, own nested Spring application, fixture `CellIdentityFixture` in the same test package; no profile of `SectionWalkingSkeletonUI`) serves five
+`RerenderingContainer` blocks: an identified row and a control row (identical but without `withIdentity`) of a first card and a second card holding a 400-line `ScrollbarContainer`, a `withHidden` cell with a text
+input, a cell that is REMOVED instead of hidden, and a hiddenBelow(SM)+hiddenFrom(XL) cell. It measures that the identified scroller stays the same element at scrollTop 1500 (a JS property tags it) across removing and
+re-adding the first cell in exactly one `POST /ui/event` each and no reload, that the control row remounts it (tag gone, scrollTop 0: the red proof inside the same class), that a hidden cell computes `display: none`
+at 400/800/1100/1300/1500 px with its content in the DOM and its typed value kept, and that the served `main.*.js` holds the `"pos:"` / `"id:"` literals of `Row.tsx` (bundle freshness). Run:
+`mvn -o verify "-DexcludedGroups=" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dit.test=CellIdentityBrowserIT"`; add `-Dreact4j.browser.headed=true` to watch it in a visible Chromium (this IT only reads
+that property; the module has no general headed switch). Measured lines are printed as `CELL-IDENTITY-MEASURE`.

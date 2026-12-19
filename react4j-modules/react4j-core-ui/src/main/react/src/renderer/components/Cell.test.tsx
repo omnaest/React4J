@@ -112,3 +112,26 @@ test("the vertical alignment comes after every other class of the cell", () => {
         "column col-md-6 d-none d-md-block d-xl-none align-self-baseline"
     );
 });
+
+// AC2.1 (plan-422 S2): `hidden` is `d-none` alone and wins over the breakpoint options; the content stays in the markup.
+test("hidden adds exactly d-none and keeps the content mounted", () => {
+    expect(html({ colspan: 6, hidden: true })).toBe('<div class="column col-md-6 d-none"><span>x</span></div>');
+    expect(cellClassName({ colspan: 6, hidden: true } as never)).toBe("column col-md-6 d-none");
+});
+
+test("hidden wins over hiddenBelow: no d-<bp>-block is added that would show the cell again", () => {
+    expect(cellClassName({ colspan: 6, hidden: true, hiddenBelow: "MD" } as never)).toBe("column col-md-6 d-none");
+    expect(cellClassName({ colspan: 6, hidden: true, hiddenBelow: "MD" } as never)).not.toContain("d-md-block");
+});
+
+test("hidden makes hiddenFrom redundant and keeps the other classes of the cell", () => {
+    expect(cellClassName({ colspan: 6, spans: { LG: 4 }, hidden: true, hiddenBelow: "SM", hiddenFrom: "XL", verticalAlignment: "TOP" } as never)).toBe(
+        "column col-md-6 col-lg-4 d-none align-self-start"
+    );
+});
+
+test("a cell that is not hidden (false, null or absent) is classed exactly as before", () => {
+    expect(cellClassName({ colspan: 6, hidden: false } as never)).toBe("column col-md-6");
+    expect(cellClassName({ colspan: 6, hidden: null } as never)).toBe("column col-md-6");
+    expect(cellClassName({ colspan: 6, hiddenBelow: "MD", hiddenFrom: "XL", hidden: false } as never)).toBe("column col-md-6 d-none d-md-block d-xl-none");
+});
